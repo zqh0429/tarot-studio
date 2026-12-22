@@ -40,7 +40,7 @@ header{padding:18px 28px}main{max-width:1110px;padding-top:24px}.hero{margin:0 a
 #spreadOpts{grid-template-columns:minmax(0,1fr)}
 #plan{display:flex;gap:12px;align-items:center;color:var(--muted);font-size:.85rem;line-height:1.55}
 #plan svg{width:76px;flex:none}#plan b,#spreadName{color:var(--gold);display:block}
-#deck .legend{position:absolute;line-height:13px;font-size:11px;transform:translateX(-50%);color:#ebd7b7;overflow-wrap:anywhere}
+#deck .legend{pointer-events:none;position:absolute;line-height:13px;font-size:11px;transform:translateX(-50%);color:#ebd7b7;overflow-wrap:anywhere}
 #deck .place.next{border-color:var(--gold);color:var(--gold);background:#f0ca9012}
 #deck .leaf.dealing{transition-delay:var(--delay)}
 #deck .leaf.turned{transition-delay:0s}
@@ -49,7 +49,7 @@ header{padding:18px 28px}main{max-width:1110px;padding-top:24px}.hero{margin:0 a
 </style></head><body><header><div class="brand"><i>✧</i> ARCANA</div><nav class="nav" aria-label="Navigation"><button class="ghost active" id="readNav"></button><button class="ghost" id="guideNav" disabled>Card meanings</button><button class="ghost" id="dailyNav"></button><button class="ghost" id="journalNav"></button><button class="ghost" id="lang">中文</button></nav></header><main><section class="hero"><div class="eyebrow" id="eyebrow"></div><div class="starline" aria-hidden="true">· ✧ ·</div><h1 id="heroTitle"></h1><p id="heroSub"></p></section><section id="readView"><div class="layout"><aside class="panel"><div class="step" id="step1"></div><h2 id="intentTitle"></h2><p class="sub" id="intentSub"></p><div class="chips" id="topics"></div><label class="field" for="question" id="qLabel"></label><textarea id="question" maxlength="300"></textarea><div class="field" id="spreadLabel"></div><div class="spreadopts" id="spreadOpts"></div><button class="primary full" id="shuffle"></button><div class="notice" id="privateNote"></div></aside><div><section class="panel tabletop"><div class="step" id="step2"></div><h2 id="drawTitle"></h2><p class="sub" id="drawSub"></p><b id="spreadName"></b><div id="deck" class="deck"></div><div id="status" class="status" role="status" aria-live="polite"></div><div class="actions"><button id="reveal" class="primary hidden"></button><button id="reset" class="ghost hidden"></button></div></section><section id="results" class="panel results hidden" aria-live="polite"><div class="step" id="step3"></div><h2 id="resultsTitle"></h2><div id="resultgrid" class="resultgrid"></div><div id="synthesis" class="synthesis"></div><div class="actions"><button id="save" class="primary"></button><button id="prompt" class="ghost"></button><button id="copy" class="ghost"></button></div><div id="toast" class="toast" role="status"></div></section></div></div></section><section id="dailyView" class="panel dailybox hidden"><div class="step" id="dailyDate"></div><h2 id="dailyTitle"></h2><p class="sub" id="dailySub"></p><div id="dailyResult"></div><div class="actions"><button id="dailyDraw" class="primary"></button></div><div id="dailyToast" class="toast" role="status"></div></section><section id="journalView" class="panel journal hidden"><div class="step" id="journalStep"></div><h2 id="journalTitle"></h2><p class="sub" id="journalSub"></p><div id="entries"></div></section><section class="guide panel hidden" id="guideView"><label for="lookup" id="guideLabel"></label><select aria-labelledby="guideLabel" id="lookup"></select><div id="both"></div><p id="guideInfo"></p></section><div class="foot"><a id="source" target="_blank" rel="noopener noreferrer"></a><details style="margin-top:10px"><summary style="cursor:pointer;font-size:14px" id="config"></summary>
 <p id="configText"></p><input aria-label="GitHub raw JSON URL" placeholder="https://raw.githubusercontent.com/owner/repo/main/cards.json" id="remote" type="url" style="width:100%;font-size:16px;padding:10px;border:1px solid #6a587c;border-radius:10px;background:#1b1724">
 <div class="actions"><button class="ghost" id="connect"></button><a class="ghost" download="cards.json" href="./cards.json" id="download"></a></div><p id="cfgErr" role="status"></p></details></div><p class="foot" id="footer"></p></main><script>
-const $=id=>document.getElementById(id);const L={en:{read:'Read',daily:'Daily',journal:'Journal',eyebrow:'YOUR PERSONAL TAROT RITUAL',hero:'What do the cards hold?',heroSub:'Set an intention, draw your cards, and take a moment to reflect.',step1:'Set your intention',intent:'What’s on your mind?',intentSub:'Choose a theme or ask a question of your own.',qLabel:'Your question (optional)',qPlaceholder:'What should I pay attention to right now?',spreadLabel:'Choose a reading',one:'One card',oneSub:'A little clarity for right now',three:'Three cards',threeSub:'Situation · Challenge · Guidance',shuffle:'Shuffle the deck',privateNote:'Your journal stays in this browser.',step2:'Trust your intuition',drawTitle:'Choose the cards that call to you.',drawSub:'Take a moment, then select your cards.',initial:'Shuffle to begin.',ready:'Selected {n} of {total} cards',reveal:'Reveal my reading',reset:'Start over',step3:'Make space for insight',results:'Your reading',save:'Save to journal',saved:'Saved ✓',copy:'Copy reading',copied:'Reading copied.',copyFail:'Could not copy. You can select the reading text manually.',saveFail:'Storage unavailable. Reading not saved.',resetConfirm:'Start a new reading? Unsaved results will be lost.',dailyTitle:'Your card of the day',dailySub:'One card, one small intention. Come back tomorrow for a new one.',dailyDraw:'Draw today’s card',dailyAgain:'Today’s card is here',dailyNote:'Your daily card is kept on this device.',journalStep:'YOUR PRIVATE SPACE',journalTitle:'Reading journal',journalSub:'A place to revisit your reflections, not a record of fate.',empty:'No saved readings yet.',delete:'Delete',deleteConfirm:'Delete this reading?',open:'Open',footer:'For entertainment and self-reflection. Tarot is not a prediction or a substitute for professional advice. Readings use matched card meanings. Copy a prompt to continue in GPT.',upright:'Upright',reversed:'Reversed',positions:['Situation','Challenge','Guidance'],single:'Your message',today:'Daily intention',topics:['General','Love','Career','Money','Personal growth'],theme:'Your reflection',questionPrefix:'Your question: ',noQuestion:'',actions:['What small step would make the situation feel clearer?','What can you communicate honestly, without assuming the other person’s feelings?','What is one practical step you can take toward your work or studies?','What facts can you check before making a financial choice?','What habit or belief could you gently reconsider?'],posText:['Consider how this theme relates to your current situation.','Notice where this theme may be creating tension or an obstacle.','Use this theme as a prompt to explore your next small step.'],singleText:'Consider whether this theme resonates with your present circumstances.',dailyText:'Look for one practical way to reflect on this theme today.',synthOne:'This card invites reflection on',synthThree:'Read the cards as a sequence of themes: ',synthEnd:' These are prompts, not fixed outcomes.',selected:'Selected',card:'Card',shuffled:'Choose your cards',revealed:'Your cards are revealed.'},zh:{read:'抽牌',daily:'每日',journal:'记录',eyebrow:'属于你的塔罗仪式',hero:'今天，牌里有什么？',heroSub:'想一个问题，选出你的牌，给自己一点思考的时间。',step1:'设定你的意图',intent:'此刻，你在想什么？',intentSub:'选择一个主题，或写下自己的问题。',qLabel:'你的问题（选填）',qPlaceholder:'现在的我需要注意什么？',spreadLabel:'选择牌阵',one:'单张牌',oneSub:'获得此刻的灵感',three:'三张牌',threeSub:'现状 · 阻碍 · 建议',shuffle:'开始洗牌',privateNote:'记录仅保存在当前浏览器。',step2:'相信你的直觉',drawTitle:'选择吸引你的牌。',drawSub:'给自己一点时间，然后选出你的牌。',initial:'牌组正在等待你。',ready:'已选择 {n} / {total} 张牌',reveal:'揭晓我的牌面',reset:'重新抽牌',step3:'探索牌面启示',results:'你的塔罗解读',save:'保存到记录',saved:'已保存 ✓',copy:'复制解读',copied:'已复制解读。',copyFail:'复制失败，可以手动选中解读文字。',saveFail:'本地存储不可用，未能保存。',resetConfirm:'开始新的抽牌？未保存的解读将丢失。',dailyTitle:'你的今日塔罗',dailySub:'一天一张牌，一个小小的思考方向。明天再来抽取新牌。',dailyDraw:'抽取今日塔罗',dailyAgain:'今天的牌已揭晓',dailyNote:'每日牌面仅保存在当前设备。',journalStep:'你的私人空间',journalTitle:'塔罗记录',journalSub:'重新回顾自己的思考，而不是记录命运。',empty:'还没有保存的解读。',delete:'删除',deleteConfirm:'删除这条记录？',open:'查看',footer:'仅供娱乐与自我反思，不预测确定的未来，也不能替代专业意见。网页按牌面匹配释义。复制提示词后可在 GPT 中继续解读。',upright:'正位',reversed:'逆位',positions:['现状','阻碍','建议'],single:'此刻的讯息',today:'今日启示',topics:['综合','感情','事业','财富','个人成长'],theme:'给你的思考',questionPrefix:'你的问题：',noQuestion:'',actions:['你可以做哪一件小事，让现状变得更清晰？','不预设对方的想法，你能坦诚沟通什么？','你可以为工作或学习采取哪一个实际的小行动？','做出财务选择前，有哪些事实值得先核实？','有哪些习惯或信念值得温和地重新审视？'],posText:['试着思考这个主题与你目前的处境有怎样的联系。','留意这个主题是否在某个方面带来压力或阻碍。','把这个主题作为探索下一步行动的参考。'],singleText:'想一想这个主题是否与你此刻的处境产生共鸣。',dailyText:'今天，试着找一个具体的方式去观察这个主题。',synthOne:'这张牌邀请你关注：',synthThree:'把三张牌串联为一组思考主题：',synthEnd:'。它们是思考提示，而非确定的结果。',selected:'已选',card:'牌',shuffled:'请选择牌面',revealed:'你的牌面已揭晓。'}};
+const $=id=>document.getElementById(id);const L={en:{read:'Read',daily:'Daily',journal:'Journal',eyebrow:'YOUR PERSONAL TAROT RITUAL',hero:'What do the cards hold?',heroSub:'Set an intention, draw your cards, and take a moment to reflect.',step1:'Set your intention',intent:'What’s on your mind?',intentSub:'Choose a theme or ask a question of your own.',qLabel:'Your question (optional)',qPlaceholder:'What should I pay attention to right now?',spreadLabel:'Choose a reading',one:'One card',oneSub:'A little clarity for right now',three:'Three cards',threeSub:'Situation · Challenge · Guidance',shuffle:'Shuffle the deck',privateNote:'Your journal stays in this browser.',step2:'Trust your intuition',drawTitle:'Choose the cards that call to you.',drawSub:'Take a moment, then select your cards.',initial:'Shuffle to begin.',ready:'Selected {n} of {total} cards',reveal:'Reveal my reading',reset:'Start over',step3:'Make space for insight',results:'Your reading',save:'Save to journal',saved:'Saved ✓',copy:'Copy reading',copied:'Reading copied.',copyFail:'Could not copy. You can select the reading text manually.',saveFail:'Storage unavailable. Reading not saved.',resetConfirm:'Start a new reading? Unsaved results will be lost.',dailyTitle:'Your card of the day',dailySub:'One card, one small intention. Come back tomorrow for a new one.',dailyDraw:'Draw today’s card',dailyAgain:'Today’s card is here',dailyNote:'Your daily card is kept on this device.',journalStep:'YOUR PRIVATE SPACE',journalTitle:'Reading journal',journalSub:'A place to revisit your reflections, not a record of fate.',empty:'No saved readings yet.',delete:'Delete',deleteConfirm:'Delete this reading?',open:'Open',footer:'For entertainment and self-reflection. Tarot is not a prediction or a substitute for professional advice. Readings use matched card meanings. Copy a prompt to continue in GPT.',upright:'Upright',reversed:'Reversed',positions:['Situation','Challenge','Guidance'],single:'Your message',today:'Daily intention',topics:['General','Love','Work & study','Money','Personal growth'],theme:'Your reflection',questionPrefix:'Your question: ',noQuestion:'',actions:['What small step would make the situation feel clearer?','What can you communicate honestly, without assuming the other person’s feelings?','What is one practical step you can take toward your work or studies?','What facts can you check before making a financial choice?','What habit or belief could you gently reconsider?'],posText:['Consider how this theme relates to your current situation.','Notice where this theme may be creating tension or an obstacle.','Use this theme as a prompt to explore your next small step.'],singleText:'Consider whether this theme resonates with your present circumstances.',dailyText:'Look for one practical way to reflect on this theme today.',synthOne:'This card invites reflection on',synthThree:'Read the cards as a sequence of themes: ',synthEnd:' These are prompts, not fixed outcomes.',selected:'Selected',card:'Card',shuffled:'Choose your cards',revealed:'Your cards are revealed.'},zh:{read:'抽牌',daily:'每日',journal:'记录',eyebrow:'属于你的塔罗仪式',hero:'今天，牌里有什么？',heroSub:'想一个问题，选出你的牌，给自己一点思考的时间。',step1:'设定你的意图',intent:'此刻，你在想什么？',intentSub:'选择一个主题，或写下自己的问题。',qLabel:'你的问题（选填）',qPlaceholder:'现在的我需要注意什么？',spreadLabel:'选择牌阵',one:'单张牌',oneSub:'获得此刻的灵感',three:'三张牌',threeSub:'现状 · 阻碍 · 建议',shuffle:'开始洗牌',privateNote:'记录仅保存在当前浏览器。',step2:'相信你的直觉',drawTitle:'选择吸引你的牌。',drawSub:'给自己一点时间，然后选出你的牌。',initial:'牌组正在等待你。',ready:'已选择 {n} / {total} 张牌',reveal:'揭晓我的牌面',reset:'重新抽牌',step3:'探索牌面启示',results:'你的塔罗解读',save:'保存到记录',saved:'已保存 ✓',copy:'复制解读',copied:'已复制解读。',copyFail:'复制失败，可以手动选中解读文字。',saveFail:'本地存储不可用，未能保存。',resetConfirm:'开始新的抽牌？未保存的解读将丢失。',dailyTitle:'你的今日塔罗',dailySub:'一天一张牌，一个小小的思考方向。明天再来抽取新牌。',dailyDraw:'抽取今日塔罗',dailyAgain:'今天的牌已揭晓',dailyNote:'每日牌面仅保存在当前设备。',journalStep:'你的私人空间',journalTitle:'塔罗记录',journalSub:'重新回顾自己的思考，而不是记录命运。',empty:'还没有保存的解读。',delete:'删除',deleteConfirm:'删除这条记录？',open:'查看',footer:'仅供娱乐与自我反思，不预测确定的未来，也不能替代专业意见。网页按牌面匹配释义。复制提示词后可在 GPT 中继续解读。',upright:'正位',reversed:'逆位',positions:['现状','阻碍','建议'],single:'此刻的讯息',today:'今日启示',topics:['综合','感情','事业学业','财富','个人成长'],theme:'给你的思考',questionPrefix:'你的问题：',noQuestion:'',actions:['你可以做哪一件小事，让现状变得更清晰？','不预设对方的想法，你能坦诚沟通什么？','你可以为工作或学习采取哪一个实际的小行动？','做出财务选择前，有哪些事实值得先核实？','有哪些习惯或信念值得温和地重新审视？'],posText:['试着思考这个主题与你目前的处境有怎样的联系。','留意这个主题是否在某个方面带来压力或阻碍。','把这个主题作为探索下一步行动的参考。'],singleText:'想一想这个主题是否与你此刻的处境产生共鸣。',dailyText:'今天，试着找一个具体的方式去观察这个主题。',synthOne:'这张牌邀请你关注：',synthThree:'把三张牌串联为一组思考主题：',synthEnd:'。它们是思考提示，而非确定的结果。',selected:'已选',card:'牌',shuffled:'请选择牌面',revealed:'你的牌面已揭晓。'}};
 // Each row: English name, Chinese name, symbolic glyph, upright keywords, reversed keywords, Chinese upright, Chinese reversed.
 let cards=[];
 const defaultURL='https://raw.githubusercontent.com/zqh0429/tarot-studio/main/data/cards.json';
@@ -147,6 +147,46 @@ const prompts={
  gift:['什么事你不费力就能做好？|What comes naturally?','试着把天赋用在一个具体任务上。|Apply this gift to one task.','怎样的环境最能让你投入？|Where do you thrive?','怎样让优势发挥得更稳定？|How could you use your strength consistently?','借助哪些工具或支持来弥补不足？|What support would offset your limits?','下一步最值得练习什么？|What should you practise next?']
 };
 prompts.triangle=prompts.time;
+// [x, row, optional rotation]. Crossed cards separate on reveal for readability.
+const categories=[{label:'基础综合|General',ids:Object.keys(plans)},
+ {label:'感情与人际|Relationships',ids:[]},{label:'事业学业|Work & study',ids:[]}];
+function addSpread(group,id,title,intro,layout,rows){
+ categories[group].ids.push(id);
+ plans[id]=[title,intro,layout,...rows.map(row=>row[0])];
+ prompts[id]=rows.map(row=>row[1]);
+}
+addSpread(2,'dream','梦想成真|Making a dream real','从基础和优劣势出发，比较两条行动路线。|Compare two routes toward a study or work goal.',plans.gift[2],[
+ ['基础|Foundation','写下目标、期限和已有资源。|List the goal, deadline and resources you already have.'],
+ ['优势|Strength','哪项已有能力能帮你先做出一个样本？|Which skill could help you make a first draft?'],
+ ['劣势|Weakness','最容易拖慢进度的缺口是什么？|Which gap could slow you down most?'],
+ ['执行方向 A|Route A','用已有优势安排一次半小时的小实验。|Use a strength in a 30-minute trial.'],
+ ['执行方向 B|Route B','换条路：找谁求助能补足短板？|Who could help you close a gap instead?'],
+ ['可能结果|Outcome','一周后，用什么可观察的变化判断是否继续？|What progress would justify continuing after a week?']]);
+addSpread(2,'elements','五元素|Five elements','从精神、想法、行动、感受与资源定位卡点。|Explore five influences on a stalled goal.',[[0,0],[-1,.8],[.62,1.95],[1,.8],[-.62,1.95]],[
+ ['精神|Spirit','这件事为何值得你投入？|What makes this worth doing?'],['风 · 思想|Air · Ideas','挑一个影响判断的假设，找证据核对。|Test an assumption against evidence.'],['火 · 行动|Fire · Action','今天能完成的最小一步是什么？|What is the smallest step you can finish today?'],['水 · 感情|Water · Feeling','哪种感受在支持或阻碍投入？|Which feeling affects your commitment?'],['土 · 物质|Earth · Means','核算时间、预算与设备，再调整计划。|Check your time, budget and tools before revising the plan.']]);
+addSpread(2,'breakthrough','破局牌阵|Breakthrough','拆开眼前的挑战与真正的瓶颈，找到切入点。|Separate the challenge from the bottleneck.',[[0,0],[0,0,90],[-1,1],[1,1],[-1,2],[1,2]],[
+ ['挑战|Challenge','用一句可验证的话描述困难。|Describe the difficulty in one testable statement.'],['卡点|Block','进度具体停在哪一步？|Where exactly does progress stop?'],['需要注意|Priority','先处理哪个风险可以减少返工？|Which risk should you address first?'],['负担与误解|Burden','核对要求，划掉一项不必要的任务。|Check expectations and drop an unnecessary task.'],['可能忽略|Blind spot','是否有被忽略的反馈或资源？|What feedback or resource have you overlooked?'],['具体行动|Next move','给下一步设定时间、负责人和完成标准。|Set a time, owner and finish line for the next step.']]);
+const sideFive=[[0,0],[1,0],[0,1],[1,1],[-1,.5]];
+addSpread(1,'trust','是否真心|Sincerity','梳理信任与承诺，牌面不能证明隐瞒或背叛。|Reflect on trust. Cards cannot establish deceit.',[[-1,.55],[-1,1.75],[1,.55],[1,1.75],[0,0],[0,2.35],[0,1.15],[0,1.15,90]],[
+ ['对方真心|Sincerity','言行有哪些一致或不一致？|Where do words and actions align?'],['真实一面|Character','日常小事里你看到了什么？|What have everyday interactions shown you?'],['对方想法|Their view','哪些是对方亲口表达的？|What have they actually said?'],['关系认知|Their stance','双方怎样定义现在的关系？|How does each of you define the relationship?'],['身边人看法|Social circle','旁人的意见怎样影响你的判断？|How do outside views affect yours?'],['隐瞒疑问|Unspoken','哪些信息缺口需要直接询问？|What is best clarified by asking?'],['背叛疑虑|Trust','区分担心与事实，核对彼此约定。|Separate fears from facts and review agreements.'],['未来表现|Outlook','哪些持续的行为能建立信任？|What consistent behaviour would build trust?']]);
+addSpread(1,'after','视奸牌阵 · 分开后|After parting','回看分开后的牵挂，不推断对方隐私。|Explore lingering questions, not private facts.',sideFive,[
+ ['感情现状|Love life','哪些是已知情况，哪些是想象？|What is known and what is imagined?'],['财务状况|Finances','还有哪些共同开支需要处理？|Are there shared costs to resolve?'],['对你的看法|Their view','回顾对方实际表达过的评价。|Recall feedback they actually gave you.'],['是否想起|Memories','你希望被记得的是什么？|What do you hope they remember?'],['分开后悔|Regret','如果无法确认对方是否后悔，你会如何照顾自己？|How can you care for yourself without knowing their regrets?']]);
+addSpread(1,'reunion','X 牌阵 · 复合|Reconciliation X','比较双方意愿和复合条件，最后抽取指引牌。|Explore reunion conditions, then draw guidance.',[[-1,.45],[-.56,1.45],[0,2.45],[.56,3.45],[1,4.45],[1,.45],[.56,1.45],[-.56,3.45],[-1,4.45],[0,0]],[
+ ['你们的过去|Past','曾经的转折点是什么？|What changed the relationship?'],['你的现状|You now','你目前准备好改变什么？|What are you ready to change?'],['对方现状|Them now','尊重对方已经表达的界限。|Respect their stated boundaries.'],['你的意愿|Your wishes','你想念的是人，还是熟悉感？|Do you miss the person or familiarity?'],['对方意愿|Their wishes','是否有明确且自愿的回应？|Has there been a clear, voluntary response?'],['阻碍|Barriers','哪些旧问题仍未解决？|Which problems remain unresolved?'],['助力|Support','有什么支持能让沟通更安全？|What could make communication safer?'],['未知因素|Unknowns','哪些未知会改变你的选择？|Which unknowns could change your choice?'],['可能结果|Outcome','如果原有模式延续，会走向何处？|Where could the old pattern lead?'],['指引牌|Guidance','选一个尊重双方意愿的下一步。|Choose a step that respects both people.']]);
+addSpread(1,'repair','感情修复|Relationship repair','对照双方的顾虑、留恋与阻力，制定修复计划。|Compare doubts, attachments and obstacles.',[[-.31,1],[.31,1],[0,0,90],[0,2,90],[-1,0,-55],[1,2,-55],[-1,2,35],[1,0,35],[-1,1,90],[1,1,90],[-.52,3],[.52,3],[0,3]],[
+ ['对方看法|Their view','对方如何描述关系？|How do they describe the bond?'],['你的看法|Your view','你会如何描述关系？|How would you describe it?'],['对方影响|On them','对方提过哪些变化？|What changes have they mentioned?'],['对你影响|On you','相处如何改变了你的生活？|How has your life changed?'],['对方犹豫|Their doubts','哪些顾虑值得倾听？|Which concerns deserve attention?'],['你的留恋|You miss','你珍惜哪段相处经历？|Which memory matters most to you?'],['对方留恋|They miss','对方曾珍惜什么？|What did they value?'],['你的犹豫|Your doubts','你最担心什么重演？|What do you fear repeating?'],['对方阻力|Their block','哪些压力需要先了解？|Which pressures need clarification?'],['你的阻力|Your block','哪些底线不能让步？|What are your non-negotiables?'],['修复方式|Repair','约一次双方都同意的谈话。|Arrange a conversation by mutual consent.'],['一月趋势|Next month','一个月后用什么变化复盘？|What change will you review in a month?'],['真诚程度|Honesty','承诺是否有行动支持？|Which actions support the promises?']]);
+addSpread(1,'friend','友谊牌阵|Friendship','上下两排对照彼此的看法、现状与期待。|Compare perspectives on a friendship.',[[-1,0],[-1,1],[0,0],[0,1],[1,0],[1,1]],[
+ ['你看对方|Your view','你欣赏朋友的什么？|What do you appreciate in your friend?'],['对方看你|Their view','朋友曾怎样形容你？|How have they described you?'],['你的现状|Your side','你对联系频率满意吗？|Are you happy with how often you talk?'],['对方现状|Their side','对方偏爱怎样的互动？|What contact have they asked for?'],['你的期待|Your hopes','你希望如何加深友谊？|How would you deepen the friendship?'],['对方期待|Their hopes','问问朋友想一起尝试什么。|Ask what they would enjoy doing together.']]);
+addSpread(1,'crush','暗恋牌阵|Crush','梳理好感信号与主动表达的时机。|Consider interest and whether to reach out.',sideFive,[
+ ['对方好感|Interest','哪些具体互动让你感到好感？|Which interactions suggest warmth?'],['是否行动|Initiative','你愿意怎样表达好感？|How might you express interest?'],['在一起的可能|Potential','彼此是否都愿意继续了解？|Are both of you open to getting closer?'],['其他心意|Other ties','尊重隐私，别把猜想当结论。|Respect privacy and avoid assumptions.'],['建议|Advice','提出一个可以轻松拒绝的邀请。|Offer an invitation that is easy to decline.']]);
+addSpread(1,'voice','心之声|Voice of the heart','从内外印象与双方心态看关系。|Explore impressions, attitudes and your shared situation.',[[-.55,0],[.55,0],[-1,1],[1,1],[-.55,2],[.55,2],[0,3],[0,1]],[
+ ['你们的现状|Current bond','近期互动有什么规律？|What pattern do you notice lately?'],['近期发展|Near future','下次交流可能出现什么变化？|What could change next time?'],['内在印象|Inner traits','哪些个性在相处中显现？|What traits show in conversation?'],['外在印象|Outer cues','你传达了哪些外在信号？|What outward cues are you giving?'],['对方心态|Their stance','哪些态度有明确表达？|Which attitudes were expressed clearly?'],['对方期待|Their hopes','有哪些期待需要当面确认？|Which expectations need checking?'],['你的心态|Your stance','你真正需要什么？|What do you need?'],['关系核心|Shared focus','综合双方现状，最需要谈的是什么？|What matters most to discuss together?']]);
+addSpread(1,'cross','吉普赛十字|Gypsy cross','观察相处模式与外界影响，评估复合可能。|Explore interaction patterns and outside influences.',[[0,0],[0,2],[-1,1],[1,1],[0,1]],[
+ ['你的现状|Your state','你现在能投入多少精力？|What energy can you offer?'],['对方现状|Their state','对方表达了哪些现实限制？|Which limits have they communicated?'],['相处模式|Pattern','哪种互动总会重演？|Which interaction keeps repeating?'],['外界影响|Influences','距离、时间或家庭带来哪些影响？|How do distance, time or family affect you?'],['发展结果|Outlook','哪些改变能让关系更健康？|Which changes would support a healthier bond?']]);
+const maxSlots=Math.max(...Object.values(plans).map(p=>p[2].length));
+function selectPlan(id){
+ plan=id;spread=plans[id][2].length;renderControls();renderDeck();
+}
 let plan='one';
 const tr=s=>s.split('|')[lang==='zh'?0:1];
 const keyOf=r=>r.plan||(r.spread===1?'one':'three');
@@ -165,18 +205,26 @@ function verdict(id){
 }
 function renderPlan(locked){
  const box=$('spreadOpts'),menu=document.createElement('select');
- set('spreadLabel',tr('基础综合问题 · 牌阵|General spreads'));
+ set('spreadLabel',tr('选择牌阵|Choose a spread'));
  menu.setAttribute('aria-labelledby','spreadLabel');menu.disabled=locked;
- for(const [id,[label,,points]] of Object.entries(plans))menu.add(new Option(`${tr(label)} · ${points.length}`,id));
+ for(const category of categories){
+  const group=document.createElement('optgroup');group.label=tr(category.label);
+  for(const id of category.ids){
+   const [label,,points]=plans[id];group.append(new Option(`${tr(label)} · ${points.length}`,id));
+  }
+  menu.append(group);
+ }
  menu.value=plan;
- menu.onchange=()=>{plan=menu.value;spread=plans[plan][2].length;renderPlan(false);renderDeck();box.firstChild.focus()};
+ menu.onchange=()=>{const group=categories.findIndex(c=>c.ids.includes(menu.value));
+  if(group>0)topic=group;
+  selectPlan(menu.value);box.firstChild.focus()};
  const [,intro,points]=plans[plan],info=document.createElement('div');info.id='plan';
  const max=Math.max(...points.map(p=>p[1]));
- const diagram=points.map(([x,y],i)=>`<g transform="translate(${45+x*29},${14+y*31})"><rect x="-9" y="-13" width="18" height="26" rx="3" fill="#382841" stroke="#caa571"/><text y="4" text-anchor="middle" fill="#f8dcaf" font-size="12">${i+1}</text></g>`).join('');
- info.innerHTML=`<svg aria-hidden="true" viewBox="0 0 90 ${28+max*31}">${diagram}</svg><span><b>${lang==='zh'?`从 ${pool().length} 张中取 ${spread} 张`:`${spread} of ${pool().length} cards`}</b>${tr(intro)}</span>`;
+ const diagram=points.map(([x,y,angle=0],i)=>`<g transform="translate(${48+x*32},${18+y*32})"><rect transform="rotate(${angle})" x="-7" y="-12" width="14" height="24" rx="3" fill="#382841" stroke="#caa571"/><text y="4" text-anchor="middle" fill="#f8dcaf" font-size="12">${i+1}</text></g>`).join('');
+ info.innerHTML=`<svg aria-hidden="true" viewBox="0 0 96 ${36+max*32}">${diagram}</svg><span><b>${lang==='zh'?`从 ${pool().length} 张中取 ${spread} 张`:`${spread} of ${pool().length} cards`}</b>${tr(intro)}</span>`;
  box.replaceChildren(menu,info);
 }
-function renderControls(){const locked=!!session;$('topics').replaceChildren();t().topics.forEach((s,i)=>{const b=document.createElement('button');b.className='chip'+(topic===i?' active':'');b.textContent=s;b.disabled=locked;b.setAttribute('aria-pressed',String(topic===i));b.onclick=()=>{topic=i;renderControls()};$('topics').append(b)});renderPlan(locked);$('question').disabled=locked;$('shuffle').disabled=locked||!cards.length}
+function renderControls(){const locked=!!session;$('topics').replaceChildren();t().topics.forEach((s,i)=>{const b=document.createElement('button');b.className='chip'+(topic===i?' active':'');b.textContent=s;b.disabled=locked;b.setAttribute('aria-pressed',String(topic===i));b.onclick=()=>{if(i!==topic){topic=i;selectPlan((categories[i]||categories[0]).ids[0])}};$('topics').append(b)});renderPlan(locked);$('question').disabled=locked;$('shuffle').disabled=locked||!cards.length}
 const table=$('deck'), reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const leaves=[], places=[], legends=[];
 let mixing=false, hot=-1, radius=0, centerY=0, angleLimit=0, revealTimer;
@@ -187,21 +235,30 @@ function layoutFan(resizing=false){
  const w=table.clientWidth;
  if(!w||!leaves.length)return;
  if(resizing)table.classList.add('resizing');
- const width=Math.min(96,w*.173), height=width*1.57, zoom=spread>3?Math.min(1.22,80/width):Math.min(1.32,110/width);
+ const width=Math.min(96,w*.173), height=width*1.57, zoom=plan==='repair'?Math.min(w*.148,68)/width:spread>6?Math.min(1.15,70/width):spread>3?Math.min(1.22,80/width):Math.min(1.32,110/width);
  angleLimit=.61;radius=w*.59;centerY=radius+height*.78;
  const edge=centerY-radius*Math.cos(angleLimit)+(height*Math.cos(angleLimit)+width*Math.sin(angleLimit))/2;
- const points=plans[plan][2],pitch=height*zoom+40,dx=Math.min(w*.32,width*zoom*1.52);
+ const points=plans[plan][2].map(p=>p.slice());
+ const cross=plan==='breakthrough'?0:plan==='trust'?6:-1;
+ if(cross>=0&&revealed){
+  points[cross][0]=-.52;points[cross+1]=[.52,points[cross][1]];
+  if(plan==='trust')for(const i of [0,1,2,3])points[i][1]=i%2?2.3:0;
+ }
+ if(revealed&&plan==='repair')points.forEach(p=>p[2]=0);
+ const pitch=height*zoom+(plan==='repair'?50:44),dx=plan==='repair'?Math.min(w*.35,170):Math.min(w*.32,width*zoom*1.52);
  const row=edge+18+height*zoom/2,depth=Math.max(...points.map(p=>p[1]));
  table.style.setProperty('--w',width+'px');table.style.setProperty('--h',height+'px');
  table.style.height=(session?edge+18+(depth+1)*pitch:edge+12)+'px';hit.style.height=(edge+5)+'px';
- const slot=i=>pose(points[i][0]*dx,row+points[i][1]*pitch-height/2,0,zoom);
+ const slot=i=>pose(points[i][0]*dx,row+points[i][1]*pitch-height/2,points[i][2]||0,zoom);
  places.forEach((el,i)=>{
   const show=session&&i<spread,label=legends[i];
   el.style.display=label.style.display=show?'':'none';if(!show)return;
   el.style.setProperty('--pose',slot(i));el.classList.toggle('next',selected.length===i);
-  label.style.left=w/2+points[i][0]*dx+'px';label.style.width=dx-3+'px';
+  label.style.left=w/2+points[i][0]*dx+'px';
+  label.style.width=(plan==='repair'?dx*.51:dx)-2+'px';
+  if(cross>=0&&!revealed&&i===cross+1)label.style.display='none';
   label.style.top=row+points[i][1]*pitch+height*zoom/2+5+'px';
-  label.textContent=`${i+1} · ${position(session,i)}`;
+  label.textContent=cross>=0&&!revealed&&i===cross?`${i+1}/${i+2} · ${position(session,i)} / ${position(session,i+1)}`:`${i+1} · ${position(session,i)}`;
  });
  leaves.forEach((el,i)=>{
   const n=selected.indexOf(i),a=(2*i/(leaves.length-1)-1)*angleLimit;
@@ -253,7 +310,7 @@ function renderDeck(){
  const size=pool().length;
  if(size!==leaves.length){
    table.replaceChildren();leaves.length=places.length=legends.length=0;hot=-1;
-  for(let i=0;i<6;i++){
+  for(let i=0;i<maxSlots;i++){
     const label=document.createElement('span');label.className='legend';legends.push(label);table.append(label);
    const space=document.createElement('span');space.className='place';space.textContent=i+1;space.setAttribute('aria-hidden','true');places.push(space);table.append(space);
   }
@@ -271,7 +328,7 @@ function renderDeck(){
  table.classList.toggle('done',revealed);
  leaves.forEach((el,i)=>{
   const n=selected.indexOf(i),picked=n>=0;
-  el.classList.toggle('drawn',picked);el.classList.toggle('turned',revealed&&picked);
+  el.style.zIndex=picked?String(100+n):'';el.classList.toggle('drawn',picked);el.classList.toggle('turned',revealed&&picked);
   el.classList.toggle('dealing',plan==='triangle'&&picked);el.disabled=!picked||revealed||plan==='triangle';el.setAttribute('aria-hidden',String(!picked));
   if(!picked)return;
   el.style.setProperty('--delay',n*160+'ms');
@@ -284,12 +341,12 @@ function renderDeck(){
  });
  layoutFan();
  set('drawSub',!session?t().drawSub:mixing?(zh?'正在洗牌…':'Shuffling…'):revealed?t().revealed:zh?'沿牌弧滑动，松手抽牌 · 点下方的牌放回':'Slide along the fan and release to draw. Tap a drawn card to return it.');
- set('spreadName',tr(plans[plan][0])+' · '+plans[plan].slice(3).map(tr).join(' / '));
+ set('spreadName',tr(plans[plan][0])+' · '+(spread>6?tr(plans[plan][1]):plans[plan].slice(3).map(tr).join(' / ')));
  if(session&&!mixing&&!revealed){
   if(plan==='triangle')set('drawSub',tr(plans.triangle[1]));
   else if(selected.length===spread)set('drawSub',tr('点牌放回，或揭晓牌面。|Tap a card to return it, or reveal.'));
   else if(plan==='body'&&selected.length===3)set('drawSub',tr('点击剩余牌组的任意位置切牌，取切口处的建议牌。|Cut the remaining fan at any point for advice.'));
-  else set('drawSub',position(session,selected.length)+' · '+$('drawSub').textContent);
+  else set('drawSub',`${selected.length+1}/${spread} · ${position(session,selected.length)} · `+$('drawSub').textContent);
  }
  set('status',!session?t().initial:revealed?'':t().ready.replace('{n}',selected.length).replace('{total}',spread));
 }
@@ -331,6 +388,11 @@ function cardHTML(p,i,n,daily=false,r=session){
  return `<article class="resultcard"><div class="mini" aria-hidden="true"><span>${esc(c.num)}</span><strong style="${p.rev?'transform:rotate(180deg)':''}">${esc(c.art)}</strong><span>${esc(name(c))}</span></div><div><div class="pos">${esc(pos)}</div><h3>${esc(name(c))}<span class="tag">${orientation(p)}</span></h3>${meaning}<p>${esc(advice)}</p></div></article>`}
 function synthesis(r){
  if(r.plan==='yn')return verdict(r.picks[0].id);
+ if(categories[1].ids.includes(r.plan)||categories[2].ids.includes(r.plan)){
+  const last=r.picks.length-1;
+  const focus={repair:10,reunion:9,voice:7,after:4,elements:2}[r.plan]??last;
+  return `${position(r,0)} · ${keywords(r.picks[0])} → ${position(r,focus)} · ${keywords(r.picks[focus])} — ${tr(prompts[r.plan][focus])}`;
+ }
  if(prompts[r.plan])return r.picks.map((p,i)=>position(r,i)+' · '+keywords(p)).join(' → ');
  let ks=r.picks.map(keywords);return (ks.length===1?t().synthOne:t().synthThree)+(lang==='en'&&ks.length===1?' ':'')+ks.join(lang==='zh'?' → ':' → ')+(lang==='en'?'.':'')+t().synthEnd}
 function renderResults(){const r=getReading();set('resultsTitle',titleOf(r)+' · '+t().results);$('results').classList.remove('hidden');$('resultgrid').innerHTML=r.picks.map((p,i)=>cardHTML(p,i,r.picks.length,false,r)).join('');$('synthesis').innerHTML=`<h3>${t().theme}</h3>${r.question?`<p>${esc(t().questionPrefix+r.question)}</p>`:''}<p>${esc(synthesis(r))}</p><p>${esc(t().actions[r.topic])}</p>`;set('prompt',lang==='zh'?'复制给 GPT 解读':'Copy prompt for GPT');set('save',saved?t().saved:t().save);$('save').disabled=saved}
@@ -338,9 +400,9 @@ function reveal(){if(!session||revealed||selected.length!==spread)return;reveale
 function save(){if(!revealed||saved)return;let entries=get('journal',[]);const r=getReading();if(!entries.some(e=>e.id===r.id))entries.unshift(r);if(put('journal',entries)){saved=true;set('toast',t().saved);renderResults()}else set('toast',t().saveFail)}
 $('prompt').onclick=()=>copy(true);
 async function copy(forGPT=false){if(!revealed)return;const r=getReading(),s=[`ARCANA — ${titleOf(r)}`,r.question,...r.picks.map((p,i)=>{
- const label=`${position(r,i)}: ${name(cards[p.id])}${orientation(p)}`;
+ const label=`${i+1} · ${position(r,i)}: ${name(cards[p.id])}${orientation(p)}`;
  if(r.plan==='yn')return label+' · '+tr('不分正逆位|No orientation');
- return `${label} — ${keywords(p)}\n${citation(p).label} · ${citation(p).body}`
+ return `${label} — ${keywords(p)} ${prompts[r.plan]?tr(prompts[r.plan][i]):''}\n${citation(p).label} · ${citation(p).body}`
 }),synthesis(r),t().actions[r.topic]].filter(Boolean).join('\n');try{const msg=forGPT===true?[(lang==='zh'?'区分现代与韦特两种读法，有差异时分开说明，不将传统牌义当作事实。请用中文结合问题、牌位与给出的牌面信息，解释每张牌与问题的联系，串联牌面，给出一个具体可行的反思问题。不要预测确定结果或臆测他人想法。':'Distinguish modern and historical readings and explain differences without treating them as facts. Interpret the supplied tarot keywords in context. Explain each position, connect the cards and suggest one practical reflection. Avoid predictions and mind-reading.'),t().topics[r.topic],s].join('\n'):s;if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(msg);else{const a=document.createElement('textarea');a.value=msg;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)throw Error('copy')}set('toast',forGPT===true?(lang==='zh'?'已复制，在 ChatGPT 中粘贴并发送即可。':'Paste the copied prompt into ChatGPT.'):t().copied)}catch{set('toast',t().copyFail)}}
 function renderDaily(){const k=dateKey(),data=get('daily',null),p=data?.date===k?data.card:null;set('dailyDate',k);$('dailyResult').innerHTML=p?cardHTML(p,0,1,true)+`<div class="synthesis"><h3>${t().theme}</h3><p>${esc(t().actions[0])}</p></div>`:'<div class="placeholder" aria-hidden="true">☽</div>';$('dailyDraw').disabled=!!p;set('dailyDraw',p?t().dailyAgain:t().dailyDraw);set('dailyToast',t().dailyNote)}
 function dailyDraw(){const k=dateKey();if(get('daily',null)?.date===k)return;put('daily',{date:k,card:{id:rand(cards.length),rev:rand(2)===1}});renderDaily()}

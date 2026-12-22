@@ -83,7 +83,7 @@ function tools(){
  const box=$('jointTools');
  if(!chart){box.innerHTML=`<button type="button" class="ghost">☽ ${tr('建立星象档案 · 可选|Add a chart · optional')}</button>`;box.firstChild.onclick=()=>navigate('profile');return}
  box.innerHTML=`<label class="skyCheck"><input id="jointToggle" type="checkbox">${tr('本次结合我的星盘|Include my chart')}</label><p class="fine"></p>`;
- const cb=$('jointToggle');cb.disabled=!!session||!book;cb.checked=session?!!session.cosmic:!!book&&use;
+ const cb=$('jointToggle');cb.disabled=!!session||!book;cb.checked=session&&revealed?!!session.cosmic:!!book&&use;
  cb.onchange=()=>{use=cb.checked};
  box.lastChild.textContent=failed?tr('联读数据暂不可用，请刷新重试。|Chart data unavailable. Refresh to retry.'):!book?tr('等待星盘资料，仍可普通抽牌。|Waiting for chart data. Tarot is available.'):tr('洗牌前可切换。保存日记时会保留本次联读文字。|Choose before shuffling. Saving a journal entry includes the reflection.');
 }
@@ -117,6 +117,96 @@ function wheel(c){
  }
  return `<svg viewBox="0 0 440 440" aria-label="${tr('本命星盘|Natal wheel')}">${svg}</svg>`;
 }
+// Editorial prompts. Keep Kenner's modern planets separate from Book T elements.
+const modernPlanets={0:'Uranus',12:'Neptune',20:'Pluto'};
+const signCards=[4,5,6,7,8,9,11,13,14,15,17,18];
+const solarQuestions=[
+ '把热情变成第一步时，哪条规则能帮你坚持？|What ground rule could turn initial enthusiasm into steady action?',
+ '哪些传统让你更自在，哪些需要重新选择？|Which traditions help you feel at home, and which would you reconsider?',
+ '面对几个有趣的选择，哪一个最能表达你的价值观？|Which of the intriguing options best expresses your values?',
+ '你愿意为哪份归属感主动掌舵？|What sense of belonging would you actively steer toward?',
+ '怎样让自己的光彩也给别人留出空间？|How can you shine while leaving space for others?',
+ '独处时磨炼的哪项本领，现在可以让人看见？|Which skill developed in private are you ready to share?',
+ '为了公平地做决定，你需要说出哪个真实偏好？|Which preference needs a voice for the decision to be fair?',
+ '放下哪种旧身份，能让你更自在地表达自己？|Which old role could you release to express yourself more freely?',
+ '怎样把远大的愿景调成今天能坚持的节奏？|What pace would make a big aspiration sustainable today?',
+ '如果暂时拿掉头衔，你仍为哪件事感到自豪？|Without a title, what would you still be proud of?',
+ '你的独特想法可以为哪个共同目标添一点光？|Which shared goal could benefit from your distinctive idea?',
+ '哪些感受可以先保留，哪些猜测需要事实来照亮？|Which feelings need space, and which assumptions need daylight?'
+];
+const aspectPrompts={
+ 0:'两者可能同时出现。分开说说各自需要什么。|They may surface together. Name each need separately.',
+ 60:'找一个小机会，让其中一项支持另一项。|Look for a small opening to let one support the other.',
+ 90:'若两者争夺精力，今天先给哪一项留时间？|If they compete, which deserves time first today?',
+ 120:'两者配合顺畅时，你容易忽略哪项长处？|When they work smoothly, which strength might you overlook?',
+ 180:'试着分别站在两端思考，再找一个双方都能接受的安排。|Consider each side in turn. What arrangement makes space for both?'
+};
+const arroyoSource='Stephen Arroyo · Chart Interpretation Handbook · ch. 5, 7–8 · PDF 28–29, 65–66, 71–72';
+const kennerSource='Corrine Kenner · Tarot and Astrology · Overview · PDF 11–13';
+const wordFor=l=>s=>s.split('|')[l==='zh'?0:1];
+function solarPair(c,l){
+ if(c.uncertain.includes('Sun'))return null;
+ const i=sign(c.planets.Sun),id=signCards[i],w=wordFor(l);
+ if(!cards[19]||!cards[id])return null;
+ const pair=[19,id].map(k=>cards[k][l]).join(' × ');
+ return {id,text:(l==='zh'?'太阳落在'+w(zodiac[i])+'座':'Sun in '+w(zodiac[i]))+' · '+pair+(l==='zh'?'。 ':'. ')+w(solarQuestions[i])};
+}
+function natalLines(c,b,l){
+ if(c.uncertain.includes(b)||!(b in c.planets))return [];
+ const w=wordFor(l),zh=l==='zh',d=c.planets[b],h=house(c,d);
+ const area=h?w(domains[h-1]):'';
+ const theme=w(points[b][2]),style=w(styles[sign(d)]);
+ const lines=[zh?`谈到「${theme}」，可以试试${style}。${h?'回想最近与「'+area+'」有关的一件事，这样做会改变什么？':''}`:
+  `Explore ${theme.toLowerCase()} by ${style}.${h?' How might this change a recent situation involving '+area+'?':''}`];
+ if(!c.timeKnown)return lines;
+ const a=c.aspects.find(x=>(x.a===b||x.b===b)&&aspectPrompts[x.angle]);
+ if(a){
+  const other=a.a===b?a.b:a.a;
+  lines.push([w(points[b][1]),w(aspects[a.angle]),w(points[other][1])].join(' · ')+
+   ' ('+w('偏差 |orb ')+a.orb.toFixed(1)+'°) — '+theme+' × '+w(points[other][2])+' · '+w(aspectPrompts[a.angle]));
+ }
+ return lines;
+}
+function profileReading(c,b){
+ const pair=solarPair(c,lang),lines=natalLines(c,b,lang);
+ const parts=lines.length?'<h3>'+tr('本命解读|Natal reflection')+'</h3>'+lines.map(v=>'<p>'+esc(v)+'</p>').join('')+
+  '<p class="fine">'+esc(arroyoSource)+'</p>':'';
+ return parts+(pair?'<h3>'+tr('太阳星座双牌 · 固定参照|Sun sign pair · fixed reference')+'</h3><p>'+esc(pair.text)+'</p><p class="fine">'+esc(kennerSource)+'</p>':'')+
+  '<p class="fine">'+tr('ARCANA 依据书中方法编写反思问题。双牌不参与抽牌。|Prompts written by ARCANA. Reference cards do not affect the draw.')+'</p>';
+}
+function jointLens(c,r,ranked,pick,l,cardsText){
+ const zh=l==='zh',w=wordFor(l),pair=solarPair(c,l),out=[];
+ const anchor=ranked.find(v=>v.body in c.planets);
+ if(anchor){
+  const {body,d}=anchor;
+  out.push(w(points[body][1])+' · '+w(zodiac[sign(d)]),...natalLines(c,body,l),arroyoSource);
+  // ARCANA extends the Sun exercise to the topic planet, without drawing extra cards.
+  const significator=book.cards.find(x=>x.kind==='major'&&x.planet===body);
+  if(body!=='Sun'&&significator){
+   const a=cards[significator.id],b=cards[signCards[sign(d)]];
+   const guide=key=>key[zh?'zup':'up'];
+   const ref=a[l]+' × '+b[l];
+   const actual=cardsText[anchor.links[0]?.i??pick];
+   out.push(zh?`ARCANA 延伸 · ${ref}（固定参照）。把「${guide(a)}」放在「${guide(b)}」的背景下，再看「${actual}」。这张牌支持你的惯常做法，还是提示你试一种不同的方式？`:
+    `ARCANA extension · ${ref} (fixed pair). Read “${guide(a)}” through “${guide(b)}”. Does “${actual}” support your usual approach or suggest a different one?`);
+  }
+ }
+ const modern=r.picks.map((p,i)=>({i,b:modernPlanets[p.id]})).find(x=>x.b&&!c.uncertain.includes(x.b));
+ if(modern){
+  const {i,b}=modern;
+  out.push('Kenner · '+cards[r.picks[i].id][l]+' ↔ '+w(points[b][1])+' · '+w(zodiac[sign(c.planets[b])])+' — '+w(points[b][3])+w('（独立于 Book T 的元素对应）| (separate from Book T elements)'));
+ }
+ if(pair){
+  const match=r.picks.findIndex(p=>p.id===pair.id||p.id===19);
+  const focus=cardsText[match<0?pick:match];
+  out.push(w('太阳星座双牌（固定参照）|Sun sign pair (fixed reference)')+' · '+pair.text);
+  out.push(match>=0?w('本次也抽到参照牌。按实际牌位和方向再看一次，重复出现不增加预测效力。|A reference card recurs. Read it in its drawn position and orientation, without extra predictive weight.'):
+   w('对照这组双牌，下面的牌位给出了相近的方向，还是提醒你留意另一面？|Does this position echo the pair or bring out a contrasting perspective?'));
+  out.push(focus);
+ }
+ if(pair||modern||anchor)out.push(kennerSource);
+ return out;
+}
 function drawChart(){
  const box=$('chartResult');
  if(!chart){box.innerHTML=`<div class="skyEmpty"><div class="orb" aria-hidden="true">☽</div><p>${tr('输入出生信息，查看属于你的星盘。|Add your birth details to see your chart.')}</p><p class="fine">${tr('时间未知时以当地正午估算，不显示上升、天顶、宫位与相位。|Unknown time? Noon estimates omit angles, houses and aspects.')}</p></div>`;return}
@@ -129,6 +219,7 @@ function drawChart(){
  const d=positions[active],idx=sign(d),h=house(c,d),variable=c.uncertain.includes(active);
  const detail=$('skyDetail');
  detail.innerHTML=`<h3>${label(active)} · ${variable?tr('当日换座|Changes sign that day'):signName(d)} ${c.timeKnown?(d%30).toFixed(2)+'°':''} ${h?' · '+houseText(h):''}</h3><p>${tr(points[active][3])}</p><p>${variable?tr('无法可靠判断星座，请补充准确时间。|Add a reliable time to identify this sign.'):signName(d)+' · '+tr(styles[idx])}</p>${h?`<p class="fine">${houseText(h)} · ${tr(domains[h-1])}</p>`:''}`;
+ detail.insertAdjacentHTML('beforeend',profileReading(c,active));
  box.querySelectorAll('[data-planet]').forEach(el=>{
   el.onclick=()=>{active=el.dataset.planet;drawChart();box.querySelector(`.skyBodies [data-planet="${active}"]`).focus({preventScroll:true})};
   if(el.tagName.toLowerCase()==='g')el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();el.onclick()}};
@@ -144,6 +235,11 @@ function reference(){
  if(!book)return;
  const row=book.cards[Number($('lookup').value)||0];
  $('bookInfo').innerHTML=`<h3>✧ Book T · ${esc(row.attribution[lang])}</h3><p>${esc(row.meaning[lang])}</p><p class="fine">${esc(sourceText(row))}</p><details><summary>${tr('来源与体系差异|Sources & system differences')}</summary>${book.systems.map(s=>`<p>${esc(s[lang])}</p>`).join('')}</details>`;
+ if(row.kind==='major'){
+  const body=modernPlanets[row.id]||row.planet;
+  const symbol=body?label(body):tr(zodiac[signCards.indexOf(row.id)]);
+  $('bookInfo').insertAdjacentHTML('beforeend','<h3>Kenner · '+esc(symbol)+'</h3><p class="fine">'+esc(kennerSource)+(modernPlanets[row.id]?tr(' · 此处用现代行星，Book T 保留元素。| · Modern planet here, element in Book T.'):'')+'</p>');
+ }
 }
 function resolveTopic(r){
  const text=r.question.trim().replace(/男朋友|女朋友/g,'恋爱').replace(/boyfriend|girlfriend/gi,'partner');
@@ -199,7 +295,8 @@ function compose(r,c,when){
   if(ranked.length){const b=links[0]?.body||ranked[0].body;
    bridge.push(zh?`把「${cardsText[pick]}」和${planet(b)}关注的「${word(points[b][2])}」放在一起：${rule.focus[l]}`:`Consider “${cardsText[pick]}” alongside ${planet(b)} (${word(points[b][2])}). ${rule.focus[l]}`);
   }
-  return {theme:rule.title[l],sections:[cardsText,placements,bridge,[rule.step[l]]]};
+ const lens=jointLens(c,r,ranked,pick,l,cardsText);
+  return {theme:rule.title[l],sections:[cardsText,placements,bridge,...(lens.length?[lens]:[]),[rule.step[l]]]};
  }
  return {zh:language('zh'),en:language('en')};
 }
@@ -212,7 +309,8 @@ function capture(){
 function reflection(r){
  const data=r.cosmic?.[lang];if(!data)return '';
  const titles=['塔罗牌面|Tarot','本命星盘与行运|Natal themes & transits','共同主题|Shared themes','行动建议|Next step'];
- return `<section class="jointSection"><div class="step">☽ ${tr('已结合星盘|Chart included')} · ${esc(data.theme)}</div>${data.sections.map((lines,i)=>`<h3>0${i+1} · ${tr(titles[i])}</h3>${lines.map(v=>`<p>${esc(v)}</p>`).join('')}`).join('')}<p class="fine">${esc(rules?.source[lang]||tr('仅供反思|For reflection only'))}</p></section>`;
+ if(data.sections.length===5)titles.splice(3,0,'本命与牌面互读|Chart and card dialogue');
+ return `<section class="jointSection"><div class="step">☽ ${tr('已结合星盘|Chart included')} · ${esc(data.theme)}</div>${data.sections.map((lines,i)=>`<h3>0${i+1} · ${tr(titles[i])}</h3>${lines.map(v=>`<p${v===kennerSource||v===arroyoSource?' class="fine"':''}>${esc(v)}</p>`).join('')}`).join('')}<p class="fine">${esc(rules?.source[lang]||tr('仅供反思|For reflection only'))}</p></section>`;
 }
 function clip(r){return r.cosmic?.[lang]?.sections.flat().join('\n')||''}
 return {init,render,tools,reference,capture,reflection,clip,reset(){use=!!profile?.enabled}};

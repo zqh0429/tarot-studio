@@ -1,0 +1,219 @@
+// Local-only profile. Nothing in the ephemeris or rendering path sends user data.
+const Cosmos=(()=>{
+'use strict';
+const zodiac=['白羊|Aries','金牛|Taurus','双子|Gemini','巨蟹|Cancer','狮子|Leo','处女|Virgo','天秤|Libra','天蝎|Scorpio','射手|Sagittarius','摩羯|Capricorn','水瓶|Aquarius','双鱼|Pisces'];
+const styles=['先迈出一步，再根据反馈调整|starting boldly, then adjusting','在稳定的节奏里积累|building steadily','用交流和尝试拓宽选择|learning through dialogue','先照顾安全感和归属感|seeking safety and belonging','用创意和表达建立信心|building confidence through expression','把细节拆成可以练习的步骤|improving through small, precise steps','协调不同需求与公平感|balancing needs and fairness','看清深层动机与信任边界|exploring motives and trust','通过探索拓宽视野|broadening your perspective','在长期计划中承担责任|taking responsibility over time','从新的角度看待群体和独立性|rethinking independence and community','通过想象和共情理解感受|making sense of feelings through empathy'];
+const points={
+ Sun:['☉','太阳|Sun','核心自我|Identity','你希望主动选择的生活方向|The direction you choose for yourself'],Moon:['☽','月亮|Moon','内在情绪|Emotions','情绪反应和被照顾的需要|Emotional responses and the need for care'],ASC:['↑','上升|Ascendant','外在表达|Expression','接近陌生环境的第一反应|Your first response to unfamiliar situations'],MC:['MC','天顶|Midheaven','社会方向|Public role','希望在公共领域留下的印象|The impact you want to have in public life'],Mercury:['☿','水星|Mercury','思考沟通|Communication','理解信息和表达观点的方式|How you process and express ideas'],Venus:['♀','金星|Venus','价值关系|Values','你欣赏什么、如何表达亲近|Your preferences and ways of connecting'],Mars:['♂','火星|Mars','行动动力|Drive','如何采取行动和处理冲突|Taking action and handling conflict'],Jupiter:['♃','木星|Jupiter','探索成长|Expansion','信念、学习与探索的方向|Belief, learning and exploration'],Saturn:['♄','土星|Saturn','责任边界|Limits','限制之下的耐心与长期承诺|Patience and commitment under constraints'],Uranus:['♅','天王星|Uranus','独立改变|Change','你想尝试的新路径|Alternatives you want to try'],Neptune:['♆','海王星|Neptune','想象直觉|Imagination','愿景与现实之间的距离|The space between vision and reality'],Pluto:['♇','冥王星|Pluto','深层转化|Renewal','面对结束、重建与掌控感|Endings, rebuilding and control']};
+const domains=['自我呈现|identity','资源与收入|resources','学习与交流|learning','家庭与根基|home','创造与恋爱|creativity and love','习惯与工作|daily work','伙伴关系|partnerships','共享资源|shared resources','深造与远行|higher learning','职业与声望|career','友谊与社群|community','独处与休息|retreat'];
+const aspects={0:'合相|conjunction',60:'六合|sextile',90:'刑相|square',120:'拱相|trine',180:'对冲|opposition'};
+const glyphs='♈♉♊♋♌♍♎♏♐♑♒♓';
+const sign=d=>Math.floor(d/30),signName=d=>tr(zodiac[sign(d)]),label=b=>tr(points[b][1]);
+const house=(c,d)=>c.timeKnown?(sign(d)-sign(c.asc)+12)%12+1:null;
+const houseText=n=>lang==='zh'?`第 ${n} 宫`:`House ${n}`;
+const span=(a,b)=>Math.abs(((a-b+540)%360)-180);
+const pos=c=>({...c.planets,...(c.timeKnown?{ASC:c.asc,MC:c.mc}:{})});
+const key='arcana.birth.v1';let profile=null,chart=null,book=null,rules=null,active='Sun',use=false,ready=false,failed=false;
+const val=id=>$(id).value.trim();
+function cityChanged(){
+ const city=birthCities[val('birthCity')],manual=val('birthCity')==='other';
+ $('coordinates').hidden=!manual;
+ for(const id of ['birthLat','birthLon','birthZone','placeName'])$(id).disabled=!manual,$(id).required=manual;
+ set('locationNote',city?`${city[2]}°, ${city[3]}° · ${city[4]||'Asia/Shanghai'}`:tr('未列出的城市请选自定义，使用当地钟表时间与时区。|For other cities use custom coordinates, local clock time and time zone.'));
+}
+function cities(){
+ const current=val('birthCity');
+ $('birthCity').replaceChildren(new Option(tr('请选择城市|Choose city'),''),new Option(tr('其他城市 / 自定义坐标|Other / custom coordinates'),'other'),...birthCities.map(([zh,en],i)=>new Option(lang==='zh'?`${zh} · ${en}`:`${en} · ${zh}`,i)));
+ $('birthCity').value=current;cityChanged();
+}
+function check(p){
+ if(!p||typeof p.city!=='string'||!p.city.trim()||p.city.length>80||typeof p.date!=='string'||typeof p.time!=='string'||typeof p.zone!=='string'||p.zone.length>80||typeof p.enabled!=='boolean'||!Number.isFinite(p.lat)||!Number.isFinite(p.lon)||Math.abs(p.lat)>=90||Math.abs(p.lon)>180)throw Error(tr('档案格式或坐标有误。|Invalid profile or coordinates.'));
+ const clean={date:p.date,time:p.time,city:p.city,zone:p.zone,lat:p.lat,lon:p.lon,enabled:p.enabled};
+ const c=ArcanaAstro.natal(clean);
+ if(p.date<'1800-01-01'||(p.time?Date.parse(c.utc)>Date.now():p.date>new Date(Date.now()+c.offsetMinutes*60000).toISOString().slice(0,10)))throw Error(tr('请填写 1800 年起至今的出生信息。|Enter a birth date from 1800 through today.'));
+ return [clean,c];
+}
+function fill(){
+ const p=profile;$('birthDate').value=p?.date||'';$('birthTime').value=p?.time||'';$('autoJoint').checked=!!p?.enabled;
+ const i=p?birthCities.findIndex(c=>c[2]===p.lat&&c[3]===p.lon&&(c[4]||'Asia/Shanghai')===p.zone):-1;
+ $('birthCity').value=p?(i<0?'other':String(i)):'';
+ for(const [field,k] of Object.entries({placeName:'city',birthLat:'lat',birthLon:'lon',birthZone:'zone'}))$(field).value=p?.[k]??'';
+ cityChanged();
+}
+function report(e){
+ const en={DATE:'Invalid date.',TIME:'Invalid time.',ZONE:'Check the IANA time zone.',GAP:'This local time does not exist due to a clock change.',OVERLAP:'The clock repeated this time. Check the zone or leave the time blank.',COORDS:'Check coordinates.',ENGINE:'Local astronomy library unavailable.',HORIZON:'Ascendant is undefined.'};
+ set('profileNotice',lang==='en'&&en[e.code]?en[e.code]:e.message);
+}
+function persist(p){
+ const [data,c]=check(p);
+ try{localStorage.setItem(key,JSON.stringify(data))}catch{throw Error(tr('无法使用本地存储，档案未保存。|Storage unavailable. Profile not saved.'))}
+ profile=data;chart=c;active='Sun';use=data.enabled;fill();render();
+ set('profileNotice',tr('已保存在本机。设置用于下一次抽牌。|Saved locally. Applies from the next reading.'));
+ if(innerWidth<851)$('chartResult').scrollIntoView({block:'start'});
+}
+function init(){
+ ready=true;cities();
+ try{const raw=localStorage.getItem(key);if(raw){[profile,chart]=check(JSON.parse(raw));use=profile.enabled}}catch(e){report(e)}
+ fill();$('birthCity').onchange=cityChanged;
+ if(Intl.supportedValuesOf)$('iana').replaceChildren(...Intl.supportedValuesOf('timeZone').map(z=>new Option(z,z)));
+ $('birthForm').onsubmit=e=>{
+  e.preventDefault();const c=birthCities[val('birthCity')];
+  try{persist({date:val('birthDate'),time:val('birthTime'),city:c?c[0]+' / '+c[1]:val('placeName'),zone:c?(c[4]||'Asia/Shanghai'):val('birthZone'),lat:c?c[2]:Number(val('birthLat')),lon:c?c[3]:Number(val('birthLon')),enabled:$('autoJoint').checked})}catch(err){report(err)}
+ };
+ $('deleteSky').onclick=()=>{
+  if(!confirm(tr('删除此站点的出生资料和星盘？已保存的日记含联读文字，需在日记内另行删除。|Delete your birth data and chart here? Saved reflections remain until you delete their journal entries.')))return;
+  try{localStorage.removeItem(key)}catch(e){report(e);return}
+  profile=chart=null;active='Sun';use=false;if(session)delete session.cosmic;
+  fill();render();if(revealed)renderResults();set('profileNotice',tr('本地档案已删除。|Local profile deleted.'));
+ };
+ $('exportSky').onclick=()=>{if(!profile)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,profile},null,2)],{type:'application/json'}));a.download='arcana-profile.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+ $('importSky').onclick=()=>$('skyFile').click();
+ $('skyFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{if(f.size>12000)throw Error();const data=JSON.parse(await f.text());if(data.version!==1)throw Error();check(data.profile);if(!profile||confirm(tr('用导入的资料替换当前档案？|Replace the current profile?')))persist(data.profile)}catch{set('profileNotice',tr('导入失败，请核对档案格式、出生时间、时区和本地存储。|Import failed. Check profile, time, zone and local storage.'))}
+ };
+ render();
+ const load=async path=>{const res=await fetch('./data/'+path+'.json',{credentials:'omit'});if(!res.ok)throw Error(path);return res.json()};
+ Promise.all([load('book-t'),load('joint')]).then(([b,r])=>{
+  if(b.cards.length!==78||b.cards.some((c,i)=>c.id!==i||!c.meaning?.zh||!c.attribution?.en))throw Error('Book T');
+  book=b;rules=r;tools();reference();
+ }).catch(()=>{failed=true;reference();tools()});
+}
+function tools(){
+ if(!ready)return;
+ const box=$('jointTools');
+ if(!chart){box.innerHTML=`<button type="button" class="ghost">☽ ${tr('建立星象档案 · 可选|Add a chart · optional')}</button>`;box.firstChild.onclick=()=>navigate('profile');return}
+ box.innerHTML=`<label class="skyCheck"><input id="jointToggle" type="checkbox">${tr('本次结合我的星盘|Include my chart')}</label><p class="fine"></p>`;
+ const cb=$('jointToggle');cb.disabled=!!session||!book;cb.checked=session?!!session.cosmic:!!book&&use;
+ cb.onchange=()=>{use=cb.checked};
+ box.lastChild.textContent=failed?tr('联读数据暂不可用，请刷新重试。|Chart data unavailable. Refresh to retry.'):!book?tr('等待星盘资料，仍可普通抽牌。|Waiting for chart data. Tarot is available.'):tr('洗牌前可切换。保存日记时会保留本次联读文字。|Choose before shuffling. Saving a journal entry includes the reflection.');
+}
+function render(){
+ if(!ready)return;
+ document.querySelectorAll('[data-sky]').forEach(el=>el.textContent=tr(el.dataset.sky));cities();
+ $('deleteSky').disabled=$('exportSky').disabled=!profile;
+ tools();reference();
+ if(view==='profile')drawChart();
+}
+function wheel(c){
+ const ordered=Object.entries(pos(c)).sort((a,b)=>a[1]-b[1]);
+ const xy=(deg,r)=>{const a=(180+(c.asc??0)-deg)*Math.PI/180;return [220+r*Math.cos(a),220+r*Math.sin(a)]};
+ const circle=(r,stroke)=>`<circle cx="220" cy="220" r="${r}" stroke="${stroke}" fill="none"/>`;
+ const line=([x,y],[u,v],stroke)=>`<path d="M${x} ${y}L${u} ${v}" stroke="${stroke}"/>`;
+ const text=([x,y],s,color,size)=>`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${size}" fill="${color}">${s}</text>`;
+ let svg=circle(212,'#c7a777')+circle(178,'#a58a62')+circle(106,'#b69ac655')+circle(80,'#b69ac644');
+ for(let k=0;k<72;k++)svg+=line(xy(k*5,178),xy(k*5,k%6===0?212:182),'#cab0847a');
+ for(let k=0;k<12;k++){
+  svg+=text(xy(k*30+15,195),glyphs[k]+'︎','#f5ce93',19);
+  svg+=line(xy(k*30,81),xy(k*30,178),'#b69ac644');
+  if(c.timeKnown)svg+=text(xy(c.houses[k]+15,93),k+1,'#dac5e5',13);
+ }
+ if(c.timeKnown)for(const a of c.aspects)svg+=line(xy(c.planets[a.a],80),xy(c.planets[a.b],80),[a.a,a.b].includes(active)?'#efcb8d':'#b39edb4a');
+ // Keep longitude ticks exact; spread nearby labels and link them to the ticks.
+ const placed=[];
+ for(const [b,d] of ordered){
+  let p=d;for(let k=1;placed.some(v=>span(p,v)<13.6);k++)p=d+Math.ceil(k/2)*(k%2?14:-14);
+  placed.push(p);const [x,y]=xy(p,141),on=b===active;
+  svg+=line(xy(d,176),[x,y],'#f7d39d99')+`<g role="button" tabindex="0" data-planet="${b}" aria-label="${label(b)}" aria-pressed="${on}"><circle cx="${x}" cy="${y}" r="16" fill="${on?'#eac78c':'#281c37'}" stroke="#bf9d70"/>${text([x,y],points[b][0],on?'#26172c':'#f5d59e',b==='MC'?13:21)}</g>`;
+ }
+ return `<svg viewBox="0 0 440 440" aria-label="${tr('本命星盘|Natal wheel')}">${svg}</svg>`;
+}
+function drawChart(){
+ const box=$('chartResult');
+ if(!chart){box.innerHTML=`<div class="skyEmpty"><div class="orb" aria-hidden="true">☽</div><p>${tr('输入出生信息，查看属于你的星盘。|Add your birth details to see your chart.')}</p><p class="fine">${tr('时间未知时以当地正午估算，不显示上升、天顶、宫位与相位。|Unknown time? Noon estimates omit angles, houses and aspects.')}</p></div>`;return}
+ const c=chart,positions=pos(c),list=Object.keys(positions);
+ const big=['Sun','Moon','ASC'].filter(b=>list.includes(b)).map(b=>`<button data-planet="${b}" aria-pressed="${active===b}"><b>${c.uncertain.includes(b)?'◇':glyphs[sign(positions[b])]+'︎'}</b>${label(b)} · ${c.uncertain.includes(b)?tr('跨星座|Variable'):signName(positions[b])}<small>${tr(points[b][2])}</small></button>`).join('');
+ const aspectsList=c.aspects.map(a=>`<li>${label(a.a)} · ${tr(aspects[a.angle])} · ${label(a.b)} (${a.angle}° ± ${a.orb.toFixed(1)}°)</li>`).join('');
+ const axes=c.timeKnown?`<details><summary>${tr('十二宫与主要相位|Houses & major aspects')}</summary><ol>${c.houses.map((d,i)=>`<li>${signName(d)} · ${tr(domains[i])}</li>`).join('')}</ol><ul>${aspectsList}</ul></details>`:'';
+ const info=c.timeKnown?tr('整宫制 · 点击星体查看含义。连线指向实际黄经。|Whole-sign houses · Select a body. Leader lines mark true longitude.'):tr('时间未知 · 当地正午估算。隐藏宫位、上升、天顶和相位；当日换座星体不用于联读。|Time unknown · Local noon estimate. No houses, angles or aspects. Sign-changing bodies are excluded from readings.');
+ box.innerHTML=`<p class="fine">${esc(profile.city)} · ${esc(profile.zone)} · ${esc(profile.date)} ${esc(profile.time)}</p><div class="bigThree">${big}</div><p class="fine">${info}</p>${wheel(c)}<div class="skyBodies">${list.map(b=>`<button class="chip ${b===active?'active':''}" data-planet="${b}" aria-pressed="${active===b}">${label(b)}</button>`).join('')}</div><div id="skyDetail" aria-live="polite"></div>${axes}<p class="fine">${tr('天体位置由 Astronomy Engine 在本机计算。星座、宫位及牌义为象征性解读，并非科学预测。|Positions calculated locally with Astronomy Engine. Interpretations are symbolic, not scientific forecasts.')}</p><button id="toTarot" class="ghost">${tr('前往塔罗|Go to tarot')} ↗</button>`;
+ const d=positions[active],idx=sign(d),h=house(c,d),variable=c.uncertain.includes(active);
+ const detail=$('skyDetail');
+ detail.innerHTML=`<h3>${label(active)} · ${variable?tr('当日换座|Changes sign that day'):signName(d)} ${c.timeKnown?(d%30).toFixed(2)+'°':''} ${h?' · '+houseText(h):''}</h3><p>${tr(points[active][3])}</p><p>${variable?tr('无法可靠判断星座，请补充准确时间。|Add a reliable time to identify this sign.'):signName(d)+' · '+tr(styles[idx])}</p>${h?`<p class="fine">${houseText(h)} · ${tr(domains[h-1])}</p>`:''}`;
+ box.querySelectorAll('[data-planet]').forEach(el=>{
+  el.onclick=()=>{active=el.dataset.planet;drawChart();box.querySelector(`.skyBodies [data-planet="${active}"]`).focus({preventScroll:true})};
+  if(el.tagName.toLowerCase()==='g')el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();el.onclick()}};
+ });
+ $('toTarot').onclick=()=>{navigate('read');$('readView').scrollIntoView()};
+}
+function sourceText(row){
+ const pages=[row.pdf_page,row.meaning_page,row.sphere_page].filter(Boolean);
+ return `${row.section} · PDF ${[...new Set(pages)].join(' / ')}`;
+}
+function reference(){
+ if(failed)return set('bookInfo',tr('占星知识库未加载，塔罗仍可使用。|Astrology data unavailable. Tarot still works.'));
+ if(!book)return;
+ const row=book.cards[Number($('lookup').value)||0];
+ $('bookInfo').innerHTML=`<h3>✧ Book T · ${esc(row.attribution[lang])}</h3><p>${esc(row.meaning[lang])}</p><p class="fine">${esc(sourceText(row))}</p><details><summary>${tr('来源与体系差异|Sources & system differences')}</summary>${book.systems.map(s=>`<p>${esc(s[lang])}</p>`).join('')}</details>`;
+}
+function resolveTopic(r){
+ const text=r.question.trim().replace(/男朋友|女朋友/g,'恋爱').replace(/boyfriend|girlfriend/gi,'partner');
+ return rules.priority.find(k=>new RegExp(rules.rules[k].pattern,'i').test(text))||rules.planFallback[r.plan]||rules.topicFallback[r.topic];
+}
+function correspondence(row,body,d,exact){
+ if(row.planet===body)return 'planet';
+ if(row.range&&exact&&['decan','court'].includes(row.kind)&&row.role!=='Princess'){
+  const r=row.range,at=(s,n)=>zodiac.findIndex(z=>z.split('|')[1]===s)*30+n;
+  const start=at(r.startSign,r.startDegree),end=at(r.endSign,r.endDegree);
+  if((d-start+360)%360<(end-start+360)%360)return 'range';
+ }
+ if(row.sign===zodiac[sign(d)].split('|')[1])return 'sign';
+ return '';
+}
+function closestTransit(rule,bodies,c,when){
+ if(!c.timeKnown)return null;
+ const now=ArcanaAstro.transit(when);let best=null;
+ for(const moving of rule.bodies.filter(b=>b in now))for(const {body,d} of bodies){
+  for(const angle of rules.transitAngles){
+   const orb=Math.abs(span(now[moving],d)-angle);
+   if(orb<=rules.maxTransitOrb&&(!best||best.orb>orb))best={moving,body,angle,orb};
+  }
+ }
+ return best;
+}
+// Evaluate only at reveal. The journal keeps bilingual prose, never the birth record.
+function compose(r,c,when){
+ const key=resolveTopic(r),rule=rules.rules[key],values=pos(c);
+ const ranked=rule.bodies.filter(b=>b in values&&!c.uncertain.includes(b)).map(body=>{
+  const d=values[body],h=house(c,d);
+  const links=r.picks.map((p,i)=>({i,kind:correspondence(book.cards[p.id],body,d,c.timeKnown)})).filter(v=>v.kind);
+  return {body,d,h,links,score:links.length*3+Number(rule.houses.includes(h))};
+ }).sort((a,b)=>b.score-a.score).slice(0,rules.maxBodies);
+ const transit=closestTransit(rule,ranked,c,when);
+ const links=ranked.flatMap(p=>p.links.map(link=>({...link,body:p.body}))).slice(0,2);
+ const pick=links[0]?.i??0,row=book.cards[r.picks[pick].id];
+ function language(l){
+  const zh=l==='zh',word=s=>s.split('|')[zh?0:1],planet=b=>word(points[b][1]),z=d=>word(zodiac[sign(d)]),home=h=>zh?`第${h}宫`:`House ${h}`;
+  const placements=ranked.map(({body,d,h})=>`${planet(body)} · ${z(d)}${h?' · '+home(h):''} — ${word(points[body][2])}：${word(styles[sign(d)])}`);
+  if(c.timeKnown)placements.push(rule.houses.map(h=>`${home(h)} (${word(domains[h-1])}) · ${z(c.houses[h-1])}`).join(' / '));
+  else placements.push(word('当地正午估算，仅参考当天未换座的星体。|Local noon estimates, excluding bodies that changed signs.'));
+  if(transit){const {moving,body,angle,orb}=transit;
+   placements.push(`${word('抽牌时行运|Transit at reading')} · ${planet(moving)} ${word(aspects[angle])} ${word('本命|natal')} ${planet(body)} · ${orb.toFixed(1)}° — ${angle===90||angle===180?word('哪些目标正在争夺你的精力？|Which goals compete for your attention?'):word('现在哪些条件可以一起利用？|Which resources could you bring together?')}`);
+  }
+  const cardsText=r.picks.map((p,i)=>{
+   const card=cards[p.id],kw=p.rev===null?verdictIn(p.id,l):card[zh?(p.rev?'zrev':'zup'):(p.rev?'rev':'up')];
+   return `${word(plans[r.plan][3+i])} · ${card[l]} — ${kw}`;
+  });
+  const matches=links.map(({i,kind,body})=>`${cards[r.picks[i].id][l]} ↔ ${planet(body)} · ${word({planet:'同一行星|same planet',range:'黄经落在对应区间|in the associated sector',sign:'同一星座|same sign'}[kind])}`);
+  const bridge=[`Book T · ${row[l]} · ${row.attribution[l]} — ${row.meaning[l]} (${sourceText(row)})`,...matches];
+  if(!matches.length)bridge.push(word('相关星体没有直接对应，以下仅作主题对照。|No direct correspondence here; compare themes only.'));
+  if(ranked.length){const b=links[0]?.body||ranked[0].body;
+   bridge.push(zh?`把「${cardsText[pick]}」和${planet(b)}关注的「${word(points[b][2])}」放在一起：${rule.focus[l]}`:`Consider “${cardsText[pick]}” alongside ${planet(b)} (${word(points[b][2])}). ${rule.focus[l]}`);
+  }
+  return {theme:rule.title[l],sections:[cardsText,placements,bridge,[rule.step[l]]]};
+ }
+ return {zh:language('zh'),en:language('en')};
+}
+function capture(){
+ if(profile&&chart&&book&&use&&session){
+  try{session.cosmic=compose(getReading(),chart,new Date())}catch(err){console.warn('Chart reflection unavailable',err.code)}
+ }
+ use=!!profile?.enabled;tools();
+}
+function reflection(r){
+ const data=r.cosmic?.[lang];if(!data)return '';
+ const titles=['塔罗牌面|Tarot','本命星盘与行运|Natal themes & transits','共同主题|Shared themes','行动建议|Next step'];
+ return `<section class="jointSection"><div class="step">☽ ${tr('已结合星盘|Chart included')} · ${esc(data.theme)}</div>${data.sections.map((lines,i)=>`<h3>0${i+1} · ${tr(titles[i])}</h3>${lines.map(v=>`<p>${esc(v)}</p>`).join('')}`).join('')}<p class="fine">${esc(rules?.source[lang]||tr('仅供反思|For reflection only'))}</p></section>`;
+}
+function clip(r){return r.cosmic?.[lang]?.sections.flat().join('\n')||''}
+return {init,render,tools,reference,capture,reflection,clip,reset(){use=!!profile?.enabled}};
+})();

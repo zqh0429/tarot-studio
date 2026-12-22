@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "source": {
+    "zh": "ARCANA 编辑规则，非 Book T 原文。西方热带黄道，整宫制，象征性反思。",
+    "en": "ARCANA editorial rules, not Book T text. Tropical zodiac, whole-sign houses, symbolic reflection."
+  },
+  "topicFallback": [
+    "growth",
+    "love",
+    "career",
+    "money",
+    "growth"
+  ],
+  "priority": [
+    "study",
+    "friendship",
+    "career",
+    "money",
+    "love",
+    "emotion",
+    "growth"
+  ],
+  "planFallback": {
+    "friend": "friendship",
+    "self": "growth",
+    "body": "emotion",
+    "jung": "growth",
+    "gift": "growth"
+  },
+  "maxBodies": 2,
+  "maxTransitOrb": 2,
+  "transitAngles": [
+    0,
+    60,
+    90,
+    120,
+    180
+  ],
+  "rules": {
+    "love": {
+      "title": {
+        "zh": "感情与恋爱",
+        "en": "Love"
+      },
+      "pattern": "恋爱|喜欢|复合|感情|婚姻|伴侣|暧昧|分手|对象|爱情|桃花|暗恋|love|partner|dating|crush|romance|marriage|relationship",
+      "bodies": [
+        "Venus",
+        "Moon"
+      ],
+      "houses": [
+        5,
+        7
+      ],
+      "focus": {
+        "zh": "把吸引你的部分和让你安心的条件分别说出来。",
+        "en": "Distinguish attraction from what helps you feel secure."
+      },
+      "step": {
+        "zh": "找一个双方方便的时间，表达一个具体需要，给对方回应的空间。",
+        "en": "Share one specific need at a mutually convenient time and leave room for a response."
+      }
+    },
+    "career": {
+      "title": {
+        "zh": "事业发展",
+        "en": "Career"
+      },
+      "pattern": "实习|投递|求职|找工作|面试|事业|职场|升职|岗位|跳槽|创业|工作|offer|career|intern|job|work|promotion|interview",
+      "bodies": [
+        "Sun",
+        "Saturn",
+        "Mars",
+        "MC"
+      ],
+      "houses": [
+        10
+      ],
+      "focus": {
+        "zh": "对照长期目标和眼前能拿出的成果。",
+        "en": "Compare your long-term direction with the work you can show today."
+      },
+      "step": {
+        "zh": "本周选一个目标岗位或项目，完善一份作品或简历，主动提交并记录反馈。",
+        "en": "Choose one role or project this week. Refine a work sample or résumé, submit it and log the feedback."
+      }
+    },
+    "study": {
+      "title": {
+        "zh": "学业与考试",
+        "en": "Study"
+      },
+      "pattern": "学业|学习|考试|考研|留学|考公|备考|成绩|升学|读书|论文|学校|大学|exam|study|school|college|university|thesis|studies",
+      "bodies": [
+        "Mercury",
+        "Jupiter"
+      ],
+      "houses": [
+        3,
+        9
+      ],
+      "focus": {
+        "zh": "区分理解一个概念和独立应用它。",
+        "en": "Separate understanding a concept from applying it independently."
+      },
+      "step": {
+        "zh": "选一个薄弱知识点，闭卷练习二十分钟，明天重做错题。",
+        "en": "Practise one weak area from memory for 20 minutes and revisit mistakes tomorrow."
+      }
+    },
+    "money": {
+      "title": {
+        "zh": "财富与收入",
+        "en": "Money"
+      },
+      "pattern": "财富|财运|收入|金钱|存款|薪资|工资|理财|花费|预算|投资|money|financ|income|budget|salary",
+      "bodies": [
+        "Venus",
+        "Jupiter"
+      ],
+      "houses": [
+        2,
+        8
+      ],
+      "focus": {
+        "zh": "分清可支配资源与共同承担的义务。",
+        "en": "Distinguish your own resources from shared obligations."
+      },
+      "step": {
+        "zh": "列出本月固定开支和共同支出，核实一笔不确定的费用。",
+        "en": "List recurring and shared expenses and verify one uncertain cost."
+      }
+    },
+    "friendship": {
+      "title": {
+        "zh": "人际关系",
+        "en": "Friendship"
+      },
+      "pattern": "朋友|友情|友谊|人际|同事关系|社交|同学关系|friend|social|colleague",
+      "bodies": [
+        "Mercury",
+        "Venus"
+      ],
+      "houses": [
+        7,
+        11
+      ],
+      "focus": {
+        "zh": "对照自己的说法和对方实际给出的回应。",
+        "en": "Compare your message with the response you actually received."
+      },
+      "step": {
+        "zh": "用一句不带推测的话复述对方的意思，问问你是否理解对了。",
+        "en": "Restate what you heard without guessing and ask if you understood correctly."
+      }
+    },
+    "emotion": {
+      "title": {
+        "zh": "情绪与内耗",
+        "en": "Emotions"
+      },
+      "pattern": "焦虑|情绪|内耗|压力|失眠|担心|心情|疲惫|stress|anxi|emotion|worry|burnout",
+      "bodies": [
+        "Moon",
+        "Saturn"
+      ],
+      "houses": [
+        4,
+        12
+      ],
+      "focus": {
+        "zh": "辨认感受和自我要求之间的拉扯。",
+        "en": "Notice tension between feelings and self-imposed expectations."
+      },
+      "step": {
+        "zh": "写下触发点、感受与需要，今天为自己留十分钟安静时间。",
+        "en": "Write down the trigger, feeling and need. Take ten quiet minutes today."
+      }
+    },
+    "growth": {
+      "title": {
+        "zh": "个人成长",
+        "en": "Growth"
+      },
+      "pattern": "成长|自我|习惯|目标|方向|天赋|growth|myself|habit|goal",
+      "bodies": [
+        "Sun",
+        "ASC",
+        "Saturn"
+      ],
+      "houses": [
+        1
+      ],
+      "focus": {
+        "zh": "留意内在动机与外在表达之间的差异。",
+        "en": "Notice the gap between your motives and the way you show up."
+      },
+      "step": {
+        "zh": "选一个最小的习惯，坚持七天后回看变化。",
+        "en": "Try one tiny habit for seven days and review what changed."
+      }
+    }
+  },
+  "matching": {
+    "zh": "先按题目关键词，再按牌阵和主题。优先直接行星、星座、相关宫位；行运取容许度内最紧密的一组。",
+    "en": "Use question keywords before spread and topic defaults. Prioritise direct planetary, sign and house links. Keep the closest eligible transit."
+  }
+}

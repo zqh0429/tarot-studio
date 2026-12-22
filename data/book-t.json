@@ -1,0 +1,2130 @@
+{
+  "source": "The Golden Dawn · Book Eight · Book T — The Tarot",
+  "page_count": 166,
+  "systems": [
+    {
+      "zh": "本表据《黄金黎明》卷八 Book T 的象征对应整理。牌义是双语转述，不是引文、出生星盘或事件预报。页码按本版 166 页 PDF 从 1 起算。",
+      "en": "These symbolic correspondences follow Book T in Book Eight of The Golden Dawn. Meanings are paraphrases, not quotations, birth charts or forecasts. Pages count from 1 in this 166-page PDF."
+    },
+    {
+      "zh": "大牌按第 32 页符号表和牌名匹配：力量为狮子，正义为天秤。第 85 页简义将正义列 8、力量列 11，与本站次序不同。愚人、倒吊人、审判分别属风、水、火；世界对应土星。",
+      "en": "The key table on p. 32 pairs Fortitude with Leo and Justice with Libra. The digest on p. 85 numbers Justice 8 and Fortitude 11, unlike this deck. We match names. Fool, Hanged Man and Judgment are Air, Water and Fire; Universe is Saturn."
+    },
+    {
+      "zh": "第 29–30、34–42 页同时使用牌名和阶位。本表按牌名对接：侍从＝公主，骑士＝骑马的王，王后＝后，国王＝战车上的王子。另有按阶位将骑士配王子、国王配王的做法，不与此表混用。",
+      "en": "Pages 29–30 and 34–42 distinguish card labels from roles. We match Page to Knave/Princess, Knight to mounted King, Queen to Queen, and King to chariot Prince. Matching by rank instead would swap King and Knight."
+    },
+    {
+      "zh": "第 43–59 页将数字牌二至十分配给 36 个十度区，火星连续掌双鱼末区和白羊首区。原书首区常标 1°–10°；本站按连续黄经规范化为 0°–10°，区间含起点不含终点。",
+      "en": "Pages 43–59 allocate twos through tens to 36 decans. Mars spans the Pisces–Aries boundary. The first decan printed as 1°–10° is normalized to 0°–10° for continuous longitude; the upper bound is excluded."
+    },
+    {
+      "zh": "四种花色元素据王牌与宫廷条目归纳。第 98–100 页另章用天球投影补充天区：公主掌北天象限，王牌王座占其中 45°，其余宫廷跨两个星座；不可当作单一星座或生日区间。",
+      "en": "Suit elements follow the aces and courts. A separate spherical projection on pp. 98–100 gives each Princess a northern quadrant and each Ace a central 45° throne; other courts bridge two signs. These are not single signs or birthday ranges."
+    },
+    {
+      "zh": "第 86 页根据邻牌与元素关系评估强弱，风土相对，火水相对。此处不将元素强弱直接等同于韦特正逆位。",
+      "en": "Page 86 weighs adjacent cards and elemental relationships: Air opposes Earth, Fire opposes Water. These dignities are not Waite upright and reversed meanings."
+    }
+  ],
+  "cards": [
+    {
+      "id": 0,
+      "zh": "愚人",
+      "en": "The Fool",
+      "planet": null,
+      "sign": null,
+      "element": "Air",
+      "meaning": {
+        "zh": "精神探索中富于想象，处理日常事务时却容易失去分寸。",
+        "en": "An idea may lift the spirit but prove too unsteady for practical affairs."
+      },
+      "kind": "major",
+      "book_no": 57,
+      "pdf_page": 32,
+      "meaning_page": 84,
+      "section": "22 Keys of the Book · §5",
+      "attribution": {
+        "zh": "风",
+        "en": "Air"
+      }
+    },
+    {
+      "id": 1,
+      "zh": "魔术师",
+      "en": "The Magician",
+      "planet": "Mercury",
+      "sign": null,
+      "element": null,
+      "meaning": {
+        "zh": "技巧与应变能力既可用于求知，也可能变成耍手腕。",
+        "en": "Skill and adaptability can serve understanding or turn into cunning."
+      },
+      "kind": "major",
+      "book_no": 58,
+      "pdf_page": 32,
+      "meaning_page": 84,
+      "section": "22 Keys of the Book · §5",
+      "attribution": {
+        "zh": "水星",
+        "en": "Mercury"
+      }
+    },
+    {
+      "id": 2,
+      "zh": "女祭司",
+      "en": "The High Priestess",
+      "planet": "Moon",
+      "sign": null,
+      "element": null,
+      "meaning": {
+        "zh": "局势有增减起伏，好坏需看周围条件。",
+        "en": "A situation waxes and wanes; context determines the direction."
+      },
+      "kind": "major",
+      "book_no": 59,
+      "pdf_page": 32,
+      "meaning_page": 85,
+      "section": "22 Keys of the Book · §5",
+      "attribution": {
+        "zh": "月亮",
+        "en": "Moon"
+      }
+    },
+    {
+      "id": 3,
+      "zh": "皇后",
+      "en": "The Empress",
+      "planet": "Venus",
+      "sign": null,
+      "element": null,
+      "meaning": {
+        "zh": "美感、愉悦与成就相伴，享受过度也会消耗资源。",
+        "en": "Beauty and pleasure accompany success, with a risk of excess."
+      },
+      "kind": "major",
+      "book_no": 60,
+      "pdf_page": 32,
+      "meaning_page": 85,
+      "section": "22 Keys of the Book · §5",
+      "attribution": {
+        "zh": "金星",
+        "en": "Venus"
+      }
+    },
+    {
+      "id": 4,
+      "zh": "皇帝",
+      "en": "The Emperor",
+      "planet": null,
+      "sign": "Aries",
+      "element": null,
+      "meaning": {
+        "zh": "雄心驱动竞争，征服欲可能带来冲突。",
+        "en": "Ambition pushes toward victory but invites contention."
+      },
+      "kind": "major",
+      "book_no": 61,
+      "pdf_page": 32,
+      "meaning_page": 85,
+      "section": "22 Keys of the Book · §5",
+      "attribution": {
+        "zh": "白羊座",
+        "en": "Aries"
+      }
+    },
+    {
+      "id": 5,
+      "zh": "教皇",
+      "en": "The Hierophant",
+      "planet": null,
+      "sign": "Taurus",
+      "element": null,
+      "meaning": {
+        "zh": "把内在领悟说清楚，让智慧能被传授。",
+        "en": "Insight becomes teachable through explanation."
+      },
+      "kind": "major",
+      "book_no": 62,
+      "pdf_page": 32,
+      "meaning_page": 85,
+      "section": "22 Keys of the Book · §5",
+      "attribution": {
+        "zh": "金牛座",
+        "en": "Taurus"
+      }
+    },
+    {
+      "id": 6,
+      "zh": "恋人",
+      "en": "The Lovers",
+      "planet": null,
+      "sign": "Gemini",
+      "element": null,
+      "meaning": {
+        "zh": "接收到的灵感与冲动，成为行动的动机。",
+        "en": "A receptive moment of inspiration can prompt action."
+      },
+      "kind": "major",
+      "book_no": 63,
+      "pdf_page": 32,
+      "meaning_page": 85,
+      "section": "22 Keys of the Book · §5",
+      "attribution": {
+        "zh": "双子座",
+        "en": "Gemini"
+      }
+    },
+    {
+      "id": 7,
+      "zh": "战车",
+      "en": "The Chariot",
+      "planet": null,
+      "sign": "Cancer",
+      "element": null,
+      "meaning": {
+        "zh": "胜利与进展已现，但成果未必长久。",
+        "en": "A triumph may be real without being lasting."
+      },
+      "kind": "major",
+      "book_no": 64,
+      "pdf_page": 32,
+      "meaning_page": 85,
+      "section": "22 Keys of the Book · §5",
+      "attribution": {
+        "zh": "巨蟹座",
+        "en": "Cancer"
+      }
+    },
+    {
+      "id": 8,
+      "zh": "力量",
+      "en": "Strength",
+      "planet": null,
+      "sign": "Leo",
+      "element": null,
+      "meaning": {
+        "zh": "勇气使力量持续向前，过度坚持则显固执。",
+        "en": "Courage carries effort forward; persistence may harden into obstinacy."
+      },
+      "kind": "major",
+      "book_no": 65,
+      "pdf_page": 32,
+      "meaning_page": 85,
+      "section": "22 Keys of the Book · §5",
+      "attribution": {
+        "zh": "狮子座",
+        "en": "Leo"
+      }
+    },
+    {
+      "id": 9,
+      "zh": "隐士",
+      "en": "The Hermit",
+      "planet": null,
+      "sign": "Virgo",
+      "element": null,
+      "meaning": {
+        "zh": "主动寻求更高层次的智慧，而非等待灵感降临。",
+        "en": "Wisdom follows an active search rather than passive inspiration."
+      },
+      "kind": "major",
+      "book_no": 66,
+      "pdf_page": 32,
+      "meaning_page": 85,
+      "section": "22 Keys of the Book · §5",
+      "attribution": {
+        "zh": "处女座",
+        "en": "Virgo"
+      }
+    },
+    {
+      "id": 10,
+      "zh": "命运之轮",
+      "en": "Wheel of Fortune",
+      "planet": "Jupiter",
+      "sign": null,
+      "element": null,
+      "meaning": {
+        "zh": "好运带来喜悦，也容易让人陶醉于成功。",
+        "en": "Good fortune brings delight and the temptation to be carried away by success."
+      },
+      "kind": "major",
+      "book_no": 67,
+      "pdf_page": 32,
+      "meaning_page": 85,
+      "section": "22 Keys of the Book · §5",
+      "attribution": {
+        "zh": "木星",
+        "en": "Jupiter"
+      }
+    },
+    {
+      "id": 11,
+      "zh": "正义",
+      "en": "Justice",
+      "planet": null,
+      "sign": "Libra",
+      "element": null,
+      "meaning": {
+        "zh": "力量暂时停住，以便权衡、裁断与恢复平衡。",
+        "en": "Power pauses for judgment so that balance can be weighed."
+      },
+      "kind": "major",
+      "book_no": 68,
+      "pdf_page": 32,
+      "meaning_page": 85,
+      "section": "22 Keys of the Book · §5",
+      "attribution": {
+        "zh": "天秤座",
+        "en": "Libra"
+      }
+    },
+    {
+      "id": 12,
+      "zh": "倒吊人",
+      "en": "The Hanged Man",
+      "planet": null,
+      "sign": null,
+      "element": "Water",
+      "meaning": {
+        "zh": "被迫让渡或承受损失，并非自愿放下。",
+        "en": "A sacrifice or loss is imposed rather than freely chosen."
+      },
+      "kind": "major",
+      "book_no": 69,
+      "pdf_page": 32,
+      "meaning_page": 85,
+      "section": "22 Keys of the Book · §5",
+      "attribution": {
+        "zh": "水",
+        "en": "Water"
+      }
+    },
+    {
+      "id": 13,
+      "zh": "死神",
+      "en": "Death",
+      "planet": null,
+      "sign": "Scorpio",
+      "element": null,
+      "meaning": {
+        "zh": "时间推动不可随意选择的转变。",
+        "en": "Time brings a transformation not entirely of one’s choosing."
+      },
+      "kind": "major",
+      "book_no": 70,
+      "pdf_page": 32,
+      "meaning_page": 85,
+      "section": "22 Keys of the Book · §5",
+      "attribution": {
+        "zh": "天蝎座",
+        "en": "Scorpio"
+      }
+    },
+    {
+      "id": 14,
+      "zh": "节制",
+      "en": "Temperance",
+      "planet": null,
+      "sign": "Sagittarius",
+      "element": null,
+      "meaning": {
+        "zh": "不同力量汇合，在现实中产生具体作用。",
+        "en": "Forces combine and take effect in practical affairs."
+      },
+      "kind": "major",
+      "book_no": 71,
+      "pdf_page": 32,
+      "meaning_page": 85,
+      "section": "22 Keys of the Book · §5",
+      "attribution": {
+        "zh": "射手座",
+        "en": "Sagittarius"
+      }
+    },
+    {
+      "id": 15,
+      "zh": "恶魔",
+      "en": "The Devil",
+      "planet": null,
+      "sign": "Capricorn",
+      "element": null,
+      "meaning": {
+        "zh": "物质的吸引力可能变成执着。",
+        "en": "Material attraction can deepen into fixation."
+      },
+      "kind": "major",
+      "book_no": 72,
+      "pdf_page": 32,
+      "meaning_page": 85,
+      "section": "22 Keys of the Book · §5",
+      "attribution": {
+        "zh": "摩羯座",
+        "en": "Capricorn"
+      }
+    },
+    {
+      "id": 16,
+      "zh": "高塔",
+      "en": "The Tower",
+      "planet": "Mars",
+      "sign": null,
+      "element": null,
+      "meaning": {
+        "zh": "争斗与野心相遇，勇气和崩塌风险并存。",
+        "en": "Ambition in conflict can call forth courage or expose a risk of collapse."
+      },
+      "kind": "major",
+      "book_no": 73,
+      "pdf_page": 32,
+      "meaning_page": 86,
+      "section": "22 Keys of the Book · §5",
+      "attribution": {
+        "zh": "火星",
+        "en": "Mars"
+      }
+    },
+    {
+      "id": 17,
+      "zh": "星星",
+      "en": "The Star",
+      "planet": null,
+      "sign": "Aquarius",
+      "element": null,
+      "meaning": {
+        "zh": "信心与意外援助带来希望，也要分辨空想。",
+        "en": "Faith or unexpected help restores hope, though hopes may be misplaced."
+      },
+      "kind": "major",
+      "book_no": 74,
+      "pdf_page": 32,
+      "meaning_page": 86,
+      "section": "22 Keys of the Book · §5",
+      "attribution": {
+        "zh": "水瓶座",
+        "en": "Aquarius"
+      }
+    },
+    {
+      "id": 18,
+      "zh": "月亮",
+      "en": "The Moon",
+      "planet": null,
+      "sign": "Pisces",
+      "element": null,
+      "meaning": {
+        "zh": "不满促使人主动求变，误判和虚假信息也需留意。",
+        "en": "Discontent prompts voluntary change; appearances may mislead."
+      },
+      "kind": "major",
+      "book_no": 75,
+      "pdf_page": 32,
+      "meaning_page": 86,
+      "section": "22 Keys of the Book · §5",
+      "attribution": {
+        "zh": "双鱼座",
+        "en": "Pisces"
+      }
+    },
+    {
+      "id": 19,
+      "zh": "太阳",
+      "en": "The Sun",
+      "planet": "Sun",
+      "sign": null,
+      "element": null,
+      "meaning": {
+        "zh": "成果与荣耀可见，过度炫耀则转为虚荣。",
+        "en": "Visible achievement brings recognition but can encourage vanity."
+      },
+      "kind": "major",
+      "book_no": 76,
+      "pdf_page": 32,
+      "meaning_page": 86,
+      "section": "22 Keys of the Book · §5",
+      "attribution": {
+        "zh": "太阳",
+        "en": "Sun"
+      }
+    },
+    {
+      "id": 20,
+      "zh": "审判",
+      "en": "Judgement",
+      "planet": null,
+      "sign": null,
+      "element": "Fire",
+      "meaning": {
+        "zh": "事情到达需要作出最终决定的关口。",
+        "en": "A matter reaches a point of conclusive decision."
+      },
+      "kind": "major",
+      "book_no": 77,
+      "pdf_page": 32,
+      "meaning_page": 86,
+      "section": "22 Keys of the Book · §5",
+      "attribution": {
+        "zh": "火",
+        "en": "Fire"
+      }
+    },
+    {
+      "id": 21,
+      "zh": "世界",
+      "en": "The World",
+      "planet": "Saturn",
+      "sign": null,
+      "element": null,
+      "meaning": {
+        "zh": "把各部分合为整体，回到问题本身及其上下文。",
+        "en": "The parts form a whole; the matter itself is understood through its context."
+      },
+      "kind": "major",
+      "book_no": 78,
+      "pdf_page": 32,
+      "meaning_page": 86,
+      "section": "22 Keys of the Book · §5",
+      "attribution": {
+        "zh": "土星",
+        "en": "Saturn"
+      }
+    },
+    {
+      "id": 22,
+      "zh": "权杖王牌",
+      "en": "Ace of Wands",
+      "planet": null,
+      "sign": null,
+      "element": "Fire",
+      "meaning": {
+        "zh": "自发涌出的活力，为行动提供最初的力量。",
+        "en": "A spontaneous surge of energy supplies the initial force."
+      },
+      "sphere_page": 98,
+      "range": {
+        "startSign": "Cancer",
+        "endSign": "Virgo",
+        "startDegree": 22.5,
+        "endDegree": 7.5
+      },
+      "kind": "ace",
+      "book_no": 1,
+      "section": "Of the Aces",
+      "pdf_page": 33,
+      "meaning_page": 33,
+      "attribution": {
+        "zh": "火之根 · 王座 巨蟹座22°30′ 至 处女座7°30′",
+        "en": "Root of Fire · throne Cancer 22°30′ to Virgo 7°30′"
+      }
+    },
+    {
+      "id": 23,
+      "zh": "权杖二",
+      "en": "Two of Wands",
+      "planet": "Mars",
+      "sign": "Aries",
+      "element": "Fire",
+      "meaning": {
+        "zh": "开始掌握主动权，也能影响别人。",
+        "en": "Initiative brings leverage over others."
+      },
+      "kind": "decan",
+      "book_no": 45,
+      "pdf_page": 54,
+      "meaning_page": 83,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "火星在白羊座 0°–10° · 火",
+        "en": "Mars in Aries 0°–10° · Fire"
+      },
+      "decan": 1,
+      "printed_degrees": "1°–10°",
+      "range": {
+        "startSign": "Aries",
+        "endSign": "Aries",
+        "startDegree": 0,
+        "endDegree": 10
+      }
+    },
+    {
+      "id": 24,
+      "zh": "权杖三",
+      "en": "Three of Wands",
+      "planet": "Sun",
+      "sign": "Aries",
+      "element": "Fire",
+      "meaning": {
+        "zh": "力量已站稳脚跟，自信也可能转为傲慢。",
+        "en": "Established strength can turn confidence into pride."
+      },
+      "kind": "decan",
+      "book_no": 46,
+      "pdf_page": 55,
+      "meaning_page": 83,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "太阳在白羊座 10°–20° · 火",
+        "en": "Sun in Aries 10°–20° · Fire"
+      },
+      "decan": 2,
+      "printed_degrees": "10°–20°",
+      "range": {
+        "startSign": "Aries",
+        "endSign": "Aries",
+        "startDegree": 10,
+        "endDegree": 20
+      }
+    },
+    {
+      "id": 25,
+      "zh": "权杖四",
+      "en": "Four of Wands",
+      "planet": "Venus",
+      "sign": "Aries",
+      "element": "Fire",
+      "meaning": {
+        "zh": "安排就绪，一项工作暂告完成。",
+        "en": "An arrangement is settled and work reaches completion."
+      },
+      "kind": "decan",
+      "book_no": 47,
+      "pdf_page": 55,
+      "meaning_page": 83,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "金星在白羊座 20°–30° · 火",
+        "en": "Venus in Aries 20°–30° · Fire"
+      },
+      "decan": 3,
+      "printed_degrees": "20°–30°",
+      "range": {
+        "startSign": "Aries",
+        "endSign": "Aries",
+        "startDegree": 20,
+        "endDegree": 30
+      }
+    },
+    {
+      "id": 26,
+      "zh": "权杖五",
+      "en": "Five of Wands",
+      "planet": "Saturn",
+      "sign": "Leo",
+      "element": "Fire",
+      "meaning": {
+        "zh": "力量相互冲撞，容易出现争执。",
+        "en": "Competing forces draw people into dispute."
+      },
+      "kind": "decan",
+      "book_no": 21,
+      "pdf_page": 44,
+      "meaning_page": 83,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "土星在狮子座 0°–10° · 火",
+        "en": "Saturn in Leo 0°–10° · Fire"
+      },
+      "decan": 1,
+      "printed_degrees": "1°–10°",
+      "range": {
+        "startSign": "Leo",
+        "endSign": "Leo",
+        "startDegree": 0,
+        "endDegree": 10
+      }
+    },
+    {
+      "id": 27,
+      "zh": "权杖六",
+      "en": "Six of Wands",
+      "planet": "Jupiter",
+      "sign": "Leo",
+      "element": "Fire",
+      "meaning": {
+        "zh": "行动取得胜利，带来实际收获。",
+        "en": "Victory brings a tangible gain."
+      },
+      "kind": "decan",
+      "book_no": 22,
+      "pdf_page": 45,
+      "meaning_page": 83,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "木星在狮子座 10°–20° · 火",
+        "en": "Jupiter in Leo 10°–20° · Fire"
+      },
+      "decan": 2,
+      "printed_degrees": "10°–20°",
+      "range": {
+        "startSign": "Leo",
+        "endSign": "Leo",
+        "startDegree": 10,
+        "endDegree": 20
+      }
+    },
+    {
+      "id": 28,
+      "zh": "权杖七",
+      "en": "Seven of Wands",
+      "planet": "Mars",
+      "sign": "Leo",
+      "element": "Fire",
+      "meaning": {
+        "zh": "阻力显现，需要勇气来应对。",
+        "en": "Opposition calls for courage."
+      },
+      "kind": "decan",
+      "book_no": 23,
+      "pdf_page": 45,
+      "meaning_page": 83,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "火星在狮子座 20°–30° · 火",
+        "en": "Mars in Leo 20°–30° · Fire"
+      },
+      "decan": 3,
+      "printed_degrees": "20°–30°",
+      "range": {
+        "startSign": "Leo",
+        "endSign": "Leo",
+        "startDegree": 20,
+        "endDegree": 30
+      }
+    },
+    {
+      "id": 29,
+      "zh": "权杖八",
+      "en": "Eight of Wands",
+      "planet": "Mercury",
+      "sign": "Sagittarius",
+      "element": "Fire",
+      "meaning": {
+        "zh": "信息突然到来，事情推进很快。",
+        "en": "News travels quickly and events accelerate."
+      },
+      "kind": "decan",
+      "book_no": 33,
+      "pdf_page": 49,
+      "meaning_page": 83,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "水星在射手座 0°–10° · 火",
+        "en": "Mercury in Sagittarius 0°–10° · Fire"
+      },
+      "decan": 1,
+      "printed_degrees": "1°–10°",
+      "range": {
+        "startSign": "Sagittarius",
+        "endSign": "Sagittarius",
+        "startDegree": 0,
+        "endDegree": 10
+      }
+    },
+    {
+      "id": 30,
+      "zh": "权杖九",
+      "en": "Nine of Wands",
+      "planet": "Moon",
+      "sign": "Sagittarius",
+      "element": "Fire",
+      "meaning": {
+        "zh": "精力充沛，力量得以维持。",
+        "en": "Vitality sustains a strong effort."
+      },
+      "kind": "decan",
+      "book_no": 34,
+      "pdf_page": 50,
+      "meaning_page": 83,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "月亮在射手座 10°–20° · 火",
+        "en": "Moon in Sagittarius 10°–20° · Fire"
+      },
+      "decan": 2,
+      "printed_degrees": "10°–20°",
+      "range": {
+        "startSign": "Sagittarius",
+        "endSign": "Sagittarius",
+        "startDegree": 10,
+        "endDegree": 20
+      }
+    },
+    {
+      "id": 31,
+      "zh": "权杖十",
+      "en": "Ten of Wands",
+      "planet": "Saturn",
+      "sign": "Sagittarius",
+      "element": "Fire",
+      "meaning": {
+        "zh": "力量使用过度，可能变成压迫或报复。",
+        "en": "Overbearing force risks oppression or retaliation."
+      },
+      "kind": "decan",
+      "book_no": 35,
+      "pdf_page": 50,
+      "meaning_page": 83,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "土星在射手座 20°–30° · 火",
+        "en": "Saturn in Sagittarius 20°–30° · Fire"
+      },
+      "decan": 3,
+      "printed_degrees": "20°–30°",
+      "range": {
+        "startSign": "Sagittarius",
+        "endSign": "Sagittarius",
+        "startDegree": 20,
+        "endDegree": 30
+      }
+    },
+    {
+      "id": 32,
+      "zh": "权杖侍从",
+      "en": "Page of Wands",
+      "planet": null,
+      "sign": null,
+      "element": "Fire",
+      "meaning": {
+        "zh": "勇气与热情迅速显现，情绪也可能骤变。",
+        "en": "Courage and enthusiasm flare up, as can sudden changes of temper."
+      },
+      "sphere_page": 98,
+      "range": {
+        "startSign": "Cancer",
+        "endSign": "Virgo",
+        "startDegree": 0,
+        "endDegree": 30
+      },
+      "kind": "court",
+      "book_no": 8,
+      "section": "The Sixteen Court or Royal Cards",
+      "pdf_page": 37,
+      "meaning_page": 37,
+      "role": "Princess",
+      "subelement": "Earth",
+      "attribution": {
+        "zh": "火中之土 · 北天象限 巨蟹座0° 至 处女座30°",
+        "en": "Earth of Fire · polar quadrant Cancer 0° to Virgo 30°"
+      }
+    },
+    {
+      "id": 33,
+      "zh": "权杖骑士",
+      "en": "Knight of Wands",
+      "planet": null,
+      "sign": null,
+      "element": "Fire",
+      "meaning": {
+        "zh": "行动迅猛而慷慨，冲动时可能伤人。",
+        "en": "An energetic, generous impulse can become rash or harsh."
+      },
+      "sphere_page": 99,
+      "range": {
+        "startSign": "Scorpio",
+        "endSign": "Sagittarius",
+        "startDegree": 20,
+        "endDegree": 20
+      },
+      "kind": "court",
+      "book_no": 5,
+      "section": "The Sixteen Court or Royal Cards",
+      "pdf_page": 36,
+      "meaning_page": 36,
+      "role": "King",
+      "subelement": "Fire",
+      "attribution": {
+        "zh": "火中之火 · 天蝎座20° 至 射手座20°",
+        "en": "Fire of Fire · Scorpio 20° to Sagittarius 20°"
+      }
+    },
+    {
+      "id": 34,
+      "zh": "权杖王后",
+      "en": "Queen of Wands",
+      "planet": null,
+      "sign": null,
+      "element": "Fire",
+      "meaning": {
+        "zh": "以吸引力稳定局面，受阻时可能转为强势。",
+        "en": "Personal magnetism sustains command but can become domineering under resistance."
+      },
+      "sphere_page": 100,
+      "range": {
+        "startSign": "Pisces",
+        "endSign": "Aries",
+        "startDegree": 20,
+        "endDegree": 20
+      },
+      "kind": "court",
+      "book_no": 6,
+      "section": "The Sixteen Court or Royal Cards",
+      "pdf_page": 36,
+      "meaning_page": 36,
+      "role": "Queen",
+      "subelement": "Water",
+      "attribution": {
+        "zh": "火中之水 · 双鱼座20° 至 白羊座20°",
+        "en": "Water of Fire · Pisces 20° to Aries 20°"
+      }
+    },
+    {
+      "id": 35,
+      "zh": "权杖国王",
+      "en": "King of Wands",
+      "planet": null,
+      "sign": null,
+      "element": "Fire",
+      "meaning": {
+        "zh": "敏捷而有力量，慷慨公正也可能滑向偏执。",
+        "en": "Swift and forceful, capable of fairness or intolerance."
+      },
+      "sphere_page": 99,
+      "range": {
+        "startSign": "Cancer",
+        "endSign": "Leo",
+        "startDegree": 20,
+        "endDegree": 20
+      },
+      "kind": "court",
+      "book_no": 7,
+      "section": "The Sixteen Court or Royal Cards",
+      "pdf_page": 36,
+      "meaning_page": 36,
+      "role": "Prince",
+      "subelement": "Air",
+      "attribution": {
+        "zh": "火中之风 · 巨蟹座20° 至 狮子座20°",
+        "en": "Air of Fire · Cancer 20° to Leo 20°"
+      }
+    },
+    {
+      "id": 36,
+      "zh": "圣杯王牌",
+      "en": "Ace of Cups",
+      "planet": null,
+      "sign": null,
+      "element": "Water",
+      "meaning": {
+        "zh": "滋养与生发带来美感和喜悦。",
+        "en": "Fertility and creative growth bring pleasure and beauty."
+      },
+      "sphere_page": 98,
+      "range": {
+        "startSign": "Libra",
+        "endSign": "Sagittarius",
+        "startDegree": 22.5,
+        "endDegree": 7.5
+      },
+      "kind": "ace",
+      "book_no": 2,
+      "section": "Of the Aces",
+      "pdf_page": 33,
+      "meaning_page": 33,
+      "attribution": {
+        "zh": "水之根 · 王座 天秤座22°30′ 至 射手座7°30′",
+        "en": "Root of Water · throne Libra 22°30′ to Sagittarius 7°30′"
+      }
+    },
+    {
+      "id": 37,
+      "zh": "圣杯二",
+      "en": "Two of Cups",
+      "planet": "Venus",
+      "sign": "Cancer",
+      "element": "Water",
+      "meaning": {
+        "zh": "关爱与亲密友谊形成连结。",
+        "en": "Affection and close friendship form a bond."
+      },
+      "kind": "decan",
+      "book_no": 54,
+      "pdf_page": 58,
+      "meaning_page": 83,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "金星在巨蟹座 0°–10° · 水",
+        "en": "Venus in Cancer 0°–10° · Water"
+      },
+      "decan": 1,
+      "printed_degrees": "1°–10°",
+      "range": {
+        "startSign": "Cancer",
+        "endSign": "Cancer",
+        "startDegree": 0,
+        "endDegree": 10
+      }
+    },
+    {
+      "id": 38,
+      "zh": "圣杯三",
+      "en": "Three of Cups",
+      "planet": "Mercury",
+      "sign": "Cancer",
+      "element": "Water",
+      "meaning": {
+        "zh": "丰盛使人愿意款待、分享与庆祝。",
+        "en": "Abundance invites hospitality and celebration."
+      },
+      "kind": "decan",
+      "book_no": 55,
+      "pdf_page": 58,
+      "meaning_page": 83,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "水星在巨蟹座 10°–20° · 水",
+        "en": "Mercury in Cancer 10°–20° · Water"
+      },
+      "decan": 2,
+      "printed_degrees": "10°–20°",
+      "range": {
+        "startSign": "Cancer",
+        "endSign": "Cancer",
+        "startDegree": 10,
+        "endDegree": 20
+      }
+    },
+    {
+      "id": 39,
+      "zh": "圣杯四",
+      "en": "Four of Cups",
+      "planet": "Moon",
+      "sign": "Cancer",
+      "element": "Water",
+      "meaning": {
+        "zh": "接受善意和快乐时仍夹杂不自在。",
+        "en": "Kindness received brings pleasure mixed with discomfort."
+      },
+      "kind": "decan",
+      "book_no": 56,
+      "pdf_page": 59,
+      "meaning_page": 83,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "月亮在巨蟹座 20°–30° · 水",
+        "en": "Moon in Cancer 20°–30° · Water"
+      },
+      "decan": 3,
+      "printed_degrees": "20°–30°",
+      "range": {
+        "startSign": "Cancer",
+        "endSign": "Cancer",
+        "startDegree": 20,
+        "endDegree": 30
+      }
+    },
+    {
+      "id": 40,
+      "zh": "圣杯五",
+      "en": "Five of Cups",
+      "planet": "Mars",
+      "sign": "Scorpio",
+      "element": "Water",
+      "meaning": {
+        "zh": "情感受挫，亲密或友谊出现裂痕。",
+        "en": "Disappointment strains a friendship or intimate bond."
+      },
+      "kind": "decan",
+      "book_no": 30,
+      "pdf_page": 48,
+      "meaning_page": 83,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "火星在天蝎座 0°–10° · 水",
+        "en": "Mars in Scorpio 0°–10° · Water"
+      },
+      "decan": 1,
+      "printed_degrees": "1°–10°",
+      "range": {
+        "startSign": "Scorpio",
+        "endSign": "Scorpio",
+        "startDegree": 0,
+        "endDegree": 10
+      }
+    },
+    {
+      "id": 41,
+      "zh": "圣杯六",
+      "en": "Six of Cups",
+      "planet": "Sun",
+      "sign": "Scorpio",
+      "element": "Water",
+      "meaning": {
+        "zh": "心愿与享受带来满足。",
+        "en": "A fulfilled wish brings contentment."
+      },
+      "kind": "decan",
+      "book_no": 31,
+      "pdf_page": 48,
+      "meaning_page": 83,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "太阳在天蝎座 10°–20° · 水",
+        "en": "Sun in Scorpio 10°–20° · Water"
+      },
+      "decan": 2,
+      "printed_degrees": "10°–20°",
+      "range": {
+        "startSign": "Scorpio",
+        "endSign": "Scorpio",
+        "startDegree": 10,
+        "endDegree": 20
+      }
+    },
+    {
+      "id": 42,
+      "zh": "圣杯七",
+      "en": "Seven of Cups",
+      "planet": "Venus",
+      "sign": "Scorpio",
+      "element": "Water",
+      "meaning": {
+        "zh": "看似成功却缺乏支撑，承诺难以兑现。",
+        "en": "An apparent success lacks staying power; promises may go unmet."
+      },
+      "kind": "decan",
+      "book_no": 32,
+      "pdf_page": 49,
+      "meaning_page": 83,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "金星在天蝎座 20°–30° · 水",
+        "en": "Venus in Scorpio 20°–30° · Water"
+      },
+      "decan": 3,
+      "printed_degrees": "20°–30°",
+      "range": {
+        "startSign": "Scorpio",
+        "endSign": "Scorpio",
+        "startDegree": 20,
+        "endDegree": 30
+      }
+    },
+    {
+      "id": 43,
+      "zh": "圣杯八",
+      "en": "Eight of Cups",
+      "planet": "Saturn",
+      "sign": "Pisces",
+      "element": "Water",
+      "meaning": {
+        "zh": "兴趣消退，已经取得的成果也可能被搁置。",
+        "en": "Fading interest leads to an achievement being set aside."
+      },
+      "kind": "decan",
+      "book_no": 42,
+      "pdf_page": 53,
+      "meaning_page": 83,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "土星在双鱼座 0°–10° · 水",
+        "en": "Saturn in Pisces 0°–10° · Water"
+      },
+      "decan": 1,
+      "printed_degrees": "1°–10°",
+      "range": {
+        "startSign": "Pisces",
+        "endSign": "Pisces",
+        "startDegree": 0,
+        "endDegree": 10
+      }
+    },
+    {
+      "id": 44,
+      "zh": "圣杯九",
+      "en": "Nine of Cups",
+      "planet": "Jupiter",
+      "sign": "Pisces",
+      "element": "Water",
+      "meaning": {
+        "zh": "愿望获得具体满足，感到喜悦。",
+        "en": "An attainable wish is fulfilled, bringing happiness."
+      },
+      "kind": "decan",
+      "book_no": 43,
+      "pdf_page": 53,
+      "meaning_page": 84,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "木星在双鱼座 10°–20° · 水",
+        "en": "Jupiter in Pisces 10°–20° · Water"
+      },
+      "decan": 2,
+      "printed_degrees": "10°–20°",
+      "range": {
+        "startSign": "Pisces",
+        "endSign": "Pisces",
+        "startDegree": 10,
+        "endDegree": 20
+      }
+    },
+    {
+      "id": 45,
+      "zh": "圣杯十",
+      "en": "Ten of Cups",
+      "planet": "Mars",
+      "sign": "Pisces",
+      "element": "Water",
+      "meaning": {
+        "zh": "所愿之事得到安排，快乐趋于圆满。",
+        "en": "Matters settle as hoped and happiness comes to fruition."
+      },
+      "kind": "decan",
+      "book_no": 44,
+      "pdf_page": 54,
+      "meaning_page": 84,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "火星在双鱼座 20°–30° · 水",
+        "en": "Mars in Pisces 20°–30° · Water"
+      },
+      "decan": 3,
+      "printed_degrees": "20°–30°",
+      "range": {
+        "startSign": "Pisces",
+        "endSign": "Pisces",
+        "startDegree": 20,
+        "endDegree": 30
+      }
+    },
+    {
+      "id": 46,
+      "zh": "圣杯侍从",
+      "en": "Page of Cups",
+      "planet": null,
+      "sign": null,
+      "element": "Water",
+      "meaning": {
+        "zh": "温和而爱幻想，被唤起时也能勇敢行动。",
+        "en": "Gentle and dreamy, yet capable of courage when stirred."
+      },
+      "sphere_page": 98,
+      "range": {
+        "startSign": "Libra",
+        "endSign": "Sagittarius",
+        "startDegree": 0,
+        "endDegree": 30
+      },
+      "kind": "court",
+      "book_no": 12,
+      "section": "The Sixteen Court or Royal Cards",
+      "pdf_page": 38,
+      "meaning_page": 38,
+      "role": "Princess",
+      "subelement": "Earth",
+      "attribution": {
+        "zh": "水中之土 · 北天象限 天秤座0° 至 射手座30°",
+        "en": "Earth of Water · polar quadrant Libra 0° to Sagittarius 30°"
+      }
+    },
+    {
+      "id": 47,
+      "zh": "圣杯骑士",
+      "en": "Knight of Cups",
+      "planet": null,
+      "sign": null,
+      "element": "Water",
+      "meaning": {
+        "zh": "优雅富有诗意，平时慵懒，受到激发便热情投入。",
+        "en": "A poetic temperament moves from ease to enthusiasm when inspired."
+      },
+      "sphere_page": 100,
+      "range": {
+        "startSign": "Aquarius",
+        "endSign": "Pisces",
+        "startDegree": 20,
+        "endDegree": 20
+      },
+      "kind": "court",
+      "book_no": 9,
+      "section": "The Sixteen Court or Royal Cards",
+      "pdf_page": 37,
+      "meaning_page": 37,
+      "role": "King",
+      "subelement": "Fire",
+      "attribution": {
+        "zh": "水中之火 · 水瓶座20° 至 双鱼座20°",
+        "en": "Fire of Water · Aquarius 20° to Pisces 20°"
+      }
+    },
+    {
+      "id": 48,
+      "zh": "圣杯王后",
+      "en": "Queen of Cups",
+      "planet": null,
+      "sign": null,
+      "element": "Water",
+      "meaning": {
+        "zh": "想象力丰富，格外容易受周围环境影响。",
+        "en": "A vivid imagination is particularly responsive to surrounding influences."
+      },
+      "sphere_page": 100,
+      "range": {
+        "startSign": "Gemini",
+        "endSign": "Cancer",
+        "startDegree": 20,
+        "endDegree": 20
+      },
+      "kind": "court",
+      "book_no": 10,
+      "section": "The Sixteen Court or Royal Cards",
+      "pdf_page": 38,
+      "meaning_page": 38,
+      "role": "Queen",
+      "subelement": "Water",
+      "attribution": {
+        "zh": "水中之水 · 双子座20° 至 巨蟹座20°",
+        "en": "Water of Water · Gemini 20° to Cancer 20°"
+      }
+    },
+    {
+      "id": 49,
+      "zh": "圣杯国王",
+      "en": "King of Cups",
+      "planet": null,
+      "sign": null,
+      "element": "Water",
+      "meaning": {
+        "zh": "平静外表下藏着强烈动机与艺术巧思。",
+        "en": "A calm exterior conceals intensity and artistic ingenuity."
+      },
+      "sphere_page": 99,
+      "range": {
+        "startSign": "Libra",
+        "endSign": "Scorpio",
+        "startDegree": 20,
+        "endDegree": 20
+      },
+      "kind": "court",
+      "book_no": 11,
+      "section": "The Sixteen Court or Royal Cards",
+      "pdf_page": 38,
+      "meaning_page": 38,
+      "role": "Prince",
+      "subelement": "Air",
+      "attribution": {
+        "zh": "水中之风 · 天秤座20° 至 天蝎座20°",
+        "en": "Air of Water · Libra 20° to Scorpio 20°"
+      }
+    },
+    {
+      "id": 50,
+      "zh": "宝剑王牌",
+      "en": "Ace of Swords",
+      "planet": null,
+      "sign": null,
+      "element": "Air",
+      "meaning": {
+        "zh": "有意唤起的力量可维护公正，也可能转为惩罚。",
+        "en": "Deliberately summoned power can uphold justice or become punitive."
+      },
+      "sphere_page": 98,
+      "range": {
+        "startSign": "Capricorn",
+        "endSign": "Pisces",
+        "startDegree": 22.5,
+        "endDegree": 7.5
+      },
+      "kind": "ace",
+      "book_no": 3,
+      "section": "Of the Aces",
+      "pdf_page": 33,
+      "meaning_page": 34,
+      "attribution": {
+        "zh": "风之根 · 王座 摩羯座22°30′ 至 双鱼座7°30′",
+        "en": "Root of Air · throne Capricorn 22°30′ to Pisces 7°30′"
+      }
+    },
+    {
+      "id": 51,
+      "zh": "宝剑二",
+      "en": "Two of Swords",
+      "planet": "Moon",
+      "sign": "Libra",
+      "element": "Air",
+      "meaning": {
+        "zh": "争端暂时平息，彼此仍有紧张感。",
+        "en": "A dispute is settled although some tension remains."
+      },
+      "kind": "decan",
+      "book_no": 27,
+      "pdf_page": 47,
+      "meaning_page": 84,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "月亮在天秤座 0°–10° · 风",
+        "en": "Moon in Libra 0°–10° · Air"
+      },
+      "decan": 1,
+      "printed_degrees": "1°–10°",
+      "range": {
+        "startSign": "Libra",
+        "endSign": "Libra",
+        "startDegree": 0,
+        "endDegree": 10
+      }
+    },
+    {
+      "id": 52,
+      "zh": "宝剑三",
+      "en": "Three of Swords",
+      "planet": "Saturn",
+      "sign": "Libra",
+      "element": "Air",
+      "meaning": {
+        "zh": "失落带来悲伤与眼泪。",
+        "en": "Loss brings sorrow and tears."
+      },
+      "kind": "decan",
+      "book_no": 28,
+      "pdf_page": 47,
+      "meaning_page": 84,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "土星在天秤座 10°–20° · 风",
+        "en": "Saturn in Libra 10°–20° · Air"
+      },
+      "decan": 2,
+      "printed_degrees": "10°–20°",
+      "range": {
+        "startSign": "Libra",
+        "endSign": "Libra",
+        "startDegree": 10,
+        "endDegree": 20
+      }
+    },
+    {
+      "id": 53,
+      "zh": "宝剑四",
+      "en": "Four of Swords",
+      "planet": "Jupiter",
+      "sign": "Libra",
+      "element": "Air",
+      "meaning": {
+        "zh": "纷争暂停，获得休整和恢复的空间。",
+        "en": "A respite from conflict makes room for recovery."
+      },
+      "kind": "decan",
+      "book_no": 29,
+      "pdf_page": 48,
+      "meaning_page": 84,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "木星在天秤座 20°–30° · 风",
+        "en": "Jupiter in Libra 20°–30° · Air"
+      },
+      "decan": 3,
+      "printed_degrees": "20°–30°",
+      "range": {
+        "startSign": "Libra",
+        "endSign": "Libra",
+        "startDegree": 20,
+        "endDegree": 30
+      }
+    },
+    {
+      "id": 54,
+      "zh": "宝剑五",
+      "en": "Five of Swords",
+      "planet": "Venus",
+      "sign": "Aquarius",
+      "element": "Air",
+      "meaning": {
+        "zh": "失败或损失与恶意言辞交织。",
+        "en": "Defeat or loss may involve malicious speech."
+      },
+      "kind": "decan",
+      "book_no": 39,
+      "pdf_page": 52,
+      "meaning_page": 84,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "金星在水瓶座 0°–10° · 风",
+        "en": "Venus in Aquarius 0°–10° · Air"
+      },
+      "decan": 1,
+      "printed_degrees": "1°–10°",
+      "range": {
+        "startSign": "Aquarius",
+        "endSign": "Aquarius",
+        "startDegree": 0,
+        "endDegree": 10
+      }
+    },
+    {
+      "id": 55,
+      "zh": "宝剑六",
+      "en": "Six of Swords",
+      "planet": "Mercury",
+      "sign": "Aquarius",
+      "element": "Air",
+      "meaning": {
+        "zh": "成果来自劳作，也可能涉及旅途。",
+        "en": "Effort earns progress and may involve a journey."
+      },
+      "kind": "decan",
+      "book_no": 40,
+      "pdf_page": 52,
+      "meaning_page": 84,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "水星在水瓶座 10°–20° · 风",
+        "en": "Mercury in Aquarius 10°–20° · Air"
+      },
+      "decan": 2,
+      "printed_degrees": "10°–20°",
+      "range": {
+        "startSign": "Aquarius",
+        "endSign": "Aquarius",
+        "startDegree": 10,
+        "endDegree": 20
+      }
+    },
+    {
+      "id": 56,
+      "zh": "宝剑七",
+      "en": "Seven of Swords",
+      "planet": "Moon",
+      "sign": "Aquarius",
+      "element": "Air",
+      "meaning": {
+        "zh": "犹豫与摇摆使努力难以持续。",
+        "en": "Vacillation undermines a sustained effort."
+      },
+      "kind": "decan",
+      "book_no": 41,
+      "pdf_page": 52,
+      "meaning_page": 84,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "月亮在水瓶座 20°–30° · 风",
+        "en": "Moon in Aquarius 20°–30° · Air"
+      },
+      "decan": 3,
+      "printed_degrees": "20°–30°",
+      "range": {
+        "startSign": "Aquarius",
+        "endSign": "Aquarius",
+        "startDegree": 20,
+        "endDegree": 30
+      }
+    },
+    {
+      "id": 57,
+      "zh": "宝剑八",
+      "en": "Eight of Swords",
+      "planet": "Jupiter",
+      "sign": "Gemini",
+      "element": "Air",
+      "meaning": {
+        "zh": "活动空间受限，注意力困在细枝末节。",
+        "en": "Narrow conditions trap attention in minor concerns."
+      },
+      "kind": "decan",
+      "book_no": 51,
+      "pdf_page": 57,
+      "meaning_page": 84,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "木星在双子座 0°–10° · 风",
+        "en": "Jupiter in Gemini 0°–10° · Air"
+      },
+      "decan": 1,
+      "printed_degrees": "1°–10°",
+      "range": {
+        "startSign": "Gemini",
+        "endSign": "Gemini",
+        "startDegree": 0,
+        "endDegree": 10
+      }
+    },
+    {
+      "id": 58,
+      "zh": "宝剑九",
+      "en": "Nine of Swords",
+      "planet": "Mars",
+      "sign": "Gemini",
+      "element": "Air",
+      "meaning": {
+        "zh": "严酷对待带来痛苦和绝望。",
+        "en": "Harsh treatment brings distress and despair."
+      },
+      "kind": "decan",
+      "book_no": 52,
+      "pdf_page": 57,
+      "meaning_page": 84,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "火星在双子座 10°–20° · 风",
+        "en": "Mars in Gemini 10°–20° · Air"
+      },
+      "decan": 2,
+      "printed_degrees": "10°–20°",
+      "range": {
+        "startSign": "Gemini",
+        "endSign": "Gemini",
+        "startDegree": 10,
+        "endDegree": 20
+      }
+    },
+    {
+      "id": 59,
+      "zh": "宝剑十",
+      "en": "Ten of Swords",
+      "planet": "Sun",
+      "sign": "Gemini",
+      "element": "Air",
+      "meaning": {
+        "zh": "局面走向失败，原有安排难以维持。",
+        "en": "A breakdown makes earlier arrangements untenable."
+      },
+      "kind": "decan",
+      "book_no": 53,
+      "pdf_page": 57,
+      "meaning_page": 84,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "太阳在双子座 20°–30° · 风",
+        "en": "Sun in Gemini 20°–30° · Air"
+      },
+      "decan": 3,
+      "printed_degrees": "20°–30°",
+      "range": {
+        "startSign": "Gemini",
+        "endSign": "Gemini",
+        "startDegree": 20,
+        "endDegree": 30
+      }
+    },
+    {
+      "id": 60,
+      "zh": "宝剑侍从",
+      "en": "Page of Swords",
+      "planet": null,
+      "sign": null,
+      "element": "Air",
+      "meaning": {
+        "zh": "心思敏锐，善于灵巧处理具体事务。",
+        "en": "A sharp mind handles practical matters deftly."
+      },
+      "sphere_page": 98,
+      "range": {
+        "startSign": "Capricorn",
+        "endSign": "Pisces",
+        "startDegree": 0,
+        "endDegree": 30
+      },
+      "kind": "court",
+      "book_no": 16,
+      "section": "The Sixteen Court or Royal Cards",
+      "pdf_page": 40,
+      "meaning_page": 40,
+      "role": "Princess",
+      "subelement": "Earth",
+      "attribution": {
+        "zh": "风中之土 · 北天象限 摩羯座0° 至 双鱼座30°",
+        "en": "Earth of Air · polar quadrant Capricorn 0° to Pisces 30°"
+      }
+    },
+    {
+      "id": 61,
+      "zh": "宝剑骑士",
+      "en": "Knight of Swords",
+      "planet": null,
+      "sign": null,
+      "element": "Air",
+      "meaning": {
+        "zh": "机敏勇敢，也可能过于在意琐事而强势干预。",
+        "en": "Clever and brave, but apt to dominate over small details."
+      },
+      "sphere_page": 100,
+      "range": {
+        "startSign": "Taurus",
+        "endSign": "Gemini",
+        "startDegree": 20,
+        "endDegree": 20
+      },
+      "kind": "court",
+      "book_no": 13,
+      "section": "The Sixteen Court or Royal Cards",
+      "pdf_page": 39,
+      "meaning_page": 39,
+      "role": "King",
+      "subelement": "Fire",
+      "attribution": {
+        "zh": "风中之火 · 金牛座20° 至 双子座20°",
+        "en": "Fire of Air · Taurus 20° to Gemini 20°"
+      }
+    },
+    {
+      "id": 62,
+      "zh": "宝剑王后",
+      "en": "Queen of Swords",
+      "planet": null,
+      "sign": null,
+      "element": "Air",
+      "meaning": {
+        "zh": "敏捷自信、重视细节，外在优雅未必等于可靠。",
+        "en": "Quick confidence and precision can mask unreliability."
+      },
+      "sphere_page": 99,
+      "range": {
+        "startSign": "Virgo",
+        "endSign": "Libra",
+        "startDegree": 20,
+        "endDegree": 20
+      },
+      "kind": "court",
+      "book_no": 14,
+      "section": "The Sixteen Court or Royal Cards",
+      "pdf_page": 39,
+      "meaning_page": 39,
+      "role": "Queen",
+      "subelement": "Water",
+      "attribution": {
+        "zh": "风中之水 · 处女座20° 至 天秤座20°",
+        "en": "Water of Air · Virgo 20° to Libra 20°"
+      }
+    },
+    {
+      "id": 63,
+      "zh": "宝剑国王",
+      "en": "King of Swords",
+      "planet": null,
+      "sign": null,
+      "element": "Air",
+      "meaning": {
+        "zh": "想法多、计划细，但过度谨慎会带来迟疑。",
+        "en": "Abundant ideas and careful plans can stall in excessive caution."
+      },
+      "sphere_page": 100,
+      "range": {
+        "startSign": "Capricorn",
+        "endSign": "Aquarius",
+        "startDegree": 20,
+        "endDegree": 20
+      },
+      "kind": "court",
+      "book_no": 15,
+      "section": "The Sixteen Court or Royal Cards",
+      "pdf_page": 40,
+      "meaning_page": 40,
+      "role": "Prince",
+      "subelement": "Air",
+      "attribution": {
+        "zh": "风中之风 · 摩羯座20° 至 水瓶座20°",
+        "en": "Air of Air · Capricorn 20° to Aquarius 20°"
+      }
+    },
+    {
+      "id": 64,
+      "zh": "星币王牌",
+      "en": "Ace of Pentacles",
+      "planet": null,
+      "sign": null,
+      "element": "Earth",
+      "meaning": {
+        "zh": "劳作、财富与现实力量交织，物质得失并非全部。",
+        "en": "Labour and wealth confer material power, but appearances can be deceptive."
+      },
+      "sphere_page": 99,
+      "range": {
+        "startSign": "Aries",
+        "endSign": "Gemini",
+        "startDegree": 22.5,
+        "endDegree": 7.5
+      },
+      "kind": "ace",
+      "book_no": 4,
+      "section": "Of the Aces",
+      "pdf_page": 34,
+      "meaning_page": 34,
+      "attribution": {
+        "zh": "土之根 · 王座 白羊座22°30′ 至 双子座7°30′",
+        "en": "Root of Earth · throne Aries 22°30′ to Gemini 7°30′"
+      }
+    },
+    {
+      "id": 65,
+      "zh": "星币二",
+      "en": "Two of Pentacles",
+      "planet": "Jupiter",
+      "sign": "Capricorn",
+      "element": "Earth",
+      "meaning": {
+        "zh": "变化可以彼此协调，带来愉快往来。",
+        "en": "A manageable change may bring pleasant company."
+      },
+      "kind": "decan",
+      "book_no": 36,
+      "pdf_page": 50,
+      "meaning_page": 84,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "木星在摩羯座 0°–10° · 土",
+        "en": "Jupiter in Capricorn 0°–10° · Earth"
+      },
+      "decan": 1,
+      "printed_degrees": "1°–10°",
+      "range": {
+        "startSign": "Capricorn",
+        "endSign": "Capricorn",
+        "startDegree": 0,
+        "endDegree": 10
+      }
+    },
+    {
+      "id": 66,
+      "zh": "星币三",
+      "en": "Three of Pentacles",
+      "planet": "Mars",
+      "sign": "Capricorn",
+      "element": "Earth",
+      "meaning": {
+        "zh": "商业往来、有偿劳动与具体建设。",
+        "en": "Practical work takes shape in employment or trade."
+      },
+      "kind": "decan",
+      "book_no": 37,
+      "pdf_page": 51,
+      "meaning_page": 84,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "火星在摩羯座 10°–20° · 土",
+        "en": "Mars in Capricorn 10°–20° · Earth"
+      },
+      "decan": 2,
+      "printed_degrees": "10°–20°",
+      "range": {
+        "startSign": "Capricorn",
+        "endSign": "Capricorn",
+        "startDegree": 10,
+        "endDegree": 20
+      }
+    },
+    {
+      "id": 67,
+      "zh": "星币四",
+      "en": "Four of Pentacles",
+      "planet": "Sun",
+      "sign": "Capricorn",
+      "element": "Earth",
+      "meaning": {
+        "zh": "金钱和影响力趋于集中，可能收到赠予。",
+        "en": "Money and influence accumulate, sometimes through a gift."
+      },
+      "kind": "decan",
+      "book_no": 38,
+      "pdf_page": 51,
+      "meaning_page": 84,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "太阳在摩羯座 20°–30° · 土",
+        "en": "Sun in Capricorn 20°–30° · Earth"
+      },
+      "decan": 3,
+      "printed_degrees": "20°–30°",
+      "range": {
+        "startSign": "Capricorn",
+        "endSign": "Capricorn",
+        "startDegree": 20,
+        "endDegree": 30
+      }
+    },
+    {
+      "id": 68,
+      "zh": "星币五",
+      "en": "Five of Pentacles",
+      "planet": "Mercury",
+      "sign": "Taurus",
+      "element": "Earth",
+      "meaning": {
+        "zh": "工作或财物的不稳定带来忧虑。",
+        "en": "Uncertain work or resources create anxiety."
+      },
+      "kind": "decan",
+      "book_no": 48,
+      "pdf_page": 55,
+      "meaning_page": 84,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "水星在金牛座 0°–10° · 土",
+        "en": "Mercury in Taurus 0°–10° · Earth"
+      },
+      "decan": 1,
+      "printed_degrees": "1°–10°",
+      "range": {
+        "startSign": "Taurus",
+        "endSign": "Taurus",
+        "startDegree": 0,
+        "endDegree": 10
+      }
+    },
+    {
+      "id": 69,
+      "zh": "星币六",
+      "en": "Six of Pentacles",
+      "planet": "Moon",
+      "sign": "Taurus",
+      "element": "Earth",
+      "meaning": {
+        "zh": "实际事务顺利，经营获得回报。",
+        "en": "Material efforts prosper and business brings returns."
+      },
+      "kind": "decan",
+      "book_no": 49,
+      "pdf_page": 56,
+      "meaning_page": 84,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "月亮在金牛座 10°–20° · 土",
+        "en": "Moon in Taurus 10°–20° · Earth"
+      },
+      "decan": 2,
+      "printed_degrees": "10°–20°",
+      "range": {
+        "startSign": "Taurus",
+        "endSign": "Taurus",
+        "startDegree": 10,
+        "endDegree": 20
+      }
+    },
+    {
+      "id": 70,
+      "zh": "星币七",
+      "en": "Seven of Pentacles",
+      "planet": "Saturn",
+      "sign": "Taurus",
+      "element": "Earth",
+      "meaning": {
+        "zh": "投入未必获得收益，也可能是出于热爱的无偿劳动。",
+        "en": "Effort may go unpaid, whether from poor returns or work done for love."
+      },
+      "kind": "decan",
+      "book_no": 50,
+      "pdf_page": 56,
+      "meaning_page": 84,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "土星在金牛座 20°–30° · 土",
+        "en": "Saturn in Taurus 20°–30° · Earth"
+      },
+      "decan": 3,
+      "printed_degrees": "20°–30°",
+      "range": {
+        "startSign": "Taurus",
+        "endSign": "Taurus",
+        "startDegree": 20,
+        "endDegree": 30
+      }
+    },
+    {
+      "id": 71,
+      "zh": "星币八",
+      "en": "Eight of Pentacles",
+      "planet": "Sun",
+      "sign": "Virgo",
+      "element": "Earth",
+      "meaning": {
+        "zh": "谨慎运用技能，机巧也可能变成算计。",
+        "en": "Careful skill can shade into calculation."
+      },
+      "kind": "decan",
+      "book_no": 24,
+      "pdf_page": 45,
+      "meaning_page": 84,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "太阳在处女座 0°–10° · 土",
+        "en": "Sun in Virgo 0°–10° · Earth"
+      },
+      "decan": 1,
+      "printed_degrees": "1°–10°",
+      "range": {
+        "startSign": "Virgo",
+        "endSign": "Virgo",
+        "startDegree": 0,
+        "endDegree": 10
+      }
+    },
+    {
+      "id": 72,
+      "zh": "星币九",
+      "en": "Nine of Pentacles",
+      "planet": "Venus",
+      "sign": "Virgo",
+      "element": "Earth",
+      "meaning": {
+        "zh": "财物明显增长，也涉及继承所得。",
+        "en": "Resources increase, sometimes through inheritance."
+      },
+      "kind": "decan",
+      "book_no": 25,
+      "pdf_page": 46,
+      "meaning_page": 84,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "金星在处女座 10°–20° · 土",
+        "en": "Venus in Virgo 10°–20° · Earth"
+      },
+      "decan": 2,
+      "printed_degrees": "10°–20°",
+      "range": {
+        "startSign": "Virgo",
+        "endSign": "Virgo",
+        "startDegree": 10,
+        "endDegree": 20
+      }
+    },
+    {
+      "id": 73,
+      "zh": "星币十",
+      "en": "Ten of Pentacles",
+      "planet": "Mercury",
+      "sign": "Virgo",
+      "element": "Earth",
+      "meaning": {
+        "zh": "财富积聚，物质成果达到高点。",
+        "en": "Accumulated resources reach material abundance."
+      },
+      "kind": "decan",
+      "book_no": 26,
+      "pdf_page": 46,
+      "meaning_page": 84,
+      "section": "The Thirty-Six Decans · §4",
+      "attribution": {
+        "zh": "水星在处女座 20°–30° · 土",
+        "en": "Mercury in Virgo 20°–30° · Earth"
+      },
+      "decan": 3,
+      "printed_degrees": "20°–30°",
+      "range": {
+        "startSign": "Virgo",
+        "endSign": "Virgo",
+        "startDegree": 20,
+        "endDegree": 30
+      }
+    },
+    {
+      "id": 74,
+      "zh": "星币侍从",
+      "en": "Page of Pentacles",
+      "planet": null,
+      "sign": null,
+      "element": "Earth",
+      "meaning": {
+        "zh": "勤勉体贴，善于照料，也有过度耗用的风险。",
+        "en": "Diligent and caring, though generosity may become waste."
+      },
+      "sphere_page": 99,
+      "range": {
+        "startSign": "Aries",
+        "endSign": "Gemini",
+        "startDegree": 0,
+        "endDegree": 30
+      },
+      "kind": "court",
+      "book_no": 20,
+      "section": "The Sixteen Court or Royal Cards",
+      "pdf_page": 41,
+      "meaning_page": 41,
+      "role": "Princess",
+      "subelement": "Earth",
+      "attribution": {
+        "zh": "土中之土 · 北天象限 白羊座0° 至 双子座30°",
+        "en": "Earth of Earth · polar quadrant Aries 0° to Gemini 30°"
+      }
+    },
+    {
+      "id": 75,
+      "zh": "星币骑士",
+      "en": "Knight of Pentacles",
+      "planet": null,
+      "sign": null,
+      "element": "Earth",
+      "meaning": {
+        "zh": "耐心处理现实事务，执着物质时容易迟钝。",
+        "en": "Patient practical effort can become sluggish materialism."
+      },
+      "sphere_page": 99,
+      "range": {
+        "startSign": "Leo",
+        "endSign": "Virgo",
+        "startDegree": 20,
+        "endDegree": 20
+      },
+      "kind": "court",
+      "book_no": 17,
+      "section": "The Sixteen Court or Royal Cards",
+      "pdf_page": 40,
+      "meaning_page": 40,
+      "role": "King",
+      "subelement": "Fire",
+      "attribution": {
+        "zh": "土中之火 · 狮子座20° 至 处女座20°",
+        "en": "Fire of Earth · Leo 20° to Virgo 20°"
+      }
+    },
+    {
+      "id": 76,
+      "zh": "星币王后",
+      "en": "Queen of Pentacles",
+      "planet": null,
+      "sign": null,
+      "element": "Earth",
+      "meaning": {
+        "zh": "善意而机敏，情绪起伏时可能难以决定。",
+        "en": "Intelligent kindness can be unsettled by changing moods."
+      },
+      "sphere_page": 99,
+      "range": {
+        "startSign": "Sagittarius",
+        "endSign": "Capricorn",
+        "startDegree": 20,
+        "endDegree": 20
+      },
+      "kind": "court",
+      "book_no": 18,
+      "section": "The Sixteen Court or Royal Cards",
+      "pdf_page": 41,
+      "meaning_page": 41,
+      "role": "Queen",
+      "subelement": "Water",
+      "attribution": {
+        "zh": "土中之水 · 射手座20° 至 摩羯座20°",
+        "en": "Water of Earth · Sagittarius 20° to Capricorn 20°"
+      }
+    },
+    {
+      "id": 77,
+      "zh": "星币国王",
+      "en": "King of Pentacles",
+      "planet": null,
+      "sign": null,
+      "element": "Earth",
+      "meaning": {
+        "zh": "能稳健地把计划落地，也会放大原有的好坏倾向。",
+        "en": "Steady execution gives ideas form, amplifying existing tendencies."
+      },
+      "sphere_page": 100,
+      "range": {
+        "startSign": "Aries",
+        "endSign": "Taurus",
+        "startDegree": 20,
+        "endDegree": 20
+      },
+      "kind": "court",
+      "book_no": 19,
+      "section": "The Sixteen Court or Royal Cards",
+      "pdf_page": 41,
+      "meaning_page": 41,
+      "role": "Prince",
+      "subelement": "Air",
+      "attribution": {
+        "zh": "土中之风 · 白羊座20° 至 金牛座20°",
+        "en": "Air of Earth · Aries 20° to Taurus 20°"
+      }
+    }
+  ]
+}

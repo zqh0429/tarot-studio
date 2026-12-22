@@ -1,0 +1,1034 @@
+#answersView {
+  --gold: #e8c98d;
+  --desk: #15121b;
+  --song: 'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif;
+  --wine: #532448;
+  --gilt: #e7c081;
+  container-type: inline-size;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  max-width: 750px;
+  margin: auto;
+  color: #f3e8d7;
+  background: var(--desk);
+  font:
+    14px/1.5 system-ui,
+    sans-serif;
+  text-align: center;
+  color-scheme: dark;
+}
+#answersView * {
+  box-sizing: border-box;
+}
+#answersView [hidden] {
+  display: none !important;
+}
+#answersView button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  padding: 0;
+  background: none;
+  appearance: none;
+  min-height: 44px;
+  -webkit-tap-highlight-color: transparent;
+}
+#answersView button:focus-visible,
+#answersView summary:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+#answersView .bookbar,
+#answersView .row,
+#answersView .tools,
+#answersView .tools button,
+#answersView #bookFoot,
+#answersView #bookControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#answersView .bookbar {
+  padding: 4px 4.6%;
+  border-bottom: 1px solid #ffd69d20;
+  position: relative;
+  z-index: 1;
+}
+#answersView #bookHome {
+  font: 17px var(--song);
+  letter-spacing: 0.1em;
+  color: var(--gold);
+}
+#answersView #bookHome span:first-child {
+  font: 22px Georgia;
+  vertical-align: middle;
+}
+#answersView .tools {
+  gap: 14px;
+}
+#answersView .tools button {
+  font-size: 12px;
+  gap: 5px;
+  color: var(--gold);
+  position: relative;
+}
+#answersView .tools button[aria-pressed='false'] {
+  color: #b8aeba;
+}
+#answersView .tools button[aria-pressed='false']:before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: 50%;
+  width: 22px;
+  height: 1.5px;
+  background: currentColor;
+  transform: rotate(-45deg);
+  box-shadow: 0 -1px var(--desk);
+}
+#answersView .tools svg {
+  width: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+#answersView #bookTheater {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  perspective: 1400px;
+  padding: 26px 0 51px;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse at 50% 40%,
+    color-mix(in srgb, var(--wine) 55%, #372724),
+    var(--desk) 76%
+  );
+}
+#answersView #bookSky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+#answersView #bookVolume {
+  position: relative;
+  width: min(65cqw, 270px);
+  aspect-ratio: 3/4;
+  transform: rotateX(12deg) rotateZ(-6deg) rotateY(-12deg) translateY(-4px);
+  transform-style: preserve-3d;
+  transition: transform 0.95s cubic-bezier(0.38, 0.06, 0.19, 1);
+}
+#answersView #bookVolume.open {
+  transform: translateX(50%) rotateX(8deg);
+}
+#answersView #bookVolume.open,
+#answersView #bookVolume.open * {
+  pointer-events: none;
+}
+#answersView #bookVolume.open #pageMark {
+  pointer-events: auto;
+  transform: translateZ(4px);
+}
+#answersView #bookVolume:not(.open) .answer {
+  visibility: hidden;
+}
+#answersView .block,
+#answersView #folio,
+#answersView #bookHinge,
+#answersView .leaf {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 50%;
+  border-radius: 4px 12px 12px 4px;
+}
+#answersView .block {
+  background: var(--wine);
+  box-shadow:
+    0 3px 1px #120e0e,
+    0 6px 3px #1d1119,
+    0 19px 15px #080309b3,
+    0 29px 29px #04010580;
+  transform: translateZ(-2px) translateY(19px);
+  padding: 4px 6px 7px 0;
+}
+#answersView .block:before {
+  content: '';
+  position: absolute;
+  inset: -16px 4px 5px 0;
+  background:
+    linear-gradient(90deg, #654128, #dbb46f 9%, #ffde92 21%, #b07836 45%, #fbe8ae 79%, #936126),
+    repeating-linear-gradient(180deg, #fff7dc 0 0.7px, #a98255 0.9px 1.1px, #edd199 1.4px 2.5px);
+  background-blend-mode: multiply;
+  border-radius: 3px 10px 10px 3px;
+  box-shadow: inset 0 -2px 3px #321805b0;
+}
+#answersView .paper {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  height: 100%;
+  transform: translateY(-19px);
+  border-radius: 2px 9px 9px 2px;
+  background:
+    linear-gradient(90deg, #7d552f88, #b8955c26 16%, transparent 35%, #8e5b2318 95%, #dcb57552),
+    radial-gradient(ellipse at 54% 46%, #fff9e5, #ebd1a1);
+  color: #44291f;
+  box-shadow:
+    inset 0 0 9px #9c662660,
+    0 2px 2px #57391e90;
+}
+#answersView .paper:before {
+  content: '';
+  position: absolute;
+  inset: 4% 6% 4% 9%;
+  border: 1px solid #9b642a65;
+  outline: 1px solid #aa733437;
+  outline-offset: -4px;
+  border-radius: 2px 7px 7px 2px;
+  pointer-events: none;
+}
+#answersView .paper:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: var(--grain);
+  opacity: 0.15;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+#answersView #bookHinge {
+  transform-style: preserve-3d;
+  transition: transform 1s cubic-bezier(0.4, 0.04, 0.17, 1);
+  transform: translateZ(2px);
+}
+#answersView .open #bookHinge {
+  transform: translateZ(2px) rotateY(-180deg);
+}
+#answersView .left {
+  backface-visibility: hidden;
+  transform-origin: 50% 50%;
+  transform: rotateY(180deg) translateY(19px);
+  padding: 4px 0 7px 6px;
+  border-radius: 12px 4px 4px 12px;
+}
+#answersView .left:before {
+  transform: scaleX(-1);
+  inset: -16px 0 5px 4px;
+}
+#answersView .left .paper {
+  border-radius: 9px 2px 2px 9px;
+  background:
+    linear-gradient(270deg, #51321eba, #b08d5980 7%, #c3a37640 17%, #fff6d460 45%, #85562424),
+    radial-gradient(ellipse, #fff7da, #ebd0a3);
+}
+#answersView .left .paper:before {
+  inset: 4% 9% 4% 6%;
+  transform: scaleX(-1);
+}
+#answersView #folio {
+  width: 100%;
+  height: 100%;
+  display: block;
+  backface-visibility: hidden;
+  transform: translateZ(1px);
+  background: var(--wine);
+  box-shadow:
+    inset 0 2px #ffe3a4a8,
+    0 3px 0 #1a0d12,
+    1px 5px 5px #28150a90;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+#answersView #bookBinding {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  pointer-events: none;
+}
+#answersView #bookAura {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  mix-blend-mode: screen;
+  background: radial-gradient(circle at 54% 44%, #ffdb8bcc, transparent 39%);
+  opacity: 0;
+  transition: opacity 0.28s;
+}
+#answersView .holding #bookAura {
+  opacity: 0.95;
+  transition-duration: 1.4s;
+}
+#answersView #bookVolume.holding {
+  transform: rotateX(6deg) rotateZ(-1deg) translateY(-10px) translateZ(38px);
+}
+#answersView .leaf {
+  display: none;
+  background: linear-gradient(90deg, #85633b, #ecd6a1 8%, #fff8df 70%, #d7b174);
+  border: 1px solid #a27846;
+  box-shadow: 0 7px 14px #431b1030;
+  pointer-events: none;
+}
+#answersView .turning .leaf {
+  display: block;
+  animation: avTurn 0.58s cubic-bezier(0.31, 0.1, 0.26, 1) var(--wait, 0s) both;
+}
+#answersView .leaf:nth-of-type(2) {
+  animation-delay: calc(var(--wait, 0s) + 0.095s);
+}
+#answersView .leaf:nth-of-type(3) {
+  animation-delay: calc(var(--wait, 0s) + 0.19s);
+}
+#answersView .leaf:nth-of-type(4) {
+  animation-delay: calc(var(--wait, 0s) + 0.285s);
+}
+@keyframes avTurn {
+  0% {
+    transform: translateZ(1px) rotateY(0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  50% {
+    border-radius: 1% 15% 20% 1%;
+    filter: brightness(0.83);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateZ(3px) rotateY(-179deg);
+  }
+}
+#answersView #bookInk {
+  width: 70%;
+  aspect-ratio: 1;
+  margin-right: 3%;
+}
+#answersView #bookRoman,
+#answersView #bookImprint,
+#answersView #pageNumber,
+#answersView #bookOrigin {
+  position: absolute;
+  top: 9%;
+  width: 78%;
+  font: 12px/1.5 var(--song);
+  letter-spacing: 0.12em;
+  color: #805835;
+}
+#answersView #bookImprint,
+#answersView #pageNumber {
+  top: auto;
+  bottom: 9%;
+  font: 12px Georgia;
+}
+#answersView #folioTitle {
+  font: clamp(15px, 3.1cqw, 21px) var(--song);
+  letter-spacing: 0.12em;
+  margin-top: 4px;
+}
+#answersView .answer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  margin-left: 4%;
+  width: 73%;
+  text-wrap: balance;
+}
+#answersView #pageWords,
+#answersView #bookPrompt {
+  margin: 0;
+  font: 500 clamp(18px, 3.8cqw, 24px)/1.75 var(--song);
+  letter-spacing: 0.035em;
+}
+#answersView #bookMarginal {
+  margin-top: 14px;
+}
+#answersView #bookMarginal small {
+  font: 12px var(--song);
+  color: #8c5328;
+  letter-spacing: 0.05em;
+}
+#answersView #bookPrompt {
+  margin-top: 7px;
+  font-size: clamp(14px, 2.6cqw, 17px);
+  line-height: 1.55;
+}
+#answersView #pageMark {
+  position: absolute;
+  right: 5%;
+  top: -5px;
+  color: #856847;
+  display: grid;
+  justify-content: center;
+  width: 44px;
+  filter: drop-shadow(0 3px 1px #381b0e50);
+}
+#answersView #pageMark svg {
+  width: 23px;
+  transition: width 0.3s;
+}
+#answersView #pageMark[aria-pressed='true'] {
+  color: #972938;
+}
+#answersView #pageMark[aria-pressed='true'] svg {
+  width: 31px;
+}
+#answersView #bookRitual {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin-top: -6px;
+  position: relative;
+}
+#answersView #bookOpen {
+  font: 17px var(--song);
+  letter-spacing: 0.14em;
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+#answersView #bookOpen:before,
+#answersView #bookOpen:after {
+  content: '';
+  width: 48px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold));
+}
+#answersView #bookOpen:after {
+  transform: scaleX(-1);
+}
+#answersView #folioHint,
+#answersView .quiet {
+  font: 12px/1.6 system-ui;
+  color: #c4b7bd;
+}
+#answersView #bookControls {
+  justify-content: center;
+  gap: clamp(3px, 1.5cqw, 12px);
+  flex-wrap: wrap;
+  min-height: 67px;
+}
+#answersView #bookControls button {
+  padding: 0 2.1cqw;
+  color: #eddbca;
+  border: 1px solid #e5bf853d;
+  border-radius: 30px;
+  font-size: clamp(12px, 2.7cqw, 14px);
+}
+#answersView #bookSave {
+  background: var(--gold);
+  color: #2d1c22;
+}
+#answersView #bookControls button {
+  color: #e0d8dd;
+  border-color: #dfd6ed38;
+  background: #f8f6ff04;
+  transition: background 0.25s;
+}
+#answersView #bookControls button:focus-visible {
+  outline-color: #e0d8dd;
+}
+#answersView #bookControls button:hover,
+#answersView #bookControls #bookReflect[aria-expanded='true'] {
+  background: #e2d8ed12;
+  border-color: #dfd6ed62;
+}
+#answersView #bookWhere {
+  font: 13px var(--song);
+  color: #d1c1ca;
+  letter-spacing: 0;
+}
+#answersView #bookGateway {
+  margin: 17px auto 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  position: relative;
+}
+#answersView #bookGateway:before,
+#answersView #bookGateway:after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  max-width: 119px;
+  background: linear-gradient(90deg, transparent, #d1b07b62);
+}
+#answersView #bookGateway:after {
+  transform: rotate(180deg);
+}
+#answersView #bookBrowse {
+  display: inline-flex;
+  gap: 11px;
+  align-items: center;
+  justify-content: center;
+  font: 16px var(--song);
+  letter-spacing: 0.09em;
+  color: var(--gold);
+  padding: 0 8px;
+}
+#answersView #bookBrowse .arrow {
+  transition: transform 0.42s;
+}
+#answersView #bookBrowse[aria-expanded='true'] .arrow {
+  transform: rotate(180deg);
+}
+#answersView #bookClassic {
+  font: 14px var(--song);
+  color: #e0d5d7;
+  padding-right: 17px;
+  position: relative;
+}
+#answersView #bookClassic:after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 30%;
+  height: 40%;
+  border-right: 1px solid #e5c49f45;
+}
+#answersView #bookShelf {
+  position: relative;
+  padding: 5px 3.5% 3px;
+  background: radial-gradient(ellipse at 50% 50%, #623e553d, transparent 73%);
+}
+#answersView .orbit {
+  position: absolute;
+  inset: 0 1%;
+  width: 98%;
+  height: 134px;
+  pointer-events: none;
+}
+#answersView #bookChoices {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  padding: 0 0 48px;
+  position: relative;
+}
+#answersView #bookChoices button {
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  flex-direction: column;
+  gap: 17px;
+  transform: translateY(var(--dy));
+  font: clamp(12px, 1.95cqw, 15px)/1.45 var(--song);
+  color: #e3d8d1;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  animation: arcFan 0.66s cubic-bezier(0.18, 0.67, 0.24, 1) var(--delay) backwards;
+}
+#answersView #bookChoices button:before {
+  content: '';
+  position: absolute;
+  inset: -18px -2px 0;
+  z-index: -1;
+  background: radial-gradient(ellipse, var(--light), transparent 68%);
+  opacity: 0.27;
+  transition: opacity 0.3s;
+}
+#answersView #bookChoices canvas {
+  display: block;
+  width: clamp(54px, 9.6cqw, 73px);
+  height: auto;
+  border-radius: 2px 5px 5px 2px;
+  box-shadow:
+    0 2px #3f2720,
+    0 3px #dfc185,
+    0 5px #826347,
+    0 7px var(--shade),
+    0 11px 10px #07060ca8;
+  transform: perspective(360px) rotateX(8deg) rotateZ(var(--angle));
+  transition: transform 0.38s cubic-bezier(0.2, 0.8, 0.23, 1);
+}
+#answersView #bookChoices button:hover canvas,
+#answersView #bookChoices button:focus-visible canvas,
+#answersView #bookChoices button[aria-pressed='true'] canvas {
+  transform: translateY(-7px) scale(1.08);
+}
+#answersView #bookChoices button:hover:before,
+#answersView #bookChoices button[aria-pressed='true']:before {
+  opacity: 0.65;
+}
+#answersView #bookChoices button[aria-pressed='true']:after {
+  content: '✦';
+  position: absolute;
+  bottom: -18px;
+  font-size: 11px;
+  color: var(--gold);
+}
+#answersView #bookReading.browsing #bookVolume:not(.open):not(.turning) {
+  width: min(56cqw, 214px);
+}
+#answersView #bookReading.browsing #bookTheater:has(#bookVolume:not(.open)) {
+  padding-block: 22px 40px;
+}
+#answersView #bookReading.browsing #bookGateway {
+  margin-top: 9px;
+}
+#answersView #bookTheater,
+#answersView #bookVolume {
+  transition-property: transform, width, padding;
+  transition-duration: 0.72s;
+}
+@keyframes arcFan {
+  from {
+    opacity: 0;
+    transform: translate(var(--from), -14px) scale(0.57);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, var(--dy)) scale(1);
+  }
+}
+#answersView #bookFoot {
+  justify-content: center;
+  gap: 22px;
+  border-top: 1px solid #e4ca9c26;
+  margin: 16px 5% 0;
+  color: #d5c2ae;
+  font-size: 13px;
+  padding: 2px 0;
+}
+#answersView #bookFoot span {
+  color: var(--gold);
+}
+#answersView #bookDiary,
+#answersView #marks {
+  max-width: 510px;
+  padding: 8px 15px 20px;
+  margin: auto;
+  min-height: 520px;
+}
+#answersView h2 {
+  font: 20px var(--song);
+  color: var(--gold);
+  margin: 0;
+}
+#answersView #bookNote {
+  background: linear-gradient(105deg, #f5e4c5, #fffae8);
+  border-radius: 6px;
+  box-shadow: 0 4px #bd935a;
+  color: #432b28;
+  text-align: left;
+  padding: 15px 5%;
+  margin: 9px auto 20px;
+  color-scheme: light;
+}
+#answersView #bookNote strong {
+  font: 18px var(--song);
+}
+#answersView #bookNote small {
+  font: 12px system-ui;
+  color: #7f6042;
+}
+#answersView .dates {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 12px;
+}
+#answersView label {
+  display: block;
+  margin: 10px 0 0;
+  font-size: 13px;
+  min-width: 0;
+  color: #725234;
+}
+#answersView input,
+#answersView textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  font: 16px/1.55 var(--song);
+  color: #412320;
+  background: #fff8ea80;
+  border: 0;
+  border-bottom: 1px solid #ad8456a1;
+  border-radius: 2px;
+  padding: 5px;
+  margin-top: 3px;
+  resize: vertical;
+}
+#answersView #bookAsk {
+  font: 16px/1.55 var(--song);
+  margin: 13px 0;
+  color: #733323;
+}
+#answersView summary {
+  padding: 12px 0 4px;
+  min-height: 44px;
+}
+#answersView #bookSave {
+  padding: 0 31px;
+  border-radius: 24px;
+}
+#answersView .quiet {
+  margin: 12px 0;
+}
+#answersView #pageList {
+  text-align: left;
+  margin: 14px 0;
+}
+#answersView #pageList button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 13px;
+  border-block-start: 1px solid #ddc69833;
+  overflow-wrap: anywhere;
+}
+#answersView #pageList small {
+  display: block;
+  color: var(--gold);
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+#answersView #pageList p {
+  margin: 5px 0;
+  white-space: pre-line;
+  font: 16px/1.6 var(--song);
+}
+#answersView #pageList em {
+  font: 13px system-ui;
+  color: #d4c5cf;
+  white-space: pre-line;
+}
+#answersView #pageStatus:not(:empty) {
+  position: absolute;
+  z-index: 5;
+  top: 55px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #281c23;
+  color: #f6dfb7;
+  max-width: 94%;
+  width: max-content;
+  border: 1px solid #b99562;
+  border-radius: 12px;
+  padding: 9px 15px;
+  font-size: 13px;
+  pointer-events: none;
+}
+@container (max-width:590px) {
+  #answersView #bookTheater {
+    padding: 24px 0 42px;
+  }
+  #answersView #bookVolume {
+    width: min(65cqw, 256px);
+  }
+  #answersView #bookVolume.open {
+    transform: translateX(6%) rotateX(6deg);
+  }
+  #answersView .open #bookHinge {
+    transform: translateZ(2px) rotateY(-180deg);
+  }
+  #answersView .left {
+    width: 12%;
+    right: auto;
+  }
+  #answersView .left .paper > * {
+    display: none;
+  }
+  #answersView .left .paper:before {
+    display: none;
+  }
+  #answersView #pageMark {
+    right: 2%;
+  }
+  #answersView #bookOrigin {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+  #answersView #pageWords {
+    font-size: clamp(17px, 5.3cqw, 21px);
+    line-height: 1.6;
+  }
+  #answersView #bookPrompt {
+    font-size: 14px;
+  }
+  #answersView #bookMarginal {
+    margin-top: 8px;
+  }
+  #answersView #bookChoices {
+    max-width: 420px;
+    margin: auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 24px;
+    padding: 9px 0 19px;
+  }
+  #answersView #bookChoices button {
+    font-size: 13px;
+    gap: 13px;
+    --dy: 0px !important;
+    --angle: -9deg !important;
+  }
+  #answersView #bookChoices button:nth-child(3n + 2) {
+    --dy: 15px !important;
+    --angle: 0deg !important;
+  }
+  #answersView #bookChoices button:nth-child(3n) {
+    --angle: 9deg !important;
+  }
+  #answersView #bookChoices canvas {
+    width: 55px;
+  }
+  #answersView .orbit {
+    display: none;
+  }
+  #answersView #bookBrowse {
+    font-size: 14px;
+    gap: 8px;
+  }
+  #answersView #bookGateway {
+    gap: 6px;
+  }
+  #answersView #bookWhere {
+    display: none;
+  }
+}
+@container (max-width:365px) {
+  #answersView #bookVolume {
+    width: 71cqw;
+  }
+  #answersView #bookControls button {
+    padding: 0 6px;
+  }
+  #answersView #bookChoices button {
+    font-size: 12px;
+  }
+  #answersView #folioHint {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #answersView *,
+  #answersView *:before {
+    transition: none !important;
+    animation: none !important;
+  }
+  #answersView .leaf {
+    display: none !important;
+  }
+}
+#answersView .bookbar {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+#answersView #bookSource {
+  max-width: 470px;
+  margin: auto;
+  padding: 0 12px;
+  color: #d4c2dd;
+}
+#answersView #bookSource summary {
+  padding: 9px 0;
+  font-size: 13px;
+}
+#answersView summary {
+  cursor: pointer;
+}
+#answersView #bookSource p {
+  font: 18px/1.45 var(--song);
+  margin: 2px 0 6px;
+}
+#answersView #bookSource small {
+  font-size: 13px;
+  display: block;
+}
+#answersView #bookOriginal p,
+.bookEntry {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#answersView #bookOriginal p {
+  font: 15px/1.56 var(--song);
+}
+#answersView #bookNote textarea {
+  min-height: 65px;
+}
+#answersView #bookNote input:focus-visible,
+#answersView #bookNote textarea:focus-visible {
+  outline: 2px solid #845117;
+  outline-offset: 1px;
+}
+#answersView #bookDelete {
+  color: #f3b5ac;
+  padding: 0 16px;
+}
+#answersView #pageNote {
+  margin: 0 12px 14px;
+}
+#answersView #bookRitual {
+  padding-inline: 10px;
+}
+#answersView #bookOrigin {
+  font: 12px/1.3 var(--song);
+  top: 8%;
+  width: 65%;
+  letter-spacing: 0;
+}
+#answersView #bookVolume.open {
+  height: auto;
+  min-height: 352px;
+}
+#answersView #bookVolume.compact.open {
+  min-height: 388px;
+}
+#answersView .compact #pageWords {
+  font-size: 19px;
+  line-height: 1.48;
+}
+#answersView .compact #bookPrompt {
+  font-size: 15px;
+  line-height: 1.4;
+}
+#answersView #pageWords,
+#answersView #bookPrompt,
+#answersView #bookOrigin {
+  overflow-wrap: anywhere;
+}
+#answersView #bookVolume .answer {
+  width: 76%;
+}
+#answersView .compact #bookMarginal {
+  margin-top: 10px;
+}
+#answersView .compact .answer {
+  padding-top: 22px;
+}
+#answersView #bookHome {
+  letter-spacing: 0.04em;
+}
+#answersView #bookOpen {
+  letter-spacing: 0.06em;
+}
+#answersView #bookChoices span {
+  overflow-wrap: anywhere;
+}
+#answersView .leaf {
+  pointer-events: none;
+}
+#answersView #bookInk {
+  height: auto;
+}
+html[lang='en'] #answersView #pageWords {
+  font-size: 20px;
+  letter-spacing: 0;
+  line-height: 1.45;
+}
+html[lang='en'] #answersView .compact #pageWords {
+  font-size: 18px;
+}
+html[lang='en'] #answersView #bookPrompt {
+  letter-spacing: 0;
+}
+html[lang='en'] #answersView #bookOrigin {
+  font-size: 12px;
+}
+@container (max-width:590px) {
+  #answersView #bookVolume.open {
+    width: min(79cqw, 265px);
+  }
+  #answersView #bookOpen:before,
+  #answersView #bookOpen:after {
+    width: 16px;
+  }
+  #answersView #bookOpen {
+    gap: 6px;
+    font-size: 15px;
+  }
+  #answersView #bookGateway {
+    flex-wrap: wrap;
+  }
+  #answersView #bookBrowse {
+    letter-spacing: 0;
+  }
+  #answersView #bookGateway:before,
+  #answersView #bookGateway:after {
+    display: none;
+  }
+  #answersView #bookControls {
+    padding: 6px;
+  }
+  #answersView #bookHome {
+    font-size: 15px;
+  }
+  #answersView #bookHome span:first-child {
+    font-size: 16px;
+  }
+}
+@container (max-width:355px) {
+  #answersView .bookbar {
+    padding-inline: 8px;
+  }
+  #answersView .tools {
+    gap: 7px;
+  }
+  #answersView #bookVolume.open {
+    width: 81cqw;
+  }
+  #answersView #bookVolume.compact.open {
+    min-height: 415px;
+  }
+  html[lang='en'] #answersView .compact #pageWords {
+    font-size: 17px;
+  }
+  #answersView #bookFoot {
+    gap: 9px;
+  }
+  #answersView #bookControls button {
+    padding-inline: 6px;
+  }
+  #answersView #bookDiary {
+    padding-inline: 8px;
+  }
+  #answersView .dates {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 520px) {
+  .nav {
+    row-gap: 7px;
+  }
+}
+@media (max-width: 560px) {
+  header {
+    position: relative;
+    gap: 9px;
+  }
+  header .nav #lang {
+    position: absolute;
+    right: 12px;
+    top: 10px;
+  }
+  .nav {
+    width: 100%;
+    justify-content: center;
+    gap: 4px;
+  }
+  html[lang='zh-CN'] .nav .ghost {
+    padding-inline: 6px;
+    font-size: clamp(11px, 3.1vw, 13px);
+  }
+}

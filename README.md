@@ -1,31 +1,31 @@
-# ARCANA Tarot Studio
+# ARCANA
 
-Static bilingual tarot reading website exported from ChatGPT Sites.
+面向不同文化与语言的学习、占卜和自我探索产品。当前版本提供中英文塔罗、星盘联读、知识库、每日抽牌、日记和答案之书。
 
-## Local preview
+## 开始开发
 
-Run `python3 -m http.server 8000` from the repository root, then visit http://localhost:8000. A web server is needed for JSON fetch requests.
+在仓库根目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`，打开 <http://127.0.0.1:8000/>。如果此前使用 <http://localhost:8000/>，请继续使用原地址，以便访问同一浏览器存档。原生 ES 模块和 JSON 读取需要 HTTP 服务。
 
-## Cloudflare Pages
+预览无需安装前端依赖。维护脚本使用 Node.js 22+ 和 npm，无需运行 `npm install`。
 
-Connect this repository to Cloudflare Pages. The project is static and requires no build command. Set the build output directory to the repository root (`/`).
+| 从这里开始 | 位置 |
+| --- | --- |
+| 产品方向、待讨论问题 | [产品方向](docs/product.md) |
+| 功能、内容、语言包、协作约定 | [架构与协作](docs/architecture.md) |
+| 竞品资料和调研方法 | [调研目录](research/README.md) |
+| 参考文献、牌图出处 | [星盘联读来源](docs/sources.md) · [牌图来源](art/SOURCES.md) |
+| 页面与代码 | [页面结构](index.html) · [启动入口](src/main.js) · [业务功能](src/features/) |
+| 发布内容 | [中英文语言包](src/locales/) · [知识数据](data/) |
 
-## Files
+## 检查与发布
 
-- `index.html` contains the current interface and JavaScript.
-- `cards.json` and `waite.json` are local fallback snapshots.
-- `data/cards.json` and `data/waite.json` are the GitHub-hosted knowledge sources used by the website.
+- `npm test` 检查语言包、牌卡、牌阵、日记快照、模块依赖和本地数据副本。
+- 牌库以 `data/cards.json`、`data/waite.json` 为准。更新后运行 `npm run sync:data`，连同根目录的两个兼容副本一起提交。
+- `npm run build` 先检查，再重建 `dist/`。用 `python3 -m http.server 8001 --bind 127.0.0.1 --directory dist` 验证发布内容。
+- Cloudflare Pages 的构建命令设为 `npm run build`，构建输出目录设为 `dist`，工作目录保持仓库根目录。旧的根目录发布方式会公开文档和调研文件。更改仓库文件不会自动修改控制台设置。
 
-The browser fetches the public GitHub data at runtime and falls back to the root snapshots if unavailable. Update both copies when changing the knowledge base. Readings use templates, not a connected AI API. Journal entries are stored in the browser.
+公开仓库中的文件仍可通过 GitHub 访问。请勿提交密钥、真实出生资料、用户记录、未获授权的原文或内部敏感调研。
 
-The original PDF and extracted full-text chunks are not included. Do not commit credentials or user records.
+## 运行时数据
 
-## Personal chart and tarot readings
-
-The profile and optional reading use local calculations. Birth details remain in this browser. A saved reading keeps the bilingual text generated at reveal. Copying a reading or GPT prompt includes the question and any chart interpretation, so review it before sharing. Previous journal entries retain their original sections.
-
-- Stephen Arroyo, *Chart Interpretation Handbook*, chapters 5, 7 and 8 (scan pages 28–29, 65–66, 71–72). ARCANA combines a planetary theme, sign style, house context and the closest supported natal aspect involving that planet. The five aspect prompts and the choice to show one are editorial.
-- Corrine Kenner, *Tarot and Astrology*, Overview (scan pages 11–13). The Sun card and the major associated with the natal Sun sign are fixed reference cards. ARCANA extends this comparison to a relevant topic planet using local keywords. The extension and twelve reflection questions are original prompts. No extra cards are drawn. Modern outer-planet associations for the Fool, Hanged Man and Judgement are shown separately from Book T.
-- The page references identify the specific scans reviewed. Only the available overview was used from Kenner. No source PDFs or OCR text are distributed.
-
-Unknown birth times omit houses, angles, natal aspects and transits. A sign-changing Sun also suppresses the solar pair. These readings are symbolic prompts for reflection.
+牌库允许读取公开 GitHub 数据，失败时使用站内副本。星盘和解读在浏览器计算，没有接入 AI API。档案、日记、书签和设置保存在当前浏览器和站点来源下。复制解读或 GPT 提示词可能包含用户问题与星盘解读，分享前请检查。

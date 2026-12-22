@@ -1,0 +1,2166 @@
+{
+  "classic": [
+    {
+      "id": 1,
+      "prompt": {
+        "zh": "怎样的一步，今天就能迈出？",
+        "en": "What is the easiest step you can take today?"
+      }
+    },
+    {
+      "id": 2,
+      "prompt": {
+        "zh": "今天的你，比昨天多知道了什么？",
+        "en": "What have you learned since yesterday?"
+      }
+    },
+    {
+      "id": 3,
+      "prompt": {
+        "zh": "再试一次，你想换哪种方式？",
+        "en": "What would you try differently this time?"
+      }
+    },
+    {
+      "id": 4,
+      "prompt": {
+        "zh": "谁还没有机会亲口说出想法？",
+        "en": "Who has yet to speak for themselves?"
+      }
+    },
+    {
+      "id": 5,
+      "prompt": {
+        "zh": "等十分钟，这件事还一样急吗？",
+        "en": "Will it feel as urgent in ten minutes?"
+      }
+    },
+    {
+      "id": 6,
+      "prompt": {
+        "zh": "你最想重新考虑的是哪一部分？",
+        "en": "Which part would you like to reconsider?"
+      }
+    },
+    {
+      "id": 7,
+      "prompt": {
+        "zh": "如果再听一会儿，你会听见什么？",
+        "en": "What might you hear if you listened a little longer?"
+      }
+    },
+    {
+      "id": 8,
+      "prompt": {
+        "zh": "什么信号会提醒你停下来？",
+        "en": "What would tell you it is time to stop?"
+      }
+    },
+    {
+      "id": 9,
+      "prompt": {
+        "zh": "先完成哪件小事能腾出精力？",
+        "en": "What could you finish to free up some energy?"
+      }
+    },
+    {
+      "id": 10,
+      "prompt": {
+        "zh": "哪一个愿望，终于有机会说出口？",
+        "en": "Which wish can you finally say aloud?"
+      }
+    },
+    {
+      "id": 11,
+      "prompt": {
+        "zh": "今晚你愿意关掉什么？",
+        "en": "What could you switch off tonight?"
+      }
+    },
+    {
+      "id": 12,
+      "prompt": {
+        "zh": "第一次遇见它，你还会选吗？",
+        "en": "Would you choose it if you met it for the first time?"
+      }
+    },
+    {
+      "id": 13,
+      "prompt": {
+        "zh": "最近哪件事兑现了那句承诺？",
+        "en": "When did an action last match those words?"
+      }
+    },
+    {
+      "id": 14,
+      "prompt": {
+        "zh": "你点头之前，最需要确认什么？",
+        "en": "What must you know before saying yes?"
+      }
+    },
+    {
+      "id": 15,
+      "prompt": {
+        "zh": "这段绕行教会了你什么？",
+        "en": "What has the detour taught you?"
+      }
+    },
+    {
+      "id": 16,
+      "prompt": {
+        "zh": "如果不用按下发送，你会写下什么？",
+        "en": "What would you write if you never had to hit send?"
+      }
+    },
+    {
+      "id": 17,
+      "prompt": {
+        "zh": "你想在哪一天重新评估？",
+        "en": "When will you take another look?"
+      }
+    },
+    {
+      "id": 18,
+      "prompt": {
+        "zh": "做到哪里，今天就算够了？",
+        "en": "Where could you stop for today?"
+      }
+    },
+    {
+      "id": 19,
+      "prompt": {
+        "zh": "谁的理解对你最重要？",
+        "en": "Whose understanding matters most?"
+      }
+    },
+    {
+      "id": 20,
+      "prompt": {
+        "zh": "你可以亲自去看哪一部分？",
+        "en": "What could you see for yourself?"
+      }
+    },
+    {
+      "id": 21,
+      "prompt": {
+        "zh": "离开一会儿，你最先想起什么？",
+        "en": "What do you miss first when you step away?"
+      }
+    },
+    {
+      "id": 22,
+      "prompt": {
+        "zh": "为了它，你愿意放弃什么？",
+        "en": "What are you willing to give up for it?"
+      }
+    },
+    {
+      "id": 23,
+      "prompt": {
+        "zh": "第一句问候会是什么？",
+        "en": "How would you say hello?"
+      }
+    },
+    {
+      "id": 24,
+      "prompt": {
+        "zh": "只用一句话，你会怎样拒绝？",
+        "en": "How would you decline in one sentence?"
+      }
+    },
+    {
+      "id": 25,
+      "prompt": {
+        "zh": "哪一部分已经可以让人看见？",
+        "en": "What is ready to be seen?"
+      }
+    },
+    {
+      "id": 26,
+      "prompt": {
+        "zh": "你把哪一个猜测当成了事实？",
+        "en": "Which assumption have you taken for a fact?"
+      }
+    },
+    {
+      "id": 27,
+      "prompt": {
+        "zh": "在状态好的日子里，你怎么看这件事？",
+        "en": "How did you see this on a day when you felt rested?"
+      }
+    },
+    {
+      "id": 28,
+      "prompt": {
+        "zh": "那时的自己有什么让你喜欢？",
+        "en": "What did you like about yourself then?"
+      }
+    },
+    {
+      "id": 29,
+      "prompt": {
+        "zh": "没有掌声，你仍享受哪个瞬间？",
+        "en": "Which moment would you enjoy without applause?"
+      }
+    },
+    {
+      "id": 30,
+      "prompt": {
+        "zh": "日程里哪里能空出一点时间？",
+        "en": "Where could you leave a little time open?"
+      }
+    },
+    {
+      "id": 31,
+      "prompt": {
+        "zh": "这两个问题分别在问什么？",
+        "en": "What are the two separate questions?"
+      }
+    },
+    {
+      "id": 32,
+      "prompt": {
+        "zh": "你愿意听见什么不同意见？",
+        "en": "What disagreement are you willing to hear?"
+      }
+    },
+    {
+      "id": 33,
+      "prompt": {
+        "zh": "第一版最少需要包含什么？",
+        "en": "What must the first draft include?"
+      }
+    },
+    {
+      "id": 34,
+      "prompt": {
+        "zh": "谁能陪你走最初一段？",
+        "en": "Who could join you for the first stretch?"
+      }
+    },
+    {
+      "id": 35,
+      "prompt": {
+        "zh": "那个人此刻最需要什么？",
+        "en": "What does that person need most right now?"
+      }
+    },
+    {
+      "id": 36,
+      "prompt": {
+        "zh": "今天的清单可以划掉哪一项？",
+        "en": "What could you drop from today’s list?"
+      }
+    },
+    {
+      "id": 37,
+      "prompt": {
+        "zh": "下次遇到同样的事，你会怎么做？",
+        "en": "What would you do differently next time?"
+      }
+    },
+    {
+      "id": 38,
+      "prompt": {
+        "zh": "先观察一周，你想留意什么？",
+        "en": "What would you watch for over the next week?"
+      }
+    },
+    {
+      "id": 39,
+      "prompt": {
+        "zh": "明早醒来，你希望还记得什么？",
+        "en": "What do you want to remember in the morning?"
+      }
+    },
+    {
+      "id": 40,
+      "prompt": {
+        "zh": "哪一部分可以交还给别人？",
+        "en": "What could you hand back to someone else?"
+      }
+    },
+    {
+      "id": 41,
+      "prompt": {
+        "zh": "你会怎样征求对方的同意？",
+        "en": "How could you ask for permission?"
+      }
+    },
+    {
+      "id": 42,
+      "prompt": {
+        "zh": "如果按自己的步调，你会走多快？",
+        "en": "What would your own pace feel like?"
+      }
+    },
+    {
+      "id": 43,
+      "prompt": {
+        "zh": "哪条证据会让你改变看法？",
+        "en": "What evidence would change your mind?"
+      }
+    },
+    {
+      "id": 44,
+      "prompt": {
+        "zh": "删去哪一步，结果仍然一样？",
+        "en": "Which step could you skip with the same result?"
+      }
+    },
+    {
+      "id": 45,
+      "prompt": {
+        "zh": "为保留它，你需要什么条件？",
+        "en": "What would make it possible to keep it?"
+      }
+    },
+    {
+      "id": 46,
+      "prompt": {
+        "zh": "你想怎样度过这段独处的时间？",
+        "en": "How would you spend that time alone?"
+      }
+    },
+    {
+      "id": 47,
+      "prompt": {
+        "zh": "谁用过另一种有效的方法？",
+        "en": "Who has tried another way that worked?"
+      }
+    },
+    {
+      "id": 48,
+      "prompt": {
+        "zh": "沉默里，你感受到了什么？",
+        "en": "What do you notice in the silence?"
+      }
+    },
+    {
+      "id": 49,
+      "prompt": {
+        "zh": "你能接受怎样一个朴素的开头？",
+        "en": "What ordinary beginning could you accept?"
+      }
+    },
+    {
+      "id": 50,
+      "prompt": {
+        "zh": "如果只答应一件事，你愿意做哪件？",
+        "en": "What one thing would you say yes to?"
+      }
+    },
+    {
+      "id": 51,
+      "prompt": {
+        "zh": "站远一点，什么变得清楚了？",
+        "en": "What looks clearer from a distance?"
+      }
+    },
+    {
+      "id": 52,
+      "prompt": {
+        "zh": "同样的期待放在你身上合适吗？",
+        "en": "Would that expectation feel fair to you?"
+      }
+    },
+    {
+      "id": 53,
+      "prompt": {
+        "zh": "用十分钟，你能先试哪一步？",
+        "en": "What could you try in ten minutes?"
+      }
+    },
+    {
+      "id": 54,
+      "prompt": {
+        "zh": "除了你担心的原因，还有什么可能？",
+        "en": "What else could explain the delay?"
+      }
+    },
+    {
+      "id": 55,
+      "prompt": {
+        "zh": "给第三条路取个什么名字？",
+        "en": "What would you call the third path?"
+      }
+    },
+    {
+      "id": 56,
+      "prompt": {
+        "zh": "什么能帮你安静一分钟？",
+        "en": "What helps you find a minute of calm?"
+      }
+    },
+    {
+      "id": 57,
+      "prompt": {
+        "zh": "谁其实并没有在评判你？",
+        "en": "Who might never have been judging you?"
+      }
+    },
+    {
+      "id": 58,
+      "prompt": {
+        "zh": "加上哪一个细节会更准确？",
+        "en": "Which detail would sharpen the question?"
+      }
+    },
+    {
+      "id": 59,
+      "prompt": {
+        "zh": "你最想提前练习哪个环节？",
+        "en": "Which part would you like to rehearse?"
+      }
+    },
+    {
+      "id": 60,
+      "prompt": {
+        "zh": "那场谈话可以从哪一句开始？",
+        "en": "How could you begin that conversation?"
+      }
+    },
+    {
+      "id": 61,
+      "prompt": {
+        "zh": "今天有哪一件事由你做主？",
+        "en": "What is yours to decide today?"
+      }
+    },
+    {
+      "id": 62,
+      "prompt": {
+        "zh": "卸下证明自己的任务，你想做什么？",
+        "en": "What would you do with nothing to prove?"
+      }
+    },
+    {
+      "id": 63,
+      "prompt": {
+        "zh": "现在伸手就能做的是什么？",
+        "en": "What is already within reach?"
+      }
+    },
+    {
+      "id": 64,
+      "prompt": {
+        "zh": "你愿意把这句话说给自己听吗？",
+        "en": "Could you say those words to yourself?"
+      }
+    },
+    {
+      "id": 65,
+      "prompt": {
+        "zh": "你希望多了解对方哪一点？",
+        "en": "What would you like to learn about them?"
+      }
+    },
+    {
+      "id": 66,
+      "prompt": {
+        "zh": "哪些细节是你亲眼见到的？",
+        "en": "Which details did you see firsthand?"
+      }
+    },
+    {
+      "id": 67,
+      "prompt": {
+        "zh": "你想先跟谁练一遍？",
+        "en": "Who could you practise with?"
+      }
+    },
+    {
+      "id": 68,
+      "prompt": {
+        "zh": "哪道小裂缝值得照顾？",
+        "en": "Which small crack needs care?"
+      }
+    },
+    {
+      "id": 69,
+      "prompt": {
+        "zh": "现在的投入已经换来了什么？",
+        "en": "What has your effort brought you so far?"
+      }
+    },
+    {
+      "id": 70,
+      "prompt": {
+        "zh": "哪项约定已经变了？",
+        "en": "Which part of the agreement has changed?"
+      }
+    },
+    {
+      "id": 71,
+      "prompt": {
+        "zh": "你能承受的损失到哪里为止？",
+        "en": "What loss could you live with?"
+      }
+    },
+    {
+      "id": 72,
+      "prompt": {
+        "zh": "哪段时间对你也方便？",
+        "en": "When would it suit you too?"
+      }
+    },
+    {
+      "id": 73,
+      "prompt": {
+        "zh": "哪个选择最容易调整？",
+        "en": "Which choice would be easiest to revise?"
+      }
+    },
+    {
+      "id": 74,
+      "prompt": {
+        "zh": "你还想道一声什么？",
+        "en": "What parting words are left?"
+      }
+    },
+    {
+      "id": 75,
+      "prompt": {
+        "zh": "有什么一旦失去很难找回？",
+        "en": "What would be hard to recover?"
+      }
+    },
+    {
+      "id": 76,
+      "prompt": {
+        "zh": "你卡在哪个动作上？",
+        "en": "Which action has you stuck?"
+      }
+    },
+    {
+      "id": 77,
+      "prompt": {
+        "zh": "上次的回答哪里还不清楚？",
+        "en": "What was unclear in the last reply?"
+      }
+    },
+    {
+      "id": 78,
+      "prompt": {
+        "zh": "换个位置后你看到了什么？",
+        "en": "What can you see from here?"
+      }
+    },
+    {
+      "id": 79,
+      "prompt": {
+        "zh": "你想要多久来考虑？",
+        "en": "How much time do you need?"
+      }
+    },
+    {
+      "id": 80,
+      "prompt": {
+        "zh": "想到它，什么让你微笑？",
+        "en": "What makes you smile about it?"
+      }
+    },
+    {
+      "id": 81,
+      "prompt": {
+        "zh": "什么条件下你会重新考虑？",
+        "en": "What would make you reconsider?"
+      }
+    },
+    {
+      "id": 82,
+      "prompt": {
+        "zh": "有什么借来的东西该归还了？",
+        "en": "What have you borrowed long enough?"
+      }
+    },
+    {
+      "id": 83,
+      "prompt": {
+        "zh": "哪个词听起来最重？",
+        "en": "Which word carries the most weight?"
+      }
+    },
+    {
+      "id": 84,
+      "prompt": {
+        "zh": "哪一个时刻你们都比较放松？",
+        "en": "When are you both most at ease?"
+      }
+    },
+    {
+      "id": 85,
+      "prompt": {
+        "zh": "你最想把资源用在哪里？",
+        "en": "Where would you put your resources first?"
+      }
+    },
+    {
+      "id": 86,
+      "prompt": {
+        "zh": "你一直没试过什么？",
+        "en": "What have you never tried?"
+      }
+    },
+    {
+      "id": 87,
+      "prompt": {
+        "zh": "如果说得不够漂亮，你还想说什么？",
+        "en": "What would you say imperfectly?"
+      }
+    },
+    {
+      "id": 88,
+      "prompt": {
+        "zh": "你已经预设了哪种结局？",
+        "en": "What ending have you assumed?"
+      }
+    },
+    {
+      "id": 89,
+      "prompt": {
+        "zh": "什么时候事情并非如此？",
+        "en": "When was it different?"
+      }
+    },
+    {
+      "id": 90,
+      "prompt": {
+        "zh": "今天有什么值得记下来？",
+        "en": "What is worth recording today?"
+      }
+    },
+    {
+      "id": 91,
+      "prompt": {
+        "zh": "怎样才算明确的邀请？",
+        "en": "What would a clear invitation sound like?"
+      }
+    },
+    {
+      "id": 92,
+      "prompt": {
+        "zh": "哪一段路还没有方向？",
+        "en": "Which part is still unmapped?"
+      }
+    },
+    {
+      "id": 93,
+      "prompt": {
+        "zh": "再加一句会改变什么？",
+        "en": "What would another sentence change?"
+      }
+    },
+    {
+      "id": 94,
+      "prompt": {
+        "zh": "别人只记住一句，会是哪句？",
+        "en": "What one line should they remember?"
+      }
+    },
+    {
+      "id": 95,
+      "prompt": {
+        "zh": "谁让你可以自在地说话？",
+        "en": "With whom can you speak freely?"
+      }
+    },
+    {
+      "id": 96,
+      "prompt": {
+        "zh": "你想把它花在哪里？",
+        "en": "How would you spend it?"
+      }
+    },
+    {
+      "id": 97,
+      "prompt": {
+        "zh": "谁能提供第一手信息？",
+        "en": "Who has firsthand information?"
+      }
+    },
+    {
+      "id": 98,
+      "prompt": {
+        "zh": "谁还需要一点时间？",
+        "en": "Who might need more time?"
+      }
+    },
+    {
+      "id": 99,
+      "prompt": {
+        "zh": "怎样才算对你有用？",
+        "en": "What would make this useful to you?"
+      }
+    },
+    {
+      "id": 100,
+      "prompt": {
+        "zh": "什么能让你先体验一下？",
+        "en": "How could you get a small sample?"
+      }
+    },
+    {
+      "id": 101,
+      "prompt": {
+        "zh": "你会提出怎样的安排？",
+        "en": "What arrangement would you propose?"
+      }
+    },
+    {
+      "id": 102,
+      "prompt": {
+        "zh": "怎样知道它在帮你？",
+        "en": "How will you know it helps?"
+      }
+    },
+    {
+      "id": 103,
+      "prompt": {
+        "zh": "哪一天你睡得更安稳？",
+        "en": "On which day would you sleep better?"
+      }
+    },
+    {
+      "id": 104,
+      "prompt": {
+        "zh": "哪句话已经足够？",
+        "en": "Which sentence is enough?"
+      }
+    },
+    {
+      "id": 105,
+      "prompt": {
+        "zh": "你太早猜到了什么？",
+        "en": "What did you guess too soon?"
+      }
+    },
+    {
+      "id": 106,
+      "prompt": {
+        "zh": "亲自到场能解开哪项疑惑？",
+        "en": "What could a visit clear up?"
+      }
+    },
+    {
+      "id": 107,
+      "prompt": {
+        "zh": "哪一份收获容易被忽略？",
+        "en": "Which gain is easy to overlook?"
+      }
+    },
+    {
+      "id": 108,
+      "prompt": {
+        "zh": "下午结束时你想看到什么？",
+        "en": "What would you like to see by evening?"
+      }
+    },
+    {
+      "id": 109,
+      "prompt": {
+        "zh": "你还想看清什么？",
+        "en": "What would you like to see first?"
+      }
+    },
+    {
+      "id": 110,
+      "prompt": {
+        "zh": "你想重新听到谁的声音？",
+        "en": "Whose voice would you like to hear again?"
+      }
+    },
+    {
+      "id": 111,
+      "prompt": {
+        "zh": "退出时你需要什么支持？",
+        "en": "What support would you need to leave?"
+      }
+    },
+    {
+      "id": 112,
+      "prompt": {
+        "zh": "你想和谁分享好消息？",
+        "en": "Who would enjoy the good news?"
+      }
+    },
+    {
+      "id": 113,
+      "prompt": {
+        "zh": "它需要什么信息来回答？",
+        "en": "What information would answer it?"
+      }
+    },
+    {
+      "id": 114,
+      "prompt": {
+        "zh": "谁还有余力分担一点？",
+        "en": "Who has some room to help?"
+      }
+    },
+    {
+      "id": 115,
+      "prompt": {
+        "zh": "最近什么反复出现？",
+        "en": "What keeps turning up lately?"
+      }
+    },
+    {
+      "id": 116,
+      "prompt": {
+        "zh": "它在保护你什么？",
+        "en": "What is it trying to protect?"
+      }
+    },
+    {
+      "id": 117,
+      "prompt": {
+        "zh": "明天还会愿意做吗？",
+        "en": "Would you do it again tomorrow?"
+      }
+    },
+    {
+      "id": 118,
+      "prompt": {
+        "zh": "哪件事需要请教别人？",
+        "en": "Where could you use some advice?"
+      }
+    },
+    {
+      "id": 119,
+      "prompt": {
+        "zh": "哪里还在用力？",
+        "en": "Where are you holding tension?"
+      }
+    },
+    {
+      "id": 120,
+      "prompt": {
+        "zh": "你最想练好哪种能力？",
+        "en": "Which skill would you like to practise?"
+      }
+    },
+    {
+      "id": 121,
+      "prompt": {
+        "zh": "你愿意为哪件事留出余地？",
+        "en": "What might need that space?"
+      }
+    },
+    {
+      "id": 122,
+      "prompt": {
+        "zh": "换到对面，你会看到什么？",
+        "en": "What would you see from the other side?"
+      }
+    },
+    {
+      "id": 123,
+      "prompt": {
+        "zh": "什么小细节会让你期待收尾？",
+        "en": "What would make the finish a pleasure?"
+      }
+    },
+    {
+      "id": 124,
+      "prompt": {
+        "zh": "你会怎样向朋友描述它？",
+        "en": "How would you describe it to a friend?"
+      }
+    },
+    {
+      "id": 125,
+      "prompt": {
+        "zh": "现在还有哪一部分合适？",
+        "en": "Which part still fits?"
+      }
+    },
+    {
+      "id": 126,
+      "prompt": {
+        "zh": "你已经带齐了什么？",
+        "en": "What do you already have with you?"
+      }
+    },
+    {
+      "id": 127,
+      "prompt": {
+        "zh": "你想把哪一面朝上？",
+        "en": "Which side would you leave facing up?"
+      }
+    },
+    {
+      "id": 128,
+      "prompt": {
+        "zh": "合上书后，你想把时间留给什么？",
+        "en": "What would you like to do after closing the book?"
+      }
+    }
+  ],
+  "moon": [
+    {
+      "id": 1,
+      "text": {
+        "zh": "今夜，允许自己只亮一小半。",
+        "en": "A sliver of light is enough tonight."
+      },
+      "prompt": {
+        "zh": "什么事可以放心留给明天？",
+        "en": "What can wait until tomorrow?"
+      },
+      "source": {
+        "zh": "新月",
+        "en": "New moon"
+      }
+    },
+    {
+      "id": 2,
+      "text": {
+        "zh": "潮水退去时，岸边多了一点空地。",
+        "en": "The ebb leaves room on the shore."
+      },
+      "prompt": {
+        "zh": "你想把这点空白留给谁？",
+        "en": "Who could use that space?"
+      },
+      "source": {
+        "zh": "下弦",
+        "en": "Last quarter"
+      }
+    },
+    {
+      "id": 3,
+      "text": {
+        "zh": "满月只停一夜，已经很美。",
+        "en": "One night of fullness is enough."
+      },
+      "prompt": {
+        "zh": "今天，有哪一刻已经足够好？",
+        "en": "What moment was enough today?"
+      },
+      "source": {
+        "zh": "满月",
+        "en": "Full moon"
+      }
+    },
+    {
+      "id": 4,
+      "text": {
+        "zh": "月初升时，影子很长。",
+        "en": "At moonrise, shadows stretch."
+      },
+      "prompt": {
+        "zh": "哪个担忧被拉长了？",
+        "en": "Which worry has grown in the dark?"
+      },
+      "source": {
+        "zh": "月升",
+        "en": "Moonrise"
+      }
+    },
+    {
+      "id": 5,
+      "text": {
+        "zh": "窗帘可以只开一条缝。",
+        "en": "Let in a ribbon of light."
+      },
+      "prompt": {
+        "zh": "你想让谁靠近一点？",
+        "en": "Who might you let closer?"
+      },
+      "source": {
+        "zh": "蛾眉月",
+        "en": "Waxing crescent"
+      }
+    },
+    {
+      "id": 6,
+      "text": {
+        "zh": "云散之前，月亮也在。",
+        "en": "The moon is there behind the clouds."
+      },
+      "prompt": {
+        "zh": "什么一直在支持你？",
+        "en": "What has quietly sustained you?"
+      },
+      "source": {
+        "zh": "流云",
+        "en": "Drifting clouds"
+      }
+    },
+    {
+      "id": 7,
+      "text": {
+        "zh": "海潮知道回来的路。",
+        "en": "The tide knows its way back."
+      },
+      "prompt": {
+        "zh": "哪里让你有回家的感觉？",
+        "en": "Where do you feel at home?"
+      },
+      "source": {
+        "zh": "涨潮",
+        "en": "Rising tide"
+      }
+    },
+    {
+      "id": 8,
+      "text": {
+        "zh": "月光落在每一扇窗上。",
+        "en": "Moonlight visits every window."
+      },
+      "prompt": {
+        "zh": "此刻你想起了谁？",
+        "en": "Who comes to mind tonight?"
+      },
+      "source": {
+        "zh": "月华",
+        "en": "Moonlight"
+      }
+    },
+    {
+      "id": 9,
+      "text": {
+        "zh": "水面静了，倒影就清楚了。",
+        "en": "Still water clears the reflection."
+      },
+      "prompt": {
+        "zh": "你想安静地看清什么？",
+        "en": "What would you like to see clearly?"
+      },
+      "source": {
+        "zh": "水月",
+        "en": "Reflection"
+      }
+    },
+    {
+      "id": 10,
+      "text": {
+        "zh": "缺口也可以很美。",
+        "en": "The missing arc has its own beauty."
+      },
+      "prompt": {
+        "zh": "哪件未完成的事已让你欣慰？",
+        "en": "What unfinished thing brings you joy?"
+      },
+      "source": {
+        "zh": "残月",
+        "en": "Waning crescent"
+      }
+    },
+    {
+      "id": 11,
+      "text": {
+        "zh": "夜色替你收起了白天的喧闹。",
+        "en": "Night gathers up the noise of the day."
+      },
+      "prompt": {
+        "zh": "今天哪种声音可以放下？",
+        "en": "What noise can you leave behind?"
+      },
+      "source": {
+        "zh": "入夜",
+        "en": "Nightfall"
+      }
+    },
+    {
+      "id": 12,
+      "text": {
+        "zh": "天亮以后，让星星休息。",
+        "en": "At dawn, let the stars rest."
+      },
+      "prompt": {
+        "zh": "你能暂时放下哪个角色？",
+        "en": "Which role can you set aside?"
+      },
+      "source": {
+        "zh": "月落",
+        "en": "Moonset"
+      }
+    }
+  ],
+  "tarot": [
+    {
+      "id": 1,
+      "text": {
+        "zh": "背包轻些，脚下稳些。",
+        "en": "Travel lightly. Mind your footing."
+      },
+      "prompt": {
+        "zh": "你带上哪一样就够了？",
+        "en": "What is the one thing to pack?"
+      },
+      "source": {
+        "zh": "愚人",
+        "en": "The Fool"
+      }
+    },
+    {
+      "id": 2,
+      "text": {
+        "zh": "桌上已有可用的工具。",
+        "en": "Your tools are on the table."
+      },
+      "prompt": {
+        "zh": "你忽略了哪项本领？",
+        "en": "Which skill have you overlooked?"
+      },
+      "source": {
+        "zh": "魔术师",
+        "en": "The Magician"
+      }
+    },
+    {
+      "id": 3,
+      "text": {
+        "zh": "先听一听心底的低语。",
+        "en": "Listen for the quiet voice within."
+      },
+      "prompt": {
+        "zh": "哪个念头一直很轻却没有消失？",
+        "en": "Which quiet thought keeps returning?"
+      },
+      "source": {
+        "zh": "女祭司",
+        "en": "The High Priestess"
+      }
+    },
+    {
+      "id": 4,
+      "text": {
+        "zh": "给种子一点养分。",
+        "en": "Feed the seed."
+      },
+      "prompt": {
+        "zh": "什么需要持续的照料？",
+        "en": "What needs steady care?"
+      },
+      "source": {
+        "zh": "皇后",
+        "en": "The Empress"
+      }
+    },
+    {
+      "id": 5,
+      "text": {
+        "zh": "先画出一条边界。",
+        "en": "Draw one boundary first."
+      },
+      "prompt": {
+        "zh": "哪里需要明确的规则？",
+        "en": "Where would a rule help?"
+      },
+      "source": {
+        "zh": "皇帝",
+        "en": "The Emperor"
+      }
+    },
+    {
+      "id": 6,
+      "text": {
+        "zh": "向走过这段路的人请教。",
+        "en": "Ask someone who has walked this road."
+      },
+      "prompt": {
+        "zh": "你想拜谁为师？",
+        "en": "Whose guidance would you seek?"
+      },
+      "source": {
+        "zh": "教皇",
+        "en": "The Hierophant"
+      }
+    },
+    {
+      "id": 7,
+      "text": {
+        "zh": "选你愿意守护的价值。",
+        "en": "Choose a value you will stand by."
+      },
+      "prompt": {
+        "zh": "哪条原则最难割舍？",
+        "en": "What principle would you keep?"
+      },
+      "source": {
+        "zh": "恋人",
+        "en": "The Lovers"
+      }
+    },
+    {
+      "id": 8,
+      "text": {
+        "zh": "让两股力量朝同一处走。",
+        "en": "Give both forces one direction."
+      },
+      "prompt": {
+        "zh": "这两个愿望有什么共同点？",
+        "en": "What do both wishes share?"
+      },
+      "source": {
+        "zh": "战车",
+        "en": "The Chariot"
+      }
+    },
+    {
+      "id": 9,
+      "text": {
+        "zh": "试试把紧握的手松开一点。",
+        "en": "Loosen your grip a little."
+      },
+      "prompt": {
+        "zh": "温柔需要怎样的勇气？",
+        "en": "What courage does gentleness take?"
+      },
+      "source": {
+        "zh": "力量",
+        "en": "Strength"
+      }
+    },
+    {
+      "id": 10,
+      "text": {
+        "zh": "把灯提低一点，照亮脚下就够了。",
+        "en": "Lower the lantern. Light the next step."
+      },
+      "prompt": {
+        "zh": "哪一步已经看得清？",
+        "en": "Which step can you see?"
+      },
+      "source": {
+        "zh": "隐士",
+        "en": "The Hermit"
+      }
+    },
+    {
+      "id": 11,
+      "text": {
+        "zh": "转折时，先站稳。",
+        "en": "Find your footing as the wheel turns."
+      },
+      "prompt": {
+        "zh": "什么是你的支点？",
+        "en": "What steadies you?"
+      },
+      "source": {
+        "zh": "命运之轮",
+        "en": "Wheel of Fortune"
+      }
+    },
+    {
+      "id": 12,
+      "text": {
+        "zh": "把两边的分量都算进去。",
+        "en": "Weigh both sides."
+      },
+      "prompt": {
+        "zh": "哪一方还没有发言？",
+        "en": "Who has yet to speak?"
+      },
+      "source": {
+        "zh": "正义",
+        "en": "Justice"
+      }
+    },
+    {
+      "id": 13,
+      "text": {
+        "zh": "暂停也能改变视角。",
+        "en": "A pause can shift the view."
+      },
+      "prompt": {
+        "zh": "换个角度，什么变轻了？",
+        "en": "What feels lighter from here?"
+      },
+      "source": {
+        "zh": "倒吊人",
+        "en": "The Hanged Man"
+      }
+    },
+    {
+      "id": 14,
+      "text": {
+        "zh": "给这一章一个句号。",
+        "en": "Let this chapter end."
+      },
+      "prompt": {
+        "zh": "什么已经完成了它的使命？",
+        "en": "What has served its purpose?"
+      },
+      "source": {
+        "zh": "死神",
+        "en": "Death"
+      }
+    },
+    {
+      "id": 15,
+      "text": {
+        "zh": "一次只添一滴。",
+        "en": "Add a drop at a time."
+      },
+      "prompt": {
+        "zh": "你想调和哪两种需要？",
+        "en": "Which needs could you balance?"
+      },
+      "source": {
+        "zh": "节制",
+        "en": "Temperance"
+      }
+    },
+    {
+      "id": 16,
+      "text": {
+        "zh": "试试那把锁是否还扣着。",
+        "en": "Check whether the lock still holds."
+      },
+      "prompt": {
+        "zh": "哪条旧限制值得重新确认？",
+        "en": "Which old limit deserves a test?"
+      },
+      "source": {
+        "zh": "恶魔",
+        "en": "The Devil"
+      }
+    },
+    {
+      "id": 17,
+      "text": {
+        "zh": "从地基开始检查。",
+        "en": "Check the foundations."
+      },
+      "prompt": {
+        "zh": "哪一个假设松动了？",
+        "en": "Which assumption has shifted?"
+      },
+      "source": {
+        "zh": "高塔",
+        "en": "The Tower"
+      }
+    },
+    {
+      "id": 18,
+      "text": {
+        "zh": "把一份希望，分给今天的自己。",
+        "en": "Give today a share of your hope."
+      },
+      "prompt": {
+        "zh": "你想怎样照顾这份希望？",
+        "en": "How will you tend that hope?"
+      },
+      "source": {
+        "zh": "星星",
+        "en": "The Star"
+      }
+    },
+    {
+      "id": 19,
+      "text": {
+        "zh": "等雾散些再认路。",
+        "en": "Let the mist lift before you navigate."
+      },
+      "prompt": {
+        "zh": "哪一处还看不清？",
+        "en": "What is still unclear?"
+      },
+      "source": {
+        "zh": "月亮",
+        "en": "The Moon"
+      }
+    },
+    {
+      "id": 20,
+      "text": {
+        "zh": "让好消息晒晒太阳。",
+        "en": "Bring the good news into the sun."
+      },
+      "prompt": {
+        "zh": "谁会和你一起快乐？",
+        "en": "Who would share your joy?"
+      },
+      "source": {
+        "zh": "太阳",
+        "en": "The Sun"
+      }
+    },
+    {
+      "id": 21,
+      "text": {
+        "zh": "回应那个熟悉的召唤。",
+        "en": "Answer the familiar call."
+      },
+      "prompt": {
+        "zh": "你想重新拾起什么？",
+        "en": "What would you take up again?"
+      },
+      "source": {
+        "zh": "审判",
+        "en": "Judgement"
+      }
+    },
+    {
+      "id": 22,
+      "text": {
+        "zh": "走完一圈，记得回望。",
+        "en": "Look back as the circle closes."
+      },
+      "prompt": {
+        "zh": "你已走过多远？",
+        "en": "How far have you come?"
+      },
+      "source": {
+        "zh": "世界",
+        "en": "The World"
+      }
+    }
+  ],
+  "east": [
+    {
+      "id": 1,
+      "text": {
+        "zh": "天行健，君子以自强不息。",
+        "en": "As heaven moves, keep striving."
+      },
+      "prompt": {
+        "zh": "什么值得你每天做一点？",
+        "en": "What deserves daily practice?"
+      },
+      "source": {
+        "zh": "《周易》乾·象",
+        "en": "Yijing 1, Image"
+      }
+    },
+    {
+      "id": 2,
+      "text": {
+        "zh": "地势坤，君子以厚德载物。",
+        "en": "Like earth, grow broad enough to hold others."
+      },
+      "prompt": {
+        "zh": "你想给哪种不同留一点位置？",
+        "en": "What difference could you welcome?"
+      },
+      "source": {
+        "zh": "《周易》坤·象",
+        "en": "Yijing 2, Image"
+      }
+    },
+    {
+      "id": 3,
+      "text": {
+        "zh": "知人者智，自知者明。",
+        "en": "Knowing others is wisdom. Know yourself for clarity."
+      },
+      "prompt": {
+        "zh": "你看清了自己哪一点？",
+        "en": "What have you learned about yourself?"
+      },
+      "source": {
+        "zh": "《老子》33章",
+        "en": "Laozi 33"
+      }
+    },
+    {
+      "id": 4,
+      "text": {
+        "zh": "上善若水。",
+        "en": "The highest goodness is like water."
+      },
+      "prompt": {
+        "zh": "哪里可以顺势而行？",
+        "en": "Where could you flow with things?"
+      },
+      "source": {
+        "zh": "《老子》8章",
+        "en": "Laozi 8"
+      }
+    },
+    {
+      "id": 5,
+      "text": {
+        "zh": "千里之行，始于足下。",
+        "en": "A thousand miles begin beneath your feet."
+      },
+      "prompt": {
+        "zh": "今天可以迈出哪一步？",
+        "en": "What first step can you take today?"
+      },
+      "source": {
+        "zh": "《老子》64章",
+        "en": "Laozi 64"
+      }
+    },
+    {
+      "id": 6,
+      "text": {
+        "zh": "知足者富。",
+        "en": "To know enough is to be rich."
+      },
+      "prompt": {
+        "zh": "对你而言，多少才算够？",
+        "en": "How much is enough for you?"
+      },
+      "source": {
+        "zh": "《老子》33章",
+        "en": "Laozi 33"
+      }
+    },
+    {
+      "id": 7,
+      "text": {
+        "zh": "祸兮福之所倚，福兮祸之所伏。",
+        "en": "Fortune and misfortune lean on each other."
+      },
+      "prompt": {
+        "zh": "这次变化还有哪一面？",
+        "en": "What is the other side of this change?"
+      },
+      "source": {
+        "zh": "《老子》58章",
+        "en": "Laozi 58"
+      }
+    },
+    {
+      "id": 8,
+      "text": {
+        "zh": "温故而知新，可以为师矣。",
+        "en": "Revisit the old and find the new to teach others."
+      },
+      "prompt": {
+        "zh": "哪一页值得重读？",
+        "en": "What is worth rereading?"
+      },
+      "source": {
+        "zh": "《论语》为政 2.11",
+        "en": "Analects 2.11"
+      }
+    },
+    {
+      "id": 9,
+      "text": {
+        "zh": "过犹不及。",
+        "en": "Too much can fall as short as too little."
+      },
+      "prompt": {
+        "zh": "哪里用力过度了？",
+        "en": "Where are you overdoing it?"
+      },
+      "source": {
+        "zh": "《论语》先进 11.16",
+        "en": "Analects 11.16"
+      }
+    },
+    {
+      "id": 10,
+      "text": {
+        "zh": "君子和而不同。",
+        "en": "Harmony allows difference."
+      },
+      "prompt": {
+        "zh": "哪一点分歧可以保留？",
+        "en": "Which difference can remain?"
+      },
+      "source": {
+        "zh": "《论语》子路 13.23",
+        "en": "Analects 13.23"
+      }
+    },
+    {
+      "id": 11,
+      "text": {
+        "zh": "己所不欲，勿施于人。",
+        "en": "Do not impose what you would not want yourself."
+      },
+      "prompt": {
+        "zh": "换成你，你愿意接受吗？",
+        "en": "Would you accept it yourself?"
+      },
+      "source": {
+        "zh": "《论语》卫灵公 15.24",
+        "en": "Analects 15.24"
+      }
+    },
+    {
+      "id": 12,
+      "text": {
+        "zh": "工欲善其事，必先利其器。",
+        "en": "Good work begins with sharp tools."
+      },
+      "prompt": {
+        "zh": "你想先准备什么工具？",
+        "en": "Which tool needs attention?"
+      },
+      "source": {
+        "zh": "《论语》卫灵公 15.10",
+        "en": "Analects 15.10"
+      }
+    }
+  ],
+  "thought": [
+    {
+      "id": 1,
+      "text": {
+        "zh": "先分清，什么在你手里。",
+        "en": "First, sort out what is yours to decide."
+      },
+      "prompt": {
+        "zh": "结果之外，你还能决定什么？",
+        "en": "What can you choose besides the outcome?"
+      },
+      "source": {
+        "zh": "爱比克泰德《手册》1",
+        "en": "Epictetus, Handbook 1"
+      }
+    },
+    {
+      "id": 2,
+      "text": {
+        "zh": "让判断等一等，让事实先说。",
+        "en": "Let the facts speak before judgment."
+      },
+      "prompt": {
+        "zh": "去掉评价，还剩什么？",
+        "en": "What remains without the judgment?"
+      },
+      "source": {
+        "zh": "爱比克泰德《手册》5",
+        "en": "Epictetus, Handbook 5"
+      }
+    },
+    {
+      "id": 3,
+      "text": {
+        "zh": "别忙着替明天受苦。",
+        "en": "Do not suffer tomorrow in advance."
+      },
+      "prompt": {
+        "zh": "你担心的事有多少已经发生？",
+        "en": "How much of your fear has come true?"
+      },
+      "source": {
+        "zh": "塞涅卡《书信》13",
+        "en": "Seneca, Letter 13"
+      }
+    },
+    {
+      "id": 4,
+      "text": {
+        "zh": "把时间收回自己手里。",
+        "en": "Reclaim your time."
+      },
+      "prompt": {
+        "zh": "你想把清晨留给什么？",
+        "en": "What deserves your morning?"
+      },
+      "source": {
+        "zh": "塞涅卡《书信》1",
+        "en": "Seneca, Letter 1"
+      }
+    },
+    {
+      "id": 5,
+      "text": {
+        "zh": "做选择时，连同后果一起选。",
+        "en": "Choose the consequences along with the act."
+      },
+      "prompt": {
+        "zh": "你愿意接受什么代价？",
+        "en": "Which cost will you accept?"
+      },
+      "source": {
+        "zh": "爱比克泰德《手册》29",
+        "en": "Epictetus, Handbook 29"
+      }
+    },
+    {
+      "id": 6,
+      "text": {
+        "zh": "把独处当作一次短暂的归家。",
+        "en": "Spend a moment at home in your own mind."
+      },
+      "prompt": {
+        "zh": "闭上眼，什么还在喧闹？",
+        "en": "What is still noisy inside?"
+      },
+      "source": {
+        "zh": "奥勒留《沉思录》4.3",
+        "en": "Marcus Aurelius 4.3"
+      }
+    },
+    {
+      "id": 7,
+      "text": {
+        "zh": "想成为怎样的人，今天就练习一次。",
+        "en": "Practise being that person today."
+      },
+      "prompt": {
+        "zh": "哪个动作最像你理想的自己？",
+        "en": "Which action fits your ideal self?"
+      },
+      "source": {
+        "zh": "奥勒留《沉思录》10.16",
+        "en": "Marcus Aurelius 10.16"
+      }
+    },
+    {
+      "id": 8,
+      "text": {
+        "zh": "每一次练习都在塑造习惯。",
+        "en": "Each repetition shapes a habit."
+      },
+      "prompt": {
+        "zh": "你正在练成什么？",
+        "en": "What are you practising?"
+      },
+      "source": {
+        "zh": "亚里士多德《伦理学》II.1",
+        "en": "Aristotle, Ethics II.1"
+      }
+    },
+    {
+      "id": 9,
+      "text": {
+        "zh": "找到适合你的分寸。",
+        "en": "Find the measure that fits you."
+      },
+      "prompt": {
+        "zh": "哪两个极端让你为难？",
+        "en": "Which extremes pull at you?"
+      },
+      "source": {
+        "zh": "亚里士多德《伦理学》II.6",
+        "en": "Aristotle, Ethics II.6"
+      }
+    },
+    {
+      "id": 10,
+      "text": {
+        "zh": "留时间审视自己的生活。",
+        "en": "Make time to examine your life."
+      },
+      "prompt": {
+        "zh": "你沿用了谁的答案？",
+        "en": "Whose answer have you adopted?"
+      },
+      "source": {
+        "zh": "柏拉图《申辩》38a",
+        "en": "Plato, Apology 38a"
+      }
+    },
+    {
+      "id": 11,
+      "text": {
+        "zh": "暂时搁置没有把握的判断。",
+        "en": "Set uncertain judgments aside for now."
+      },
+      "prompt": {
+        "zh": "什么值得你再求证？",
+        "en": "What deserves another check?"
+      },
+      "source": {
+        "zh": "笛卡尔《第一沉思》",
+        "en": "Descartes, Meditation I"
+      }
+    },
+    {
+      "id": 12,
+      "text": {
+        "zh": "珍惜那个能与你一起思考的人。",
+        "en": "Treasure a friend who thinks with you."
+      },
+      "prompt": {
+        "zh": "谁曾帮你换过视角？",
+        "en": "Who helped you see differently?"
+      },
+      "source": {
+        "zh": "塞涅卡《书信》6",
+        "en": "Seneca, Letter 6"
+      }
+    }
+  ],
+  "literature": [
+    {
+      "id": 1,
+      "text": {
+        "zh": "最要紧的，是忠于自己。",
+        "en": "This above all: to thine own self be true;"
+      },
+      "prompt": {
+        "zh": "哪项决定最接近真实的你？",
+        "en": "Which choice feels true to you?"
+      },
+      "source": {
+        "zh": "莎士比亚《哈姆雷特》I.3",
+        "en": "Shakespeare, Hamlet I.3"
+      },
+      "gutenberg": 1524
+    },
+    {
+      "id": 2,
+      "text": {
+        "zh": "准备好，就是一切。",
+        "en": "The readiness is all."
+      },
+      "prompt": {
+        "zh": "你已经准备好了什么？",
+        "en": "What are you ready for?"
+      },
+      "source": {
+        "zh": "莎士比亚《哈姆雷特》V.2",
+        "en": "Shakespeare, Hamlet V.2"
+      },
+      "gutenberg": 1524
+    },
+    {
+      "id": 3,
+      "text": {
+        "zh": "名字里有什么呢？",
+        "en": "What’s in a name?"
+      },
+      "prompt": {
+        "zh": "拿掉标签，你会怎样看它？",
+        "en": "How would you see it without the label?"
+      },
+      "source": {
+        "zh": "莎士比亚《罗密欧与朱丽叶》II.2",
+        "en": "Shakespeare, Romeo and Juliet II.2"
+      },
+      "gutenberg": 1513
+    },
+    {
+      "id": 4,
+      "text": {
+        "zh": "慢些，谨慎些，跑得快的人容易跌倒。",
+        "en": "Wisely and slow; they stumble that run fast."
+      },
+      "prompt": {
+        "zh": "哪一步值得放慢？",
+        "en": "Where could you slow down?"
+      },
+      "source": {
+        "zh": "莎士比亚《罗密欧与朱丽叶》II.3",
+        "en": "Shakespeare, Romeo and Juliet II.3"
+      },
+      "gutenberg": 1513
+    },
+    {
+      "id": 5,
+      "text": {
+        "zh": "每次有人想吓退我，我反而更有勇气。",
+        "en": "My courage always rises with every attempt to intimidate me."
+      },
+      "prompt": {
+        "zh": "你曾在哪一刻勇敢过？",
+        "en": "When have you surprised yourself with courage?"
+      },
+      "source": {
+        "zh": "奥斯汀《傲慢与偏见》31章",
+        "en": "Jane Austen, Pride and Prejudice 31"
+      },
+      "gutenberg": 1342
+    },
+    {
+      "id": 6,
+      "text": {
+        "zh": "只在回忆令人愉快时，才去想过去。",
+        "en": "Think only of the past as its remembrance gives you pleasure."
+      },
+      "prompt": {
+        "zh": "哪段回忆让你微笑？",
+        "en": "Which memory brings you a smile?"
+      },
+      "source": {
+        "zh": "奥斯汀《傲慢与偏见》58章",
+        "en": "Jane Austen, Pride and Prejudice 58"
+      },
+      "gutenberg": 1342
+    },
+    {
+      "id": 7,
+      "text": {
+        "zh": "认清自己的幸福。",
+        "en": "Know your own happiness."
+      },
+      "prompt": {
+        "zh": "你怎么知道自己很快乐？",
+        "en": "How do you know when you are happy?"
+      },
+      "source": {
+        "zh": "奥斯汀《理智与情感》19章",
+        "en": "Jane Austen, Sense and Sensibility 19"
+      },
+      "gutenberg": 161
+    },
+    {
+      "id": 8,
+      "text": {
+        "zh": "我不是鸟，也没有网能困住我。",
+        "en": "I am no bird; and no net ensnares me;"
+      },
+      "prompt": {
+        "zh": "你想为自己争取什么自由？",
+        "en": "Which freedom would you claim?"
+      },
+      "source": {
+        "zh": "夏洛蒂·勃朗特《简·爱》23章",
+        "en": "Charlotte Brontë, Jane Eyre 23"
+      },
+      "gutenberg": 1260
+    },
+    {
+      "id": 9,
+      "text": {
+        "zh": "每一道界限既是终点，也是起点。",
+        "en": "Every limit is a beginning as well as an ending."
+      },
+      "prompt": {
+        "zh": "这次结束为你腾出了什么？",
+        "en": "What space does this ending open?"
+      },
+      "source": {
+        "zh": "乔治·艾略特《米德尔马契》终章",
+        "en": "George Eliot, Middlemarch, Finale"
+      },
+      "gutenberg": 145
+    },
+    {
+      "id": 10,
+      "text": {
+        "zh": "定义就是限制。",
+        "en": "To define is to limit."
+      },
+      "prompt": {
+        "zh": "哪个定义框住了你？",
+        "en": "What definition has been holding you back?"
+      },
+      "source": {
+        "zh": "王尔德《道林·格雷的画像》17章",
+        "en": "Oscar Wilde, The Picture of Dorian Gray 17"
+      },
+      "gutenberg": 174
+    },
+    {
+      "id": 11,
+      "text": {
+        "zh": "从头开始。",
+        "en": "Begin at the beginning,"
+      },
+      "prompt": {
+        "zh": "故事真正从哪里开始？",
+        "en": "Where does the story really begin?"
+      },
+      "source": {
+        "zh": "卡罗尔《爱丽丝漫游奇境》12章",
+        "en": "Lewis Carroll, Alice’s Adventures in Wonderland 12"
+      },
+      "gutenberg": 11
+    },
+    {
+      "id": 12,
+      "text": {
+        "zh": "越来越奇怪了！",
+        "en": "Curiouser and curiouser!"
+      },
+      "prompt": {
+        "zh": "哪个意外让你想继续探索？",
+        "en": "What surprise invites you to explore?"
+      },
+      "source": {
+        "zh": "卡罗尔《爱丽丝漫游奇境》2章",
+        "en": "Lewis Carroll, Alice’s Adventures in Wonderland 2"
+      },
+      "gutenberg": 11
+    }
+  ],
+  "cinema": [
+    {
+      "id": 1,
+      "text": {
+        "zh": "没有比家更好的地方。",
+        "en": "There's no place like home."
+      },
+      "prompt": {
+        "zh": "哪里让你能卸下防备？",
+        "en": "Where can you let your guard down?"
+      },
+      "source": {
+        "zh": "《绿野仙踪》1939",
+        "en": "The Wizard of Oz (1939)"
+      },
+      "afi": 23
+    },
+    {
+      "id": 2,
+      "text": {
+        "zh": "说到底，明天又是新的一天！",
+        "en": "After all, tomorrow is another day!"
+      },
+      "prompt": {
+        "zh": "明天你想从哪里重新开始？",
+        "en": "Where will you start again tomorrow?"
+      },
+      "source": {
+        "zh": "《乱世佳人》1939",
+        "en": "Gone with the Wind (1939)"
+      },
+      "afi": 31
+    },
+    {
+      "id": 3,
+      "text": {
+        "zh": "我想一个人待着。",
+        "en": "I want to be alone."
+      },
+      "prompt": {
+        "zh": "独处时你最想做什么？",
+        "en": "What would you enjoy doing alone?"
+      },
+      "source": {
+        "zh": "《大饭店》1932",
+        "en": "Grand Hotel (1932)"
+      },
+      "afi": 30
+    },
+    {
+      "id": 4,
+      "text": {
+        "zh": "我们永远拥有巴黎。",
+        "en": "We'll always have Paris."
+      },
+      "prompt": {
+        "zh": "哪段共同记忆值得珍藏？",
+        "en": "Which shared memory is yours to keep?"
+      },
+      "source": {
+        "zh": "《卡萨布兰卡》1942",
+        "en": "Casablanca (1942)"
+      },
+      "afi": 43
+    },
+    {
+      "id": 5,
+      "text": {
+        "zh": "好吧，谁也不完美。",
+        "en": "Well, nobody's perfect."
+      },
+      "prompt": {
+        "zh": "哪个小缺点可以一笑置之？",
+        "en": "Which flaw could you smile at?"
+      },
+      "source": {
+        "zh": "《热情如火》1959",
+        "en": "Some Like It Hot (1959)"
+      },
+      "afi": 48
+    },
+    {
+      "id": 6,
+      "text": {
+        "zh": "愿原力与你同在。",
+        "en": "May the Force be with you."
+      },
+      "prompt": {
+        "zh": "谁的支持给了你力量？",
+        "en": "Whose support gives you strength?"
+      },
+      "source": {
+        "zh": "《星球大战》1977",
+        "en": "Star Wars (1977)"
+      },
+      "afi": 8
+    },
+    {
+      "id": 7,
+      "text": {
+        "zh": "你得找条更大的船。",
+        "en": "You're gonna need a bigger boat."
+      },
+      "prompt": {
+        "zh": "眼下你还需要什么资源？",
+        "en": "What else do you need for this task?"
+      },
+      "source": {
+        "zh": "《大白鲨》1975",
+        "en": "Jaws (1975)"
+      },
+      "afi": 35
+    },
+    {
+      "id": 8,
+      "text": {
+        "zh": "我会回来的。",
+        "en": "I'll be back."
+      },
+      "prompt": {
+        "zh": "你想带着什么改变回来？",
+        "en": "How would you like to return changed?"
+      },
+      "source": {
+        "zh": "《终结者》1984",
+        "en": "The Terminator (1984)"
+      },
+      "afi": 37
+    },
+    {
+      "id": 9,
+      "text": {
+        "zh": "抓住今天，孩子们。",
+        "en": "Seize the day, boys."
+      },
+      "prompt": {
+        "zh": "今天还有哪件事来得及？",
+        "en": "What still fits into today?"
+      },
+      "source": {
+        "zh": "《死亡诗社》1989",
+        "en": "Dead Poets Society (1989)"
+      },
+      "afi": 95
+    },
+    {
+      "id": 10,
+      "text": {
+        "zh": "休斯敦，我们遇到了问题。",
+        "en": "Houston, we have a problem."
+      },
+      "prompt": {
+        "zh": "你想向谁发出求助信号？",
+        "en": "Who could you call for help?"
+      },
+      "source": {
+        "zh": "《阿波罗13号》1995",
+        "en": "Apollo 13 (1995)"
+      },
+      "afi": 50
+    },
+    {
+      "id": 11,
+      "text": {
+        "zh": "你一声问候，我就动心了。",
+        "en": "You had me at \"hello.\""
+      },
+      "prompt": {
+        "zh": "哪个瞬间让你改变心意？",
+        "en": "What moment changed your mind?"
+      },
+      "source": {
+        "zh": "《甜心先生》1996",
+        "en": "Jerry Maguire (1996)"
+      },
+      "afi": 52
+    },
+    {
+      "id": 12,
+      "text": {
+        "zh": "我是世界之王！",
+        "en": "I'm king of the world!"
+      },
+      "prompt": {
+        "zh": "哪一次胜利让你想大声欢呼？",
+        "en": "Which win makes you want to cheer?"
+      },
+      "source": {
+        "zh": "《泰坦尼克号》1997",
+        "en": "Titanic (1997)"
+      },
+      "afi": 100
+    }
+  ]
+}

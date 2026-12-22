@@ -1,0 +1,1041 @@
+import { $, esc, set } from '../../core/dom.js';
+import { lang, t, tr } from '../../core/i18n.js';
+import { getReading, state } from '../../core/state.js';
+import { ArcanaAstro } from './astro.js';
+import { birthCities } from './cities.js';
+import { cards, name } from '../tarot/catalog.js';
+import { portrait } from '../tarot/decks.js';
+import { verdictIn } from '../tarot/rules.js';
+import { plans } from '../tarot/spreads.js';
+
+// Local-only profile. Nothing in the ephemeris or rendering path sends user data.
+const Cosmos = (() => {
+  'use strict';
+  const zodiac = [
+    '白羊|Aries',
+    '金牛|Taurus',
+    '双子|Gemini',
+    '巨蟹|Cancer',
+    '狮子|Leo',
+    '处女|Virgo',
+    '天秤|Libra',
+    '天蝎|Scorpio',
+    '射手|Sagittarius',
+    '摩羯|Capricorn',
+    '水瓶|Aquarius',
+    '双鱼|Pisces',
+  ];
+  const styles = [
+    '先迈出一步，再根据反馈调整|starting boldly, then adjusting',
+    '在稳定的节奏里积累|building steadily',
+    '用交流和尝试拓宽选择|learning through dialogue',
+    '先照顾安全感和归属感|seeking safety and belonging',
+    '用创意和表达建立信心|building confidence through expression',
+    '把细节拆成可以练习的步骤|improving through small, precise steps',
+    '协调不同需求与公平感|balancing needs and fairness',
+    '看清深层动机与信任边界|exploring motives and trust',
+    '通过探索拓宽视野|broadening your perspective',
+    '在长期计划中承担责任|taking responsibility over time',
+    '从新的角度看待群体和独立性|rethinking independence and community',
+    '通过想象和共情理解感受|making sense of feelings through empathy',
+  ];
+  const points = {
+    Sun: [
+      '☉',
+      '太阳|Sun',
+      '核心自我|Identity',
+      '你希望主动选择的生活方向|The direction you choose for yourself',
+    ],
+    Moon: [
+      '☽',
+      '月亮|Moon',
+      '内在情绪|Emotions',
+      '情绪反应和被照顾的需要|Emotional responses and the need for care',
+    ],
+    ASC: [
+      '↑',
+      '上升|Ascendant',
+      '外在表达|Expression',
+      '接近陌生环境的第一反应|Your first response to unfamiliar situations',
+    ],
+    MC: [
+      'MC',
+      '天顶|Midheaven',
+      '社会方向|Public role',
+      '希望在公共领域留下的印象|The impact you want to have in public life',
+    ],
+    Mercury: [
+      '☿',
+      '水星|Mercury',
+      '思考沟通|Communication',
+      '理解信息和表达观点的方式|How you process and express ideas',
+    ],
+    Venus: [
+      '♀',
+      '金星|Venus',
+      '价值关系|Values',
+      '你欣赏什么、如何表达亲近|Your preferences and ways of connecting',
+    ],
+    Mars: [
+      '♂',
+      '火星|Mars',
+      '行动动力|Drive',
+      '如何采取行动和处理冲突|Taking action and handling conflict',
+    ],
+    Jupiter: [
+      '♃',
+      '木星|Jupiter',
+      '探索成长|Expansion',
+      '信念、学习与探索的方向|Belief, learning and exploration',
+    ],
+    Saturn: [
+      '♄',
+      '土星|Saturn',
+      '责任边界|Limits',
+      '限制之下的耐心与长期承诺|Patience and commitment under constraints',
+    ],
+    Uranus: [
+      '♅',
+      '天王星|Uranus',
+      '独立改变|Change',
+      '你想尝试的新路径|Alternatives you want to try',
+    ],
+    Neptune: [
+      '♆',
+      '海王星|Neptune',
+      '想象直觉|Imagination',
+      '愿景与现实之间的距离|The space between vision and reality',
+    ],
+    Pluto: [
+      '♇',
+      '冥王星|Pluto',
+      '深层转化|Renewal',
+      '面对结束、重建与掌控感|Endings, rebuilding and control',
+    ],
+  };
+  const domains = [
+    '自我呈现|identity',
+    '资源与收入|resources',
+    '学习与交流|learning',
+    '家庭与根基|home',
+    '创造与恋爱|creativity and love',
+    '习惯与工作|daily work',
+    '伙伴关系|partnerships',
+    '共享资源|shared resources',
+    '深造与远行|higher learning',
+    '职业与声望|career',
+    '友谊与社群|community',
+    '独处与休息|retreat',
+  ];
+  const aspects = {
+    0: '合相|conjunction',
+    60: '六合|sextile',
+    90: '刑相|square',
+    120: '拱相|trine',
+    180: '对冲|opposition',
+  };
+  const glyphs = '♈♉♊♋♌♍♎♏♐♑♒♓';
+  const sign = (d) => Math.floor(d / 30),
+    signName = (d) => tr(zodiac[sign(d)]),
+    label = (b) => tr(points[b][1]);
+  const house = (c, d) => (c.timeKnown ? ((sign(d) - sign(c.asc) + 12) % 12) + 1 : null);
+  const houseText = (n) => (lang === 'zh' ? `第 ${n} 宫` : `House ${n}`);
+  const span = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+  const pos = (c) => ({ ...c.planets, ...(c.timeKnown ? { ASC: c.asc, MC: c.mc } : {}) });
+  const key = 'arcana.birth.v1';
+  let profile = null,
+    chart = null,
+    book = null,
+    rules = null,
+    active = 'Sun',
+    use = false,
+    ready = false,
+    failed = false;
+  const val = (id) => $(id).value.trim();
+  function cityChanged() {
+    const city = birthCities[val('birthCity')],
+      manual = val('birthCity') === 'other';
+    $('coordinates').hidden = !manual;
+    for (const id of ['birthLat', 'birthLon', 'birthZone', 'placeName'])
+      (($(id).disabled = !manual), ($(id).required = manual));
+    set(
+      'locationNote',
+      city
+        ? `${city[2]}°, ${city[3]}° · ${city[4] || 'Asia/Shanghai'}`
+        : tr(
+            '未列出的城市请选自定义，使用当地钟表时间与时区。|For other cities use custom coordinates, local clock time and time zone.',
+          ),
+    );
+  }
+  function cities() {
+    const current = val('birthCity');
+    $('birthCity').replaceChildren(
+      new Option(tr('请选择城市|Choose city'), ''),
+      new Option(tr('其他城市 / 自定义坐标|Other / custom coordinates'), 'other'),
+      ...birthCities.map(
+        ([zh, en], i) => new Option(lang === 'zh' ? `${zh} · ${en}` : `${en} · ${zh}`, i),
+      ),
+    );
+    $('birthCity').value = current;
+    cityChanged();
+  }
+  function check(p) {
+    if (
+      !p ||
+      typeof p.city !== 'string' ||
+      !p.city.trim() ||
+      p.city.length > 80 ||
+      typeof p.date !== 'string' ||
+      typeof p.time !== 'string' ||
+      typeof p.zone !== 'string' ||
+      p.zone.length > 80 ||
+      typeof p.enabled !== 'boolean' ||
+      !Number.isFinite(p.lat) ||
+      !Number.isFinite(p.lon) ||
+      Math.abs(p.lat) >= 90 ||
+      Math.abs(p.lon) > 180
+    )
+      throw Error(tr('档案格式或坐标有误。|Invalid profile or coordinates.'));
+    const clean = {
+      date: p.date,
+      time: p.time,
+      city: p.city,
+      zone: p.zone,
+      lat: p.lat,
+      lon: p.lon,
+      enabled: p.enabled,
+    };
+    const c = ArcanaAstro.natal(clean);
+    if (
+      p.date < '1800-01-01' ||
+      (p.time
+        ? Date.parse(c.utc) > Date.now()
+        : p.date > new Date(Date.now() + c.offsetMinutes * 60000).toISOString().slice(0, 10))
+    )
+      throw Error(
+        tr('请填写 1800 年起至今的出生信息。|Enter a birth date from 1800 through today.'),
+      );
+    return [clean, c];
+  }
+  function fill() {
+    const p = profile;
+    $('birthDate').value = p?.date || '';
+    $('birthTime').value = p?.time || '';
+    $('autoJoint').checked = !!p?.enabled;
+    const i = p
+      ? birthCities.findIndex(
+          (c) => c[2] === p.lat && c[3] === p.lon && (c[4] || 'Asia/Shanghai') === p.zone,
+        )
+      : -1;
+    $('birthCity').value = p ? (i < 0 ? 'other' : String(i)) : '';
+    for (const [field, k] of Object.entries({
+      placeName: 'city',
+      birthLat: 'lat',
+      birthLon: 'lon',
+      birthZone: 'zone',
+    }))
+      $(field).value = p?.[k] ?? '';
+    cityChanged();
+  }
+  function report(e) {
+    const en = {
+      DATE: 'Invalid date.',
+      TIME: 'Invalid time.',
+      ZONE: 'Check the IANA time zone.',
+      GAP: 'This local time does not exist due to a clock change.',
+      OVERLAP: 'The clock repeated this time. Check the zone or leave the time blank.',
+      COORDS: 'Check coordinates.',
+      ENGINE: 'Local astronomy library unavailable.',
+      HORIZON: 'Ascendant is undefined.',
+    };
+    set('profileNotice', lang === 'en' && en[e.code] ? en[e.code] : e.message);
+  }
+  function persist(p) {
+    const [data, c] = check(p);
+    try {
+      localStorage.setItem(key, JSON.stringify(data));
+    } catch {
+      throw Error(tr('无法使用本地存储，档案未保存。|Storage unavailable. Profile not saved.'));
+    }
+    profile = data;
+    chart = c;
+    active = 'Sun';
+    use = data.enabled;
+    fill();
+    render();
+    set(
+      'profileNotice',
+      tr('已保存在本机。设置用于下一次抽牌。|Saved locally. Applies from the next reading.'),
+    );
+    if (innerWidth < 851) $('chartResult').scrollIntoView({ block: 'start' });
+  }
+  let navigate;
+  function init({ navigate: onNavigate, renderResults }) {
+    navigate = onNavigate;
+    ready = true;
+    cities();
+    $('question').addEventListener('input', preview);
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        [profile, chart] = check(JSON.parse(raw));
+        use = profile.enabled;
+      }
+    } catch (e) {
+      report(e);
+    }
+    fill();
+    $('birthCity').onchange = cityChanged;
+    if (Intl.supportedValuesOf)
+      $('iana').replaceChildren(...Intl.supportedValuesOf('timeZone').map((z) => new Option(z, z)));
+    $('birthForm').onsubmit = (e) => {
+      e.preventDefault();
+      const c = birthCities[val('birthCity')];
+      try {
+        persist({
+          date: val('birthDate'),
+          time: val('birthTime'),
+          city: c ? c[0] + ' / ' + c[1] : val('placeName'),
+          zone: c ? c[4] || 'Asia/Shanghai' : val('birthZone'),
+          lat: c ? c[2] : Number(val('birthLat')),
+          lon: c ? c[3] : Number(val('birthLon')),
+          enabled: $('autoJoint').checked,
+        });
+      } catch (err) {
+        report(err);
+      }
+    };
+    $('deleteSky').onclick = () => {
+      if (
+        !confirm(
+          tr(
+            '删除此站点的出生资料和星盘？已保存的日记含联读文字，需在日记内另行删除。|Delete your birth data and chart here? Saved reflections remain until you delete their journal entries.',
+          ),
+        )
+      )
+        return;
+      try {
+        localStorage.removeItem(key);
+      } catch (e) {
+        report(e);
+        return;
+      }
+      profile = chart = null;
+      pending = null;
+      manual = '';
+      active = 'Sun';
+      use = false;
+      if (state.session) delete state.session.cosmic;
+      fill();
+      render();
+      if (state.revealed) renderResults();
+      set('profileNotice', tr('本地档案已删除。|Local profile deleted.'));
+    };
+    $('exportSky').onclick = () => {
+      if (!profile) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(
+        new Blob([JSON.stringify({ version: 1, profile }, null, 2)], { type: 'application/json' }),
+      );
+      a.download = 'arcana-profile.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    };
+    $('importSky').onclick = () => $('skyFile').click();
+    $('skyFile').onchange = async (e) => {
+      const f = e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      try {
+        if (f.size > 12000) throw Error();
+        const data = JSON.parse(await f.text());
+        if (data.version !== 1) throw Error();
+        check(data.profile);
+        if (!profile || confirm(tr('用导入的资料替换当前档案？|Replace the current profile?')))
+          persist(data.profile);
+      } catch {
+        set(
+          'profileNotice',
+          tr(
+            '导入失败，请核对档案格式、出生时间、时区和本地存储。|Import failed. Check profile, time, zone and local storage.',
+          ),
+        );
+      }
+    };
+    render();
+    const load = async (path) => {
+      const res = await fetch('./data/' + path + '.json', { credentials: 'omit' });
+      if (!res.ok) throw Error(path);
+      return res.json();
+    };
+    load('classics')
+      .then((data) => {
+        if (
+          data.schema !== 1 ||
+          Object.keys(data.cards).length !== 56 ||
+          Object.keys(data.aspects).length !== 5
+        )
+          return;
+        classics = data;
+        reference();
+        if (state.view === 'profile') drawChart();
+      })
+      .catch(() => {}); // Optional bibliography: keep the core reading usable offline.
+    Promise.all([load('book-t'), load('joint')])
+      .then(([b, r]) => {
+        if (
+          b.cards.length !== 78 ||
+          b.cards.some((c, i) => c.id !== i || !c.meaning?.zh || !c.attribution?.en)
+        )
+          throw Error('Book T');
+        book = b;
+        rules = r;
+        tools();
+        reference();
+      })
+      .catch(() => {
+        failed = true;
+        reference();
+        tools();
+      });
+  }
+  // Pending choices are not profile preferences. Freeze them only for this draw.
+  let manual = '',
+    pending = null;
+  function preview() {
+    const select = $('jointFocus');
+    if (!select || !rules) return;
+    const guess = resolveTopic({
+      topic: state.topic,
+      plan: state.plan,
+      question: $('question').value,
+    });
+    select.options[0].textContent = tr('自动 · |Auto · ') + rules.rules[guess].title[lang];
+    const c = pending?.chart || chart,
+      rule = rules.rules[pending?.topic || manual || guess];
+    const bodies = rule.bodies.filter((b) => b in pos(c) && !c.uncertain.includes(b));
+    const names = bodies.map(label).concat(c.timeKnown ? rule.houses.map(houseText) : []);
+    set('jointPreview', tr('优先参考：|Priority: ') + names.join(' · '));
+  }
+  function start() {
+    pending = use && book && chart ? { chart, topic: manual || resolveTopic(state.session) } : null;
+  }
+  function tools() {
+    if (!ready) return;
+    const box = $('jointTools');
+    if (!chart) {
+      box.innerHTML = `<button type="button" class="ghost">☽ ${tr('添加星盘，个性化解读|Add your chart')} ↗</button>`;
+      box.firstChild.onclick = () => navigate('profile');
+      return;
+    }
+    const on = state.session
+      ? state.revealed
+        ? !!state.session.cosmic
+        : !!pending
+      : !!book && use;
+    const hint = failed
+      ? tr('联读数据暂不可用，请刷新重试。|Chart unavailable. Refresh to retry.')
+      : !book
+        ? tr('正在加载联读数据…|Loading…')
+        : state.session
+          ? tr('本次设置已锁定|Locked for this draw')
+          : tr('只影响这次抽牌|This draw only');
+    box.innerHTML = `<div class="orbitControl"><label class="toggleLine"><span><strong>☽ ${tr('星盘联读|Chart reading')}</strong><small>${hint}</small></span><input type="checkbox" role="switch" id="jointToggle" ${on ? 'checked' : ''} ${state.session || !book ? 'disabled' : ''}></label>
+ <div id="orbitSettings" ${on ? '' : 'hidden'}><label for="jointFocus">${tr('解读方向|Reading focus')}</label><select id="jointFocus" ${state.session ? 'disabled' : ''}><option value=""></option></select><small id="jointPreview"></small>
+ ${(pending?.chart || chart).timeKnown ? '' : `<small>${tr('时间未知，仅参考当天未换座的星体。|Time unknown. Only stable signs are used.')}</small>`}</div></div>`;
+    if (!rules) return;
+    for (const [k, v] of Object.entries(rules.rules))
+      $('jointFocus').add(new Option(v.title[lang], k));
+    $('jointFocus').value = pending?.topic || manual;
+    $('jointFocus').onchange = (e) => {
+      manual = e.target.value;
+      preview();
+    };
+    $('jointToggle').onchange = (e) => {
+      use = e.target.checked;
+      $('orbitSettings').hidden = !use;
+      preview();
+    };
+    preview();
+  }
+  function render() {
+    if (!ready) return;
+    document.querySelectorAll('[data-sky]').forEach((el) => (el.textContent = t().profile[el.dataset.sky]));
+    cities();
+    $('deleteSky').disabled = $('exportSky').disabled = !profile;
+    tools();
+    reference();
+    if (state.view === 'profile') drawChart();
+  }
+  function wheel(c) {
+    const ordered = Object.entries(pos(c)).sort((a, b) => a[1] - b[1]);
+    const xy = (deg, r) => {
+      const a = ((180 + (c.asc ?? 0) - deg) * Math.PI) / 180;
+      return [220 + r * Math.cos(a), 220 + r * Math.sin(a)];
+    };
+    const circle = (r, stroke) =>
+      `<circle cx="220" cy="220" r="${r}" stroke="${stroke}" fill="none"/>`;
+    const line = ([x, y], [u, v], stroke) => `<path d="M${x} ${y}L${u} ${v}" stroke="${stroke}"/>`;
+    const text = ([x, y], s, color, size) =>
+      `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${size}" fill="${color}">${s}</text>`;
+    let svg =
+      circle(212, '#c7a777') +
+      circle(178, '#a58a62') +
+      circle(106, '#b69ac655') +
+      circle(80, '#b69ac644');
+    for (let k = 0; k < 72; k++)
+      svg += line(xy(k * 5, 178), xy(k * 5, k % 6 === 0 ? 212 : 182), '#cab0847a');
+    for (let k = 0; k < 12; k++) {
+      svg += text(xy(k * 30 + 15, 195), glyphs[k] + '︎', '#f5ce93', 19);
+      svg += line(xy(k * 30, 81), xy(k * 30, 178), '#b69ac644');
+      if (c.timeKnown) svg += text(xy(c.houses[k] + 15, 93), k + 1, '#dac5e5', 13);
+    }
+    if (c.timeKnown)
+      for (const a of c.aspects)
+        svg += line(
+          xy(c.planets[a.a], 80),
+          xy(c.planets[a.b], 80),
+          [a.a, a.b].includes(active) ? '#efcb8d' : '#b39edb4a',
+        );
+    // Keep longitude ticks exact; spread nearby labels and link them to the ticks.
+    const placed = [];
+    for (const [b, d] of ordered) {
+      let p = d;
+      for (let k = 1; placed.some((v) => span(p, v) < 13.6); k++)
+        p = d + Math.ceil(k / 2) * (k % 2 ? 14 : -14);
+      placed.push(p);
+      const [x, y] = xy(p, 141),
+        on = b === active;
+      svg +=
+        line(xy(d, 176), [x, y], '#f7d39d99') +
+        `<g role="button" tabindex="0" data-planet="${b}" aria-label="${label(b)}" aria-pressed="${on}"><circle cx="${x}" cy="${y}" r="16" fill="${on ? '#eac78c' : '#281c37'}" stroke="#bf9d70"/>${text([x, y], points[b][0], on ? '#26172c' : '#f5d59e', b === 'MC' ? 13 : 21)}</g>`;
+    }
+    return `<svg viewBox="0 0 440 440" aria-label="${tr('本命星盘|Natal wheel')}">${svg}</svg>`;
+  }
+  // Editorial prompts. Keep Kenner's modern planets separate from Book T elements.
+  const modernPlanets = { 0: 'Uranus', 12: 'Neptune', 20: 'Pluto' };
+  const signCards = [4, 5, 6, 7, 8, 9, 11, 13, 14, 15, 17, 18];
+  const solarQuestions = [
+    '把热情变成第一步时，哪条规则能帮你坚持？|What ground rule could turn initial enthusiasm into steady action?',
+    '哪些传统让你更自在，哪些需要重新选择？|Which traditions help you feel at home, and which would you reconsider?',
+    '面对几个有趣的选择，哪一个最能表达你的价值观？|Which of the intriguing options best expresses your values?',
+    '你愿意为哪份归属感主动掌舵？|What sense of belonging would you actively steer toward?',
+    '怎样让自己的光彩也给别人留出空间？|How can you shine while leaving space for others?',
+    '独处时磨炼的哪项本领，现在可以让人看见？|Which skill developed in private are you ready to share?',
+    '为了公平地做决定，你需要说出哪个真实偏好？|Which preference needs a voice for the decision to be fair?',
+    '放下哪种旧身份，能让你更自在地表达自己？|Which old role could you release to express yourself more freely?',
+    '怎样把远大的愿景调成今天能坚持的节奏？|What pace would make a big aspiration sustainable today?',
+    '如果暂时拿掉头衔，你仍为哪件事感到自豪？|Without a title, what would you still be proud of?',
+    '你的独特想法可以为哪个共同目标添一点光？|Which shared goal could benefit from your distinctive idea?',
+    '哪些感受可以先保留，哪些猜测需要事实来照亮？|Which feelings need space, and which assumptions need daylight?',
+  ];
+  const aspectPrompts = {
+    0: '两者可能同时出现。分开说说各自需要什么。|They may surface together. Name each need separately.',
+    60: '找一个小机会，让其中一项支持另一项。|Look for a small opening to let one support the other.',
+    90: '若两者争夺精力，今天先给哪一项留时间？|If they compete, which deserves time first today?',
+    120: '两者配合顺畅时，你容易忽略哪项长处？|When they work smoothly, which strength might you overlook?',
+    180: '试着分别站在两端思考，再找一个双方都能接受的安排。|Consider each side in turn. What arrangement makes space for both?',
+  };
+  const arroyoSource =
+    'Stephen Arroyo · Chart Interpretation Handbook · ch. 5, 7–8 · PDF 28–29, 65–66, 71–72';
+  const kennerSource = 'Corrine Kenner · Tarot and Astrology · Overview · PDF 11–13';
+  const wordFor = (l) => (s) => s.split('|')[l === 'zh' ? 0 : 1];
+  function solarPair(c, l) {
+    if (c.uncertain.includes('Sun')) return null;
+    const i = sign(c.planets.Sun),
+      id = signCards[i],
+      w = wordFor(l);
+    if (!cards[19] || !cards[id]) return null;
+    const pair = [19, id].map((k) => cards[k][l]).join(' × ');
+    return {
+      id,
+      text:
+        (l === 'zh' ? '太阳落在' + w(zodiac[i]) + '座' : 'Sun in ' + w(zodiac[i])) +
+        ' · ' +
+        pair +
+        (l === 'zh' ? '。 ' : '. ') +
+        w(solarQuestions[i]),
+    };
+  }
+  function natalLines(c, b, l) {
+    if (c.uncertain.includes(b) || !(b in c.planets)) return [];
+    const w = wordFor(l),
+      zh = l === 'zh',
+      d = c.planets[b],
+      h = house(c, d);
+    const area = h ? w(domains[h - 1]) : '';
+    const theme = w(points[b][2]),
+      style = w(styles[sign(d)]);
+    const lines = [
+      zh
+        ? `谈到「${theme}」，可以试试${style}。${h ? '回想最近与「' + area + '」有关的一件事，这样做会改变什么？' : ''}`
+        : `Explore ${theme.toLowerCase()} by ${style}.${h ? ' How might this change a recent situation involving ' + area + '?' : ''}`,
+    ];
+    if (!c.timeKnown) return lines;
+    const a = c.aspects.find((x) => (x.a === b || x.b === b) && aspectPrompts[x.angle]);
+    if (a) {
+      const other = a.a === b ? a.b : a.a;
+      lines.push(
+        [w(points[b][1]), w(aspects[a.angle]), w(points[other][1])].join(' · ') +
+          ' (' +
+          w('偏差 |orb ') +
+          a.orb.toFixed(1) +
+          '°) — ' +
+          theme +
+          ' × ' +
+          w(points[other][2]) +
+          ' · ' +
+          w(aspectPrompts[a.angle]),
+      );
+    }
+    return lines;
+  }
+  function profileReading(c, b) {
+    const pair = solarPair(c, lang),
+      lines = natalLines(c, b, lang);
+    const parts = lines.length
+      ? '<h3>' +
+        tr('本命解读|Natal reflection') +
+        '</h3>' +
+        lines.map((v) => '<p>' + esc(v) + '</p>').join('') +
+        '<p class="fine">' +
+        esc(arroyoSource) +
+        '</p>'
+      : '';
+    return (
+      parts +
+      (pair
+        ? '<h3>' +
+          tr('太阳星座双牌 · 固定参照|Sun sign pair · fixed reference') +
+          '</h3><p>' +
+          esc(pair.text) +
+          '</p><p class="fine">' +
+          esc(kennerSource) +
+          '</p>'
+        : '') +
+      '<p class="fine">' +
+      tr(
+        'ARCANA 依据书中方法编写反思问题。双牌不参与抽牌。|Prompts written by ARCANA. Reference cards do not affect the draw.',
+      ) +
+      '</p>'
+    );
+  }
+  function jointLens(c, r, ranked, pick, l, cardsText) {
+    const zh = l === 'zh',
+      w = wordFor(l),
+      pair = solarPair(c, l),
+      out = [];
+    const anchor = ranked.find((v) => v.body in c.planets);
+    if (anchor) {
+      const { body, d } = anchor;
+      out.push(
+        w(points[body][1]) + ' · ' + w(zodiac[sign(d)]),
+        ...natalLines(c, body, l),
+        arroyoSource,
+      );
+      // ARCANA extends the Sun exercise to the topic planet, without drawing extra cards.
+      const significator = book.cards.find((x) => x.kind === 'major' && x.planet === body);
+      if (body !== 'Sun' && significator) {
+        const a = cards[significator.id],
+          b = cards[signCards[sign(d)]];
+        const guide = (key) => key[zh ? 'zup' : 'up'];
+        const ref = a[l] + ' × ' + b[l];
+        const actual = cardsText[anchor.links[0]?.i ?? pick];
+        out.push(
+          zh
+            ? `ARCANA 延伸 · ${ref}（固定参照）。把「${guide(a)}」放在「${guide(b)}」的背景下，再看「${actual}」。这张牌支持你的惯常做法，还是提示你试一种不同的方式？`
+            : `ARCANA extension · ${ref} (fixed pair). Read “${guide(a)}” through “${guide(b)}”. Does “${actual}” support your usual approach or suggest a different one?`,
+        );
+      }
+    }
+    const modern = r.picks
+      .map((p, i) => ({ i, b: modernPlanets[p.id] }))
+      .find((x) => x.b && !c.uncertain.includes(x.b));
+    if (modern) {
+      const { i, b } = modern;
+      out.push(
+        'Kenner · ' +
+          cards[r.picks[i].id][l] +
+          ' ↔ ' +
+          w(points[b][1]) +
+          ' · ' +
+          w(zodiac[sign(c.planets[b])]) +
+          ' — ' +
+          w(points[b][3]) +
+          w('（独立于 Book T 的元素对应）| (separate from Book T elements)'),
+      );
+    }
+    if (pair) {
+      const match = r.picks.findIndex((p) => p.id === pair.id || p.id === 19);
+      const focus = cardsText[match < 0 ? pick : match];
+      out.push(w('太阳星座双牌（固定参照）|Sun sign pair (fixed reference)') + ' · ' + pair.text);
+      out.push(
+        match >= 0
+          ? w(
+              '本次也抽到参照牌。按实际牌位和方向再看一次，重复出现不增加预测效力。|A reference card recurs. Read it in its drawn position and orientation, without extra predictive weight.',
+            )
+          : w(
+              '对照这组双牌，下面的牌位给出了相近的方向，还是提醒你留意另一面？|Does this position echo the pair or bring out a contrasting perspective?',
+            ),
+      );
+      out.push(focus);
+    }
+    if (pair || modern || anchor) out.push(kennerSource);
+    return out;
+  }
+  function drawChart() {
+    const box = $('chartResult');
+    if (!chart) {
+      box.innerHTML = `<div class="skyEmpty"><div class="orb" aria-hidden="true">☽</div><p>${tr('输入出生信息，查看属于你的星盘。|Add your birth details to see your chart.')}</p><p class="fine">${tr('时间未知时以当地正午估算，不显示上升、天顶、宫位与相位。|Unknown time? Noon estimates omit angles, houses and aspects.')}</p></div>`;
+      return;
+    }
+    const c = chart,
+      positions = pos(c),
+      list = Object.keys(positions);
+    const big = ['Sun', 'Moon', 'ASC']
+      .filter((b) => list.includes(b))
+      .map(
+        (b) =>
+          `<button data-planet="${b}" aria-pressed="${active === b}"><b>${c.uncertain.includes(b) ? '◇' : glyphs[sign(positions[b])] + '︎'}</b>${label(b)} · ${c.uncertain.includes(b) ? tr('跨星座|Variable') : signName(positions[b])}<small>${tr(points[b][2])}</small></button>`,
+      )
+      .join('');
+    const aspectsList = c.aspects
+      .map(
+        (a) =>
+          `<li>${label(a.a)} · ${tr(aspects[a.angle])} · ${label(a.b)} (${a.angle}° ± ${a.orb.toFixed(1)}°)${classics ? `<details><summary>${tr('相位释义|Aspect notes')}</summary>${esc(classics.aspects[a.angle].summary[lang])} · Zadkiel ${pageLink('zadkiel', classics.aspects[a.angle].pdf_pages[0])}<p>ARCANA · ${esc(classics.aspects[a.angle].arcana_prompt[lang])}</p></details>` : ''}</li>`,
+      )
+      .join('');
+    const axes = c.timeKnown
+      ? `<details><summary>${tr('十二宫与主要相位|Houses & major aspects')}</summary><ol>${c.houses.map((d, i) => `<li>${signName(d)} · ${tr(domains[i])}</li>`).join('')}</ol><ul>${aspectsList}</ul></details>`
+      : '';
+    const info = c.timeKnown
+      ? tr(
+          '整宫制 · 点击星体查看含义。连线指向实际黄经。|Whole-sign houses · Select a body. Leader lines mark true longitude.',
+        )
+      : tr(
+          '时间未知 · 当地正午估算。隐藏宫位、上升、天顶和相位；当日换座星体不用于联读。|Time unknown · Local noon estimate. No houses, angles or aspects. Sign-changing bodies are excluded from readings.',
+        );
+    box.innerHTML = `<p class="fine">${esc(profile.city)} · ${esc(profile.zone)} · ${esc(profile.date)} ${esc(profile.time)}</p><div class="bigThree">${big}</div><p class="fine">${info}</p>${wheel(c)}<div class="skyBodies">${list.map((b) => `<button class="chip ${b === active ? 'active' : ''}" data-planet="${b}" aria-pressed="${active === b}">${label(b)}</button>`).join('')}</div><div id="skyDetail" aria-live="polite"></div>${axes}<p class="fine">${tr('天体位置由 Astronomy Engine 在本机计算。星座、宫位及牌义为象征性解读，并非科学预测。|Positions calculated locally with Astronomy Engine. Interpretations are symbolic, not scientific forecasts.')}</p><button id="toTarot" class="ghost">${tr('前往塔罗|Go to tarot')} ↗</button>`;
+    const d = positions[active],
+      idx = sign(d),
+      h = house(c, d),
+      variable = c.uncertain.includes(active);
+    const detail = $('skyDetail');
+    detail.innerHTML = `<h3>${label(active)} · ${variable ? tr('当日换座|Changes sign that day') : signName(d)} ${c.timeKnown ? (d % 30).toFixed(2) + '°' : ''} ${h ? ' · ' + houseText(h) : ''}</h3><p>${tr(points[active][3])}</p><p>${variable ? tr('无法可靠判断星座，请补充准确时间。|Add a reliable time to identify this sign.') : signName(d) + ' · ' + tr(styles[idx])}</p>${h ? `<p class="fine">${houseText(h)} · ${tr(domains[h - 1])}</p>` : ''}`;
+    detail.insertAdjacentHTML('beforeend', profileReading(c, active));
+    box.querySelectorAll('[data-planet]').forEach((el) => {
+      el.onclick = () => {
+        active = el.dataset.planet;
+        drawChart();
+        box.querySelector(`.skyBodies [data-planet="${active}"]`).focus({ preventScroll: true });
+      };
+      if (el.tagName.toLowerCase() === 'g')
+        el.onkeydown = (e) => {
+          if (['Enter', ' '].includes(e.key)) {
+            e.preventDefault();
+            el.onclick();
+          }
+        };
+    });
+    $('toTarot').onclick = () => {
+      navigate('read');
+      $('readView').scrollIntoView();
+    };
+  }
+  function sourceText(row) {
+    const pages = [row.pdf_page, row.meaning_page, row.sphere_page].filter(Boolean);
+    return `${row.section} · PDF ${[...new Set(pages)].join(' / ')}`;
+  }
+  // Historical alternatives are display-only: never add them to Book T match scores.
+  let classics = null;
+  function pageLink(key, page) {
+    const src = classics.sources[key];
+    return `<a href="${esc(src.url)}#page=${page}" target="_blank" rel="noopener noreferrer" style="color:var(--gold)">PDF ${page} ↗</a>`;
+  }
+  function historical(row) {
+    if (!classics) return '';
+    const alt = classics.cards[row.id];
+    const comparison = alt
+      ? `<h3>PAPUS · ${esc(alt.attribution[lang])}</h3><p>${esc(classics.method[lang])}</p><p class="fine">${alt.section} · ${pageLink('papus', alt.pdf_page)}</p>`
+      : '';
+    const refs = Object.entries(classics.sources)
+      .map(
+        ([key, b]) =>
+          `<p><b>${esc(b.author)} · ${b.year}</b><br>${esc(b.title)}<br>${esc(b.chapter)} · ${pageLink(key, key === 'papus' ? 269 : 36)}</p>`,
+      )
+      .join('');
+    const aspectsHtml = Object.values(classics.aspects)
+      .map(
+        (a) =>
+          `<p><b>${tr(aspects[a.angle])} · ${a.angle}°</b> — ${esc(a.summary[lang])}<br>${a.pdf_pages.map((n) => pageLink('zadkiel', n)).join(' · ')}<br>ARCANA · ${esc(a.arcana_prompt[lang])}</p>`,
+      )
+      .join('');
+    return `<details id="classicNotes"><summary>${tr('历史对读与相位释义|Historic sources & aspects')}</summary>${comparison}${refs}<p class="fine">${tr('历史象征，不作吉凶预言。反思问题由 ARCANA 编写。|Historical symbolism, not predictions. Reflection prompts by ARCANA.')}</p>${aspectsHtml}</details>`;
+  }
+  function reference() {
+    if (failed)
+      return set(
+        'bookInfo',
+        tr('占星知识库未加载，塔罗仍可使用。|Astrology data unavailable. Tarot still works.'),
+      );
+    if (!book) return;
+    const row = book.cards[Number($('lookup').value) || 0];
+    $('bookInfo').innerHTML =
+      `<h3>✧ Book T · ${esc(row.attribution[lang])}</h3><p>${esc(row.meaning[lang])}</p><p class="fine">${esc(sourceText(row))}</p><details><summary>${tr('来源与体系差异|Sources & system differences')}</summary>${book.systems.map((s) => `<p>${esc(s[lang])}</p>`).join('')}</details>`;
+    $('bookInfo').insertAdjacentHTML('beforeend', historical(row));
+    if (row.kind === 'major') {
+      const body = modernPlanets[row.id] || row.planet;
+      const symbol = body ? label(body) : tr(zodiac[signCards.indexOf(row.id)]);
+      $('bookInfo').insertAdjacentHTML(
+        'beforeend',
+        '<h3>Kenner · ' +
+          esc(symbol) +
+          '</h3><p class="fine">' +
+          esc(kennerSource) +
+          (modernPlanets[row.id]
+            ? tr(' · 此处用现代行星，Book T 保留元素。| · Modern planet here, element in Book T.')
+            : '') +
+          '</p>',
+      );
+    }
+  }
+  function resolveTopic(r) {
+    const text = r.question
+      .trim()
+      .replace(/男朋友|女朋友/g, '恋爱')
+      .replace(/boyfriend|girlfriend/gi, 'partner');
+    return (
+      rules.priority.find((k) => new RegExp(rules.rules[k].pattern, 'i').test(text)) ||
+      rules.planFallback[r.plan] ||
+      rules.topicFallback[r.topic]
+    );
+  }
+  function correspondence(row, body, d, exact) {
+    if (row.planet === body) return 'planet';
+    if (row.range && exact && ['decan', 'court'].includes(row.kind) && row.role !== 'Princess') {
+      const r = row.range,
+        at = (s, n) => zodiac.findIndex((z) => z.split('|')[1] === s) * 30 + n;
+      const start = at(r.startSign, r.startDegree),
+        end = at(r.endSign, r.endDegree);
+      if ((d - start + 360) % 360 < (end - start + 360) % 360) return 'range';
+    }
+    if (row.sign === zodiac[sign(d)].split('|')[1]) return 'sign';
+    return '';
+  }
+  function closestTransit(rule, bodies, c, when) {
+    if (!c.timeKnown) return null;
+    const now = ArcanaAstro.transit(when);
+    let best = null;
+    for (const moving of rule.bodies.filter((b) => b in now))
+      for (const { body, d } of bodies) {
+        for (const angle of rules.transitAngles) {
+          const orb = Math.abs(span(now[moving], d) - angle);
+          if (orb <= rules.maxTransitOrb && (!best || best.orb > orb))
+            best = { moving, body, angle, orb };
+        }
+      }
+    return best;
+  }
+  // Evaluate only at reveal. The journal keeps bilingual prose, never the birth record.
+  function compose(r, c, when) {
+    const key = pending.topic,
+      rule = rules.rules[key],
+      values = pos(c);
+    const ranked = rule.bodies
+      .filter((b) => b in values && !c.uncertain.includes(b))
+      .map((body) => {
+        const d = values[body],
+          h = house(c, d);
+        const links = r.picks
+          .map((p, i) => ({ i, kind: correspondence(book.cards[p.id], body, d, c.timeKnown) }))
+          .filter((v) => v.kind);
+        return { body, d, h, links, score: links.length * 3 + Number(rule.houses.includes(h)) };
+      })
+      .sort((a, b) => b.score - a.score)
+      .slice(0, rules.maxBodies);
+    const transit = closestTransit(rule, ranked, c, when);
+    const links = ranked
+      .flatMap((p) => p.links.map((link) => ({ ...link, body: p.body })))
+      .slice(0, 2);
+    const pick = links[0]?.i ?? 0,
+      row = book.cards[r.picks[pick].id];
+    function language(l) {
+      const zh = l === 'zh',
+        word = (s) => s.split('|')[zh ? 0 : 1],
+        planet = (b) => word(points[b][1]),
+        z = (d) => word(zodiac[sign(d)]),
+        home = (h) => (zh ? `第${h}宫` : `House ${h}`);
+      const placements = ranked.map(
+        ({ body, d, h }) =>
+          `${planet(body)} · ${z(d)}${h ? ' · ' + home(h) : ''} — ${word(points[body][2])}：${word(styles[sign(d)])}`,
+      );
+      if (c.timeKnown)
+        placements.push(
+          rule.houses
+            .map((h) => `${home(h)} (${word(domains[h - 1])}) · ${z(c.houses[h - 1])}`)
+            .join(' / '),
+        );
+      else
+        placements.push(
+          word(
+            '当地正午估算，仅参考当天未换座的星体。|Local noon estimates, excluding bodies that changed signs.',
+          ),
+        );
+      if (transit) {
+        const { moving, body, angle, orb } = transit;
+        placements.push(
+          `${word('抽牌时行运|Transit at reading')} · ${planet(moving)} ${word(aspects[angle])} ${word('本命|natal')} ${planet(body)} · ${angle}° · ${word('容许差|orb')} ${orb.toFixed(1)}°`,
+        );
+      }
+      const cardsText = r.picks.map((p, i) => {
+        const card = cards[p.id],
+          kw =
+            p.rev === null
+              ? verdictIn(p.id, l)
+              : card[zh ? (p.rev ? 'zrev' : 'zup') : p.rev ? 'rev' : 'up'];
+        return `${word(plans[r.plan][3 + i])} · ${card[l]} — ${kw}`;
+      });
+      const matches = links.map(
+        ({ i, kind, body }) =>
+          `${cards[r.picks[i].id][l]} ↔ ${planet(body)} · ${word({ planet: '同一行星|same planet', range: '黄经落在对应区间|in the associated sector', sign: '同一星座|same sign' }[kind])}`,
+      );
+      const bridge = [
+        `Book T · ${row[l]} · ${row.attribution[l]} — ${row.meaning[l]} (${sourceText(row)})`,
+        ...matches,
+      ];
+      if (!matches.length)
+        bridge.push(
+          word(
+            '相关星体没有直接对应，以下仅作主题对照。|No direct correspondence here; compare themes only.',
+          ),
+        );
+      if (ranked.length) {
+        const b = links[0]?.body || ranked[0].body;
+        bridge.push(
+          zh
+            ? `把「${cardsText[pick]}」和${planet(b)}关注的「${word(points[b][2])}」放在一起：${rule.focus[l]}`
+            : `Consider “${cardsText[pick]}” alongside ${planet(b)} (${word(points[b][2])}). ${rule.focus[l]}`,
+        );
+      }
+      const lens = jointLens(c, r, ranked, pick, l, cardsText);
+      if (classics) {
+        const minor =
+          classics.cards[row.id] || r.picks.map((p) => classics.cards[p.id]).find(Boolean);
+        if (minor) {
+          const parallel = book.cards[minor.id];
+          lens.push(
+            `${minor[l]} · Book T: ${parallel.attribution[l]} / Papus: ${minor.attribution[l]} (XVI · PDF ${minor.pdf_page})`,
+            classics.method[l],
+          );
+        }
+        if (transit) {
+          const a = classics.aspects[transit.angle];
+          lens.push(`Zadkiel · ${a.summary[l]} (PDF ${a.pdf_pages.join(', ')})`);
+          placements[placements.length - 1] += ` — ARCANA · ${a.arcana_prompt[l]}`;
+        }
+      }
+      const main = ranked.find((x) => x.body === links[0]?.body) || ranked[0];
+      const card = r.picks[pick],
+        cardName = cards[card.id][l],
+        slot = word(plans[r.plan][3 + pick]);
+      const keyword =
+        card.rev === null
+          ? verdictIn(card.id, l)
+          : cards[card.id][zh ? (card.rev ? 'zrev' : 'zup') : card.rev ? 'rev' : 'up'];
+      const why = word(
+        {
+          planet: '行星对应|Shared planet',
+          range: '黄经落在牌面区间|Within the card’s sector',
+          sign: '星座对应|Shared sign',
+        }[links[0]?.kind] || '主题对照 · 无直接对应|Thematic · no direct match',
+      );
+      const anchor = main
+        ? `${planet(main.body)} · ${z(main.d)}${main.h ? ' · ' + home(main.h) : ''}`
+        : word('仅参考主题|Theme only');
+      const mode = main ? word(styles[sign(main.d)]) : '';
+      const quality = main ? word(points[main.body][2]) : '';
+      const lead =
+        card.rev === null
+          ? keyword
+          : zh
+            ? `在「${slot}」的位置，${cardName}${card.rev ? '逆位' : ''}提醒你留意${keyword}。`
+            : `${cardName}${card.rev ? ' reversed' : ''} in “${slot}” brings ${keyword} into focus.`;
+      const link = main
+        ? zh
+          ? `本命${planet(main.body)}落在${z(main.d)}座。谈到${quality}，你可以试着${mode}。`
+          : `Consider ${planet(main.body)} as a lens on ${quality.toLowerCase()}: try ${mode}.`
+        : '';
+      const summary = {
+        pick,
+        slot,
+        anchor,
+        why,
+        lead,
+        link,
+        focus: rule.focus[l],
+        estimated: !c.timeKnown,
+      };
+      return {
+        theme: rule.title[l],
+        summary,
+        sections: [cardsText, placements, bridge, ...(lens.length ? [lens] : []), [rule.step[l]]],
+      };
+    }
+    return { zh: language('zh'), en: language('en') };
+  }
+  function capture() {
+    if (pending && state.session) {
+      try {
+        state.session.cosmic = compose(getReading(), pending.chart, new Date());
+      } catch (err) {
+        console.warn('Chart reflection unavailable', err.code);
+      }
+    }
+    use = !!profile?.enabled;
+    tools();
+  }
+  function reflection(r) {
+    const data = r.cosmic?.[lang];
+    if (!data) return '';
+    const { sections: s, summary: m } = data;
+    const fold = (title, lines) =>
+      `<details><summary>${tr(title)}</summary>${lines.map((v) => `<p${v === kennerSource || v === arroyoSource ? ' class="fine"' : ''}>${esc(v)}</p>`).join('')}</details>`;
+    const p = m && r.picks[m.pick];
+    const head = p
+      ? `<div class="orbitLead">${portrait(p)}<div><small>${esc(m.slot)} · ${esc(m.why)}</small><h3>${esc(name(cards[p.id]))}${p.rev ? ` <small>${t().reversed}</small>` : ''}</h3><div class="orbitStar">${esc(m.anchor)}</div></div></div>
+ ${m.estimated ? `<p class="fine">${tr('出生时间未知 · 仅按当日稳定星座解读|Unknown birth time · stable signs only')}</p>` : ''}
+ <p class="orbitStory">${esc(m.lead)} ${esc(m.link)}</p><p class="orbitFocus">${esc(m.focus)}</p>`
+      : fold('塔罗牌面|Drawn cards', s[0]);
+    return `<section class="jointSection orbitReport">
+ <div class="orbitTop"><span>☽ ${tr('星盘联读|Chart reading')}</span><b>${esc(data.theme)}</b></div>
+ ${r.question ? `<p class="orbitQuestion">${esc(r.question)}</p>` : ''}${head}
+ <div class="orbitAction"><strong>✦ ${tr('下一步|Next step')}</strong><p>${esc(s.at(-1)[0])}</p></div>
+ ${fold('为什么联系这张牌？ · Book T|Why this card? · Book T', s[2])}
+ ${fold(m?.estimated ? '本命星座参考|Natal signs' : '本命星盘与行运|Natal chart & transits', s[1])}
+ ${s.length === 5 ? fold('延伸阅读 · 本命与牌面互读|Further reading · chart & card pairings', s[3]) : ''}
+ <p class="fine">${tr('象征性解读，仅供反思，不预测结果。|Symbolic reflection, not a prediction.')}</p></section>`;
+  }
+  function clip(r) {
+    const d = r.cosmic?.[lang];
+    return d
+      ? [d.theme, d.summary?.lead, d.summary?.link, ...d.sections.flat()].filter(Boolean).join('\n')
+      : '';
+  }
+  return {
+    init,
+    render,
+    tools,
+    start,
+    reference,
+    capture,
+    reflection,
+    clip,
+    reset() {
+      pending = null;
+      manual = '';
+      use = !!profile?.enabled;
+    },
+  };
+})();
+
+export { Cosmos };

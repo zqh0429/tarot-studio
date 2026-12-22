@@ -52,7 +52,7 @@ function persist(p){
  if(innerWidth<851)$('chartResult').scrollIntoView({block:'start'});
 }
 function init(){
- ready=true;cities();
+ ready=true;cities();$('question').addEventListener('input',preview);
  try{const raw=localStorage.getItem(key);if(raw){[profile,chart]=check(JSON.parse(raw));use=profile.enabled}}catch(e){report(e)}
  fill();$('birthCity').onchange=cityChanged;
  if(Intl.supportedValuesOf)$('iana').replaceChildren(...Intl.supportedValuesOf('timeZone').map(z=>new Option(z,z)));
@@ -63,7 +63,7 @@ function init(){
  $('deleteSky').onclick=()=>{
   if(!confirm(tr('删除此站点的出生资料和星盘？已保存的日记含联读文字，需在日记内另行删除。|Delete your birth data and chart here? Saved reflections remain until you delete their journal entries.')))return;
   try{localStorage.removeItem(key)}catch(e){report(e);return}
-  profile=chart=null;active='Sun';use=false;if(session)delete session.cosmic;
+  profile=chart=null;pending=null;manual='';active='Sun';use=false;if(session)delete session.cosmic;
   fill();render();if(revealed)renderResults();set('profileNotice',tr('本地档案已删除。|Local profile deleted.'));
  };
  $('exportSky').onclick=()=>{if(!profile)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,profile},null,2)],{type:'application/json'}));a.download='arcana-profile.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
@@ -78,14 +78,38 @@ function init(){
   book=b;rules=r;tools();reference();
  }).catch(()=>{failed=true;reference();tools()});
 }
+// Pending choices are not profile preferences. Freeze them only for this draw.
+let manual='',pending=null;
+function preview(){
+ const select=$('jointFocus');if(!select||!rules)return;
+ const guess=resolveTopic({topic,plan,question:$('question').value});
+ select.options[0].textContent=tr('自动 · |Auto · ')+rules.rules[guess].title[lang];
+ const c=pending?.chart||chart,rule=rules.rules[pending?.topic||manual||guess];
+ const bodies=rule.bodies.filter(b=>b in pos(c)&&!c.uncertain.includes(b));
+ const names=bodies.map(label).concat(c.timeKnown?rule.houses.map(houseText):[]);
+ set('jointPreview',tr('优先参考：|Priority: ')+names.join(' · '));
+}
+function start(){
+ pending=use&&book&&chart?{chart,topic:manual||resolveTopic(session)}:null;
+}
 function tools(){
  if(!ready)return;
  const box=$('jointTools');
- if(!chart){box.innerHTML=`<button type="button" class="ghost">☽ ${tr('建立星象档案 · 可选|Add a chart · optional')}</button>`;box.firstChild.onclick=()=>navigate('profile');return}
- box.innerHTML=`<label class="skyCheck"><input id="jointToggle" type="checkbox">${tr('本次结合我的星盘|Include my chart')}</label><p class="fine"></p>`;
- const cb=$('jointToggle');cb.disabled=!!session||!book;cb.checked=session&&revealed?!!session.cosmic:!!book&&use;
- cb.onchange=()=>{use=cb.checked};
- box.lastChild.textContent=failed?tr('联读数据暂不可用，请刷新重试。|Chart data unavailable. Refresh to retry.'):!book?tr('等待星盘资料，仍可普通抽牌。|Waiting for chart data. Tarot is available.'):tr('洗牌前可切换。保存日记时会保留本次联读文字。|Choose before shuffling. Saving a journal entry includes the reflection.');
+ if(!chart){
+  box.innerHTML=`<button type="button" class="ghost">☽ ${tr('添加星盘，个性化解读|Add your chart')} ↗</button>`;
+  box.firstChild.onclick=()=>navigate('profile');return;
+ }
+ const on=session?(revealed?!!session.cosmic:!!pending):!!book&&use;
+ const hint=failed?tr('联读数据暂不可用，请刷新重试。|Chart unavailable. Refresh to retry.'):!book?tr('正在加载联读数据…|Loading…'):session?tr('本次设置已锁定|Locked for this draw'):tr('只影响这次抽牌|This draw only');
+ box.innerHTML=`<div class="orbitControl"><label class="toggleLine"><span><strong>☽ ${tr('星盘联读|Chart reading')}</strong><small>${hint}</small></span><input type="checkbox" role="switch" id="jointToggle" ${on?'checked':''} ${session||!book?'disabled':''}></label>
+ <div id="orbitSettings" ${on?'':'hidden'}><label for="jointFocus">${tr('解读方向|Reading focus')}</label><select id="jointFocus" ${session?'disabled':''}><option value=""></option></select><small id="jointPreview"></small>
+ ${(pending?.chart||chart).timeKnown?'':`<small>${tr('时间未知，仅参考当天未换座的星体。|Time unknown. Only stable signs are used.')}</small>`}</div></div>`;
+ if(!rules)return;
+ for(const [k,v] of Object.entries(rules.rules))$('jointFocus').add(new Option(v.title[lang],k));
+ $('jointFocus').value=pending?.topic||manual;
+ $('jointFocus').onchange=e=>{manual=e.target.value;preview()};
+ $('jointToggle').onchange=e=>{use=e.target.checked;$('orbitSettings').hidden=!use;preview()};
+ preview();
 }
 function render(){
  if(!ready)return;
@@ -268,7 +292,7 @@ function closestTransit(rule,bodies,c,when){
 }
 // Evaluate only at reveal. The journal keeps bilingual prose, never the birth record.
 function compose(r,c,when){
- const key=resolveTopic(r),rule=rules.rules[key],values=pos(c);
+ const key=pending.topic,rule=rules.rules[key],values=pos(c);
  const ranked=rule.bodies.filter(b=>b in values&&!c.uncertain.includes(b)).map(body=>{
   const d=values[body],h=house(c,d);
   const links=r.picks.map((p,i)=>({i,kind:correspondence(book.cards[p.id],body,d,c.timeKnown)})).filter(v=>v.kind);
@@ -296,22 +320,43 @@ function compose(r,c,when){
    bridge.push(zh?`把「${cardsText[pick]}」和${planet(b)}关注的「${word(points[b][2])}」放在一起：${rule.focus[l]}`:`Consider “${cardsText[pick]}” alongside ${planet(b)} (${word(points[b][2])}). ${rule.focus[l]}`);
   }
  const lens=jointLens(c,r,ranked,pick,l,cardsText);
-  return {theme:rule.title[l],sections:[cardsText,placements,bridge,...(lens.length?[lens]:[]),[rule.step[l]]]};
+  const main=ranked.find(x=>x.body===links[0]?.body)||ranked[0];
+  const card=r.picks[pick],cardName=cards[card.id][l],slot=word(plans[r.plan][3+pick]);
+  const keyword=card.rev===null?verdictIn(card.id,l):cards[card.id][zh?(card.rev?'zrev':'zup'):(card.rev?'rev':'up')];
+  const why=word(({planet:'行星对应|Shared planet',range:'黄经落在牌面区间|Within the card’s sector',sign:'星座对应|Shared sign'})[links[0]?.kind]||'主题对照 · 无直接对应|Thematic · no direct match');
+  const anchor=main?`${planet(main.body)} · ${z(main.d)}${main.h?' · '+home(main.h):''}`:word('仅参考主题|Theme only');
+  const mode=main?word(styles[sign(main.d)]):'';
+  const quality=main?word(points[main.body][2]):'';
+  const lead=card.rev===null?keyword:zh?`在「${slot}」的位置，${cardName}${card.rev?'逆位':''}提醒你留意${keyword}。`:`${cardName}${card.rev?' reversed':''} in “${slot}” brings ${keyword} into focus.`;
+  const link=main?(zh?`本命${planet(main.body)}落在${z(main.d)}座。谈到${quality}，你可以试着${mode}。`:`Consider ${planet(main.body)} as a lens on ${quality.toLowerCase()}: try ${mode}.`):'';
+  const summary={pick,slot,anchor,why,lead,link,focus:rule.focus[l],estimated:!c.timeKnown};
+  return {theme:rule.title[l],summary,sections:[cardsText,placements,bridge,...(lens.length?[lens]:[]),[rule.step[l]]]};
  }
  return {zh:language('zh'),en:language('en')};
 }
 function capture(){
- if(profile&&chart&&book&&use&&session){
-  try{session.cosmic=compose(getReading(),chart,new Date())}catch(err){console.warn('Chart reflection unavailable',err.code)}
+ if(pending&&session){
+  try{session.cosmic=compose(getReading(),pending.chart,new Date())}catch(err){console.warn('Chart reflection unavailable',err.code)}
  }
  use=!!profile?.enabled;tools();
 }
 function reflection(r){
  const data=r.cosmic?.[lang];if(!data)return '';
- const titles=['塔罗牌面|Tarot','本命星盘与行运|Natal themes & transits','共同主题|Shared themes','行动建议|Next step'];
- if(data.sections.length===5)titles.splice(3,0,'本命与牌面互读|Chart and card dialogue');
- return `<section class="jointSection"><div class="step">☽ ${tr('已结合星盘|Chart included')} · ${esc(data.theme)}</div>${data.sections.map((lines,i)=>`<h3>0${i+1} · ${tr(titles[i])}</h3>${lines.map(v=>`<p${v===kennerSource||v===arroyoSource?' class="fine"':''}>${esc(v)}</p>`).join('')}`).join('')}<p class="fine">${esc(rules?.source[lang]||tr('仅供反思|For reflection only'))}</p></section>`;
+ const {sections:s,summary:m}=data;
+ const fold=(title,lines)=>`<details><summary>${tr(title)}</summary>${lines.map(v=>`<p${v===kennerSource||v===arroyoSource?' class="fine"':''}>${esc(v)}</p>`).join('')}</details>`;
+ const p=m&&r.picks[m.pick];
+ const head=p?`<div class="orbitLead">${portrait(p)}<div><small>${esc(m.slot)} · ${esc(m.why)}</small><h3>${esc(name(cards[p.id]))}${p.rev?` <small>${t().reversed}</small>`:''}</h3><div class="orbitStar">${esc(m.anchor)}</div></div></div>
+ ${m.estimated?`<p class="fine">${tr('出生时间未知 · 仅按当日稳定星座解读|Unknown birth time · stable signs only')}</p>`:''}
+ <p class="orbitStory">${esc(m.lead)} ${esc(m.link)}</p><p class="orbitFocus">${esc(m.focus)}</p>`:fold('塔罗牌面|Drawn cards',s[0]);
+ return `<section class="jointSection orbitReport">
+ <div class="orbitTop"><span>☽ ${tr('星盘联读|Chart reading')}</span><b>${esc(data.theme)}</b></div>
+ ${r.question?`<p class="orbitQuestion">${esc(r.question)}</p>`:''}${head}
+ <div class="orbitAction"><strong>✦ ${tr('下一步|Next step')}</strong><p>${esc(s.at(-1)[0])}</p></div>
+ ${fold('为什么联系这张牌？ · Book T|Why this card? · Book T',s[2])}
+ ${fold(m?.estimated?'本命星座参考|Natal signs':'本命星盘与行运|Natal chart & transits',s[1])}
+ ${s.length===5?fold('延伸阅读 · 本命与牌面互读|Further reading · chart & card pairings',s[3]):''}
+ <p class="fine">${tr('象征性解读，仅供反思，不预测结果。|Symbolic reflection, not a prediction.')}</p></section>`;
 }
-function clip(r){return r.cosmic?.[lang]?.sections.flat().join('\n')||''}
-return {init,render,tools,reference,capture,reflection,clip,reset(){use=!!profile?.enabled}};
+function clip(r){const d=r.cosmic?.[lang];return d?[d.theme,d.summary?.lead,d.summary?.link,...d.sections.flat()].filter(Boolean).join('\n'):''}
+return {init,render,tools,start,reference,capture,reflection,clip,reset(){pending=null;manual='';use=!!profile?.enabled}};
 })();

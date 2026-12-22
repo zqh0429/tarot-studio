@@ -1,0 +1,1035 @@
+{
+  "schema": 1,
+  "sources": {
+    "papus": {
+      "title": "The Tarot of the Bohemians",
+      "author": "Papus",
+      "year": 1892,
+      "chapter": "XVI · The Astronomical Tarot",
+      "pages": 402,
+      "url": "https://archive.org/download/cu31924028930571/cu31924028930571.pdf",
+      "sha256": "6d7f7b184c58c2cd211f989f0791c3771bd04fcdffe37d292e55e66507889acb"
+    },
+    "zadkiel": {
+      "title": "The Grammar of Astrology",
+      "author": "Zadkiel the Seer",
+      "year": 1833,
+      "chapter": "IV–V · Of the Aspects / The Qualities of the Aspects",
+      "pages": 184,
+      "url": "https://archive.org/download/b22014305/b22014305.pdf",
+      "sha256": "acdec226d3153d60981ab6a5cd7ede8f9c6d90d0e2ddd7c93ddc467c4f380e40"
+    }
+  },
+  "method": {
+    "zh": "Papus 以王牌至九对应十度区，十与侍从标记过渡。Book T 采用二至十。这里只作体系对读，不改变星盘匹配。",
+    "en": "Papus assigns decans to Ace through Nine, with Ten and Knave marking transition. Book T uses Two through Ten. This comparison does not change chart matching."
+  },
+  "cards": {
+    "22": {
+      "id": 22,
+      "zh": "权杖王牌",
+      "en": "Ace of Wands",
+      "season": "Spring",
+      "sign": "Aries",
+      "decan": 1,
+      "attribution": {
+        "zh": "春季 · 白羊座 · 第 1 十度区",
+        "en": "Spring · Aries · Decan 1"
+      },
+      "pdf_page": 272,
+      "print_page": 236,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "23": {
+      "id": 23,
+      "zh": "权杖二",
+      "en": "Two of Wands",
+      "season": "Spring",
+      "sign": "Aries",
+      "decan": 2,
+      "attribution": {
+        "zh": "春季 · 白羊座 · 第 2 十度区",
+        "en": "Spring · Aries · Decan 2"
+      },
+      "pdf_page": 272,
+      "print_page": 236,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "24": {
+      "id": 24,
+      "zh": "权杖三",
+      "en": "Three of Wands",
+      "season": "Spring",
+      "sign": "Aries",
+      "decan": 3,
+      "attribution": {
+        "zh": "春季 · 白羊座 · 第 3 十度区",
+        "en": "Spring · Aries · Decan 3"
+      },
+      "pdf_page": 272,
+      "print_page": 236,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "25": {
+      "id": 25,
+      "zh": "权杖四",
+      "en": "Four of Wands",
+      "season": "Spring",
+      "sign": "Taurus",
+      "decan": 1,
+      "attribution": {
+        "zh": "春季 · 金牛座 · 第 1 十度区",
+        "en": "Spring · Taurus · Decan 1"
+      },
+      "pdf_page": 272,
+      "print_page": 236,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "26": {
+      "id": 26,
+      "zh": "权杖五",
+      "en": "Five of Wands",
+      "season": "Spring",
+      "sign": "Taurus",
+      "decan": 2,
+      "attribution": {
+        "zh": "春季 · 金牛座 · 第 2 十度区",
+        "en": "Spring · Taurus · Decan 2"
+      },
+      "pdf_page": 272,
+      "print_page": 236,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "27": {
+      "id": 27,
+      "zh": "权杖六",
+      "en": "Six of Wands",
+      "season": "Spring",
+      "sign": "Taurus",
+      "decan": 3,
+      "attribution": {
+        "zh": "春季 · 金牛座 · 第 3 十度区",
+        "en": "Spring · Taurus · Decan 3"
+      },
+      "pdf_page": 272,
+      "print_page": 236,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "28": {
+      "id": 28,
+      "zh": "权杖七",
+      "en": "Seven of Wands",
+      "season": "Spring",
+      "sign": "Gemini",
+      "decan": 1,
+      "attribution": {
+        "zh": "春季 · 双子座 · 第 1 十度区",
+        "en": "Spring · Gemini · Decan 1"
+      },
+      "pdf_page": 272,
+      "print_page": 236,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "29": {
+      "id": 29,
+      "zh": "权杖八",
+      "en": "Eight of Wands",
+      "season": "Spring",
+      "sign": "Gemini",
+      "decan": 2,
+      "attribution": {
+        "zh": "春季 · 双子座 · 第 2 十度区",
+        "en": "Spring · Gemini · Decan 2"
+      },
+      "pdf_page": 272,
+      "print_page": 236,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "30": {
+      "id": 30,
+      "zh": "权杖九",
+      "en": "Nine of Wands",
+      "season": "Spring",
+      "sign": "Gemini",
+      "decan": 3,
+      "attribution": {
+        "zh": "春季 · 双子座 · 第 3 十度区",
+        "en": "Spring · Gemini · Decan 3"
+      },
+      "pdf_page": 272,
+      "print_page": 236,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "31": {
+      "id": 31,
+      "zh": "权杖十",
+      "en": "Ten of Wands",
+      "season": "Spring",
+      "sign": null,
+      "decan": null,
+      "attribution": {
+        "zh": "春季 · 季节交替",
+        "en": "Spring · Seasonal transition"
+      },
+      "pdf_page": 272,
+      "print_page": 236,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "32": {
+      "id": 32,
+      "zh": "权杖侍从",
+      "en": "Page of Wands",
+      "season": "Spring",
+      "sign": null,
+      "decan": null,
+      "attribution": {
+        "zh": "春季 · 季节交替",
+        "en": "Spring · Seasonal transition"
+      },
+      "pdf_page": 271,
+      "print_page": 235,
+      "section": "XVI.2",
+      "source": "papus"
+    },
+    "33": {
+      "id": 33,
+      "zh": "权杖骑士",
+      "en": "Knight of Wands",
+      "season": "Spring",
+      "sign": "Gemini",
+      "decan": null,
+      "attribution": {
+        "zh": "春季 · 双子座 · 本季第 3 月",
+        "en": "Spring · Gemini · Month 3"
+      },
+      "pdf_page": 271,
+      "print_page": 235,
+      "section": "XVI.2",
+      "source": "papus"
+    },
+    "34": {
+      "id": 34,
+      "zh": "权杖王后",
+      "en": "Queen of Wands",
+      "season": "Spring",
+      "sign": "Taurus",
+      "decan": null,
+      "attribution": {
+        "zh": "春季 · 金牛座 · 本季第 2 月",
+        "en": "Spring · Taurus · Month 2"
+      },
+      "pdf_page": 271,
+      "print_page": 235,
+      "section": "XVI.2",
+      "source": "papus"
+    },
+    "35": {
+      "id": 35,
+      "zh": "权杖国王",
+      "en": "King of Wands",
+      "season": "Spring",
+      "sign": "Aries",
+      "decan": null,
+      "attribution": {
+        "zh": "春季 · 白羊座 · 本季第 1 月",
+        "en": "Spring · Aries · Month 1"
+      },
+      "pdf_page": 271,
+      "print_page": 235,
+      "section": "XVI.2",
+      "source": "papus"
+    },
+    "36": {
+      "id": 36,
+      "zh": "圣杯王牌",
+      "en": "Ace of Cups",
+      "season": "Summer",
+      "sign": "Cancer",
+      "decan": 1,
+      "attribution": {
+        "zh": "夏季 · 巨蟹座 · 第 1 十度区",
+        "en": "Summer · Cancer · Decan 1"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "37": {
+      "id": 37,
+      "zh": "圣杯二",
+      "en": "Two of Cups",
+      "season": "Summer",
+      "sign": "Cancer",
+      "decan": 2,
+      "attribution": {
+        "zh": "夏季 · 巨蟹座 · 第 2 十度区",
+        "en": "Summer · Cancer · Decan 2"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "38": {
+      "id": 38,
+      "zh": "圣杯三",
+      "en": "Three of Cups",
+      "season": "Summer",
+      "sign": "Cancer",
+      "decan": 3,
+      "attribution": {
+        "zh": "夏季 · 巨蟹座 · 第 3 十度区",
+        "en": "Summer · Cancer · Decan 3"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "39": {
+      "id": 39,
+      "zh": "圣杯四",
+      "en": "Four of Cups",
+      "season": "Summer",
+      "sign": "Leo",
+      "decan": 1,
+      "attribution": {
+        "zh": "夏季 · 狮子座 · 第 1 十度区",
+        "en": "Summer · Leo · Decan 1"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "40": {
+      "id": 40,
+      "zh": "圣杯五",
+      "en": "Five of Cups",
+      "season": "Summer",
+      "sign": "Leo",
+      "decan": 2,
+      "attribution": {
+        "zh": "夏季 · 狮子座 · 第 2 十度区",
+        "en": "Summer · Leo · Decan 2"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "41": {
+      "id": 41,
+      "zh": "圣杯六",
+      "en": "Six of Cups",
+      "season": "Summer",
+      "sign": "Leo",
+      "decan": 3,
+      "attribution": {
+        "zh": "夏季 · 狮子座 · 第 3 十度区",
+        "en": "Summer · Leo · Decan 3"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "42": {
+      "id": 42,
+      "zh": "圣杯七",
+      "en": "Seven of Cups",
+      "season": "Summer",
+      "sign": "Virgo",
+      "decan": 1,
+      "attribution": {
+        "zh": "夏季 · 处女座 · 第 1 十度区",
+        "en": "Summer · Virgo · Decan 1"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "43": {
+      "id": 43,
+      "zh": "圣杯八",
+      "en": "Eight of Cups",
+      "season": "Summer",
+      "sign": "Virgo",
+      "decan": 2,
+      "attribution": {
+        "zh": "夏季 · 处女座 · 第 2 十度区",
+        "en": "Summer · Virgo · Decan 2"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "44": {
+      "id": 44,
+      "zh": "圣杯九",
+      "en": "Nine of Cups",
+      "season": "Summer",
+      "sign": "Virgo",
+      "decan": 3,
+      "attribution": {
+        "zh": "夏季 · 处女座 · 第 3 十度区",
+        "en": "Summer · Virgo · Decan 3"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "45": {
+      "id": 45,
+      "zh": "圣杯十",
+      "en": "Ten of Cups",
+      "season": "Summer",
+      "sign": null,
+      "decan": null,
+      "attribution": {
+        "zh": "夏季 · 季节交替",
+        "en": "Summer · Seasonal transition"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "46": {
+      "id": 46,
+      "zh": "圣杯侍从",
+      "en": "Page of Cups",
+      "season": "Summer",
+      "sign": null,
+      "decan": null,
+      "attribution": {
+        "zh": "夏季 · 季节交替",
+        "en": "Summer · Seasonal transition"
+      },
+      "pdf_page": 271,
+      "print_page": 235,
+      "section": "XVI.2",
+      "source": "papus"
+    },
+    "47": {
+      "id": 47,
+      "zh": "圣杯骑士",
+      "en": "Knight of Cups",
+      "season": "Summer",
+      "sign": "Virgo",
+      "decan": null,
+      "attribution": {
+        "zh": "夏季 · 处女座 · 本季第 3 月",
+        "en": "Summer · Virgo · Month 3"
+      },
+      "pdf_page": 271,
+      "print_page": 235,
+      "section": "XVI.2",
+      "source": "papus"
+    },
+    "48": {
+      "id": 48,
+      "zh": "圣杯王后",
+      "en": "Queen of Cups",
+      "season": "Summer",
+      "sign": "Leo",
+      "decan": null,
+      "attribution": {
+        "zh": "夏季 · 狮子座 · 本季第 2 月",
+        "en": "Summer · Leo · Month 2"
+      },
+      "pdf_page": 271,
+      "print_page": 235,
+      "section": "XVI.2",
+      "source": "papus"
+    },
+    "49": {
+      "id": 49,
+      "zh": "圣杯国王",
+      "en": "King of Cups",
+      "season": "Summer",
+      "sign": "Cancer",
+      "decan": null,
+      "attribution": {
+        "zh": "夏季 · 巨蟹座 · 本季第 1 月",
+        "en": "Summer · Cancer · Month 1"
+      },
+      "pdf_page": 271,
+      "print_page": 235,
+      "section": "XVI.2",
+      "source": "papus"
+    },
+    "50": {
+      "id": 50,
+      "zh": "宝剑王牌",
+      "en": "Ace of Swords",
+      "season": "Autumn",
+      "sign": "Libra",
+      "decan": 1,
+      "attribution": {
+        "zh": "秋季 · 天秤座 · 第 1 十度区",
+        "en": "Autumn · Libra · Decan 1"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "51": {
+      "id": 51,
+      "zh": "宝剑二",
+      "en": "Two of Swords",
+      "season": "Autumn",
+      "sign": "Libra",
+      "decan": 2,
+      "attribution": {
+        "zh": "秋季 · 天秤座 · 第 2 十度区",
+        "en": "Autumn · Libra · Decan 2"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "52": {
+      "id": 52,
+      "zh": "宝剑三",
+      "en": "Three of Swords",
+      "season": "Autumn",
+      "sign": "Libra",
+      "decan": 3,
+      "attribution": {
+        "zh": "秋季 · 天秤座 · 第 3 十度区",
+        "en": "Autumn · Libra · Decan 3"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "53": {
+      "id": 53,
+      "zh": "宝剑四",
+      "en": "Four of Swords",
+      "season": "Autumn",
+      "sign": "Scorpio",
+      "decan": 1,
+      "attribution": {
+        "zh": "秋季 · 天蝎座 · 第 1 十度区",
+        "en": "Autumn · Scorpio · Decan 1"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "54": {
+      "id": 54,
+      "zh": "宝剑五",
+      "en": "Five of Swords",
+      "season": "Autumn",
+      "sign": "Scorpio",
+      "decan": 2,
+      "attribution": {
+        "zh": "秋季 · 天蝎座 · 第 2 十度区",
+        "en": "Autumn · Scorpio · Decan 2"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "55": {
+      "id": 55,
+      "zh": "宝剑六",
+      "en": "Six of Swords",
+      "season": "Autumn",
+      "sign": "Scorpio",
+      "decan": 3,
+      "attribution": {
+        "zh": "秋季 · 天蝎座 · 第 3 十度区",
+        "en": "Autumn · Scorpio · Decan 3"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "56": {
+      "id": 56,
+      "zh": "宝剑七",
+      "en": "Seven of Swords",
+      "season": "Autumn",
+      "sign": "Sagittarius",
+      "decan": 1,
+      "attribution": {
+        "zh": "秋季 · 射手座 · 第 1 十度区",
+        "en": "Autumn · Sagittarius · Decan 1"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "57": {
+      "id": 57,
+      "zh": "宝剑八",
+      "en": "Eight of Swords",
+      "season": "Autumn",
+      "sign": "Sagittarius",
+      "decan": 2,
+      "attribution": {
+        "zh": "秋季 · 射手座 · 第 2 十度区",
+        "en": "Autumn · Sagittarius · Decan 2"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "58": {
+      "id": 58,
+      "zh": "宝剑九",
+      "en": "Nine of Swords",
+      "season": "Autumn",
+      "sign": "Sagittarius",
+      "decan": 3,
+      "attribution": {
+        "zh": "秋季 · 射手座 · 第 3 十度区",
+        "en": "Autumn · Sagittarius · Decan 3"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "59": {
+      "id": 59,
+      "zh": "宝剑十",
+      "en": "Ten of Swords",
+      "season": "Autumn",
+      "sign": null,
+      "decan": null,
+      "attribution": {
+        "zh": "秋季 · 季节交替",
+        "en": "Autumn · Seasonal transition"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "60": {
+      "id": 60,
+      "zh": "宝剑侍从",
+      "en": "Page of Swords",
+      "season": "Autumn",
+      "sign": null,
+      "decan": null,
+      "attribution": {
+        "zh": "秋季 · 季节交替",
+        "en": "Autumn · Seasonal transition"
+      },
+      "pdf_page": 271,
+      "print_page": 235,
+      "section": "XVI.2",
+      "source": "papus"
+    },
+    "61": {
+      "id": 61,
+      "zh": "宝剑骑士",
+      "en": "Knight of Swords",
+      "season": "Autumn",
+      "sign": "Sagittarius",
+      "decan": null,
+      "attribution": {
+        "zh": "秋季 · 射手座 · 本季第 3 月",
+        "en": "Autumn · Sagittarius · Month 3"
+      },
+      "pdf_page": 271,
+      "print_page": 235,
+      "section": "XVI.2",
+      "source": "papus"
+    },
+    "62": {
+      "id": 62,
+      "zh": "宝剑王后",
+      "en": "Queen of Swords",
+      "season": "Autumn",
+      "sign": "Scorpio",
+      "decan": null,
+      "attribution": {
+        "zh": "秋季 · 天蝎座 · 本季第 2 月",
+        "en": "Autumn · Scorpio · Month 2"
+      },
+      "pdf_page": 271,
+      "print_page": 235,
+      "section": "XVI.2",
+      "source": "papus"
+    },
+    "63": {
+      "id": 63,
+      "zh": "宝剑国王",
+      "en": "King of Swords",
+      "season": "Autumn",
+      "sign": "Libra",
+      "decan": null,
+      "attribution": {
+        "zh": "秋季 · 天秤座 · 本季第 1 月",
+        "en": "Autumn · Libra · Month 1"
+      },
+      "pdf_page": 271,
+      "print_page": 235,
+      "section": "XVI.2",
+      "source": "papus"
+    },
+    "64": {
+      "id": 64,
+      "zh": "星币王牌",
+      "en": "Ace of Pentacles",
+      "season": "Winter",
+      "sign": "Capricorn",
+      "decan": 1,
+      "attribution": {
+        "zh": "冬季 · 摩羯座 · 第 1 十度区",
+        "en": "Winter · Capricorn · Decan 1"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "65": {
+      "id": 65,
+      "zh": "星币二",
+      "en": "Two of Pentacles",
+      "season": "Winter",
+      "sign": "Capricorn",
+      "decan": 2,
+      "attribution": {
+        "zh": "冬季 · 摩羯座 · 第 2 十度区",
+        "en": "Winter · Capricorn · Decan 2"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "66": {
+      "id": 66,
+      "zh": "星币三",
+      "en": "Three of Pentacles",
+      "season": "Winter",
+      "sign": "Capricorn",
+      "decan": 3,
+      "attribution": {
+        "zh": "冬季 · 摩羯座 · 第 3 十度区",
+        "en": "Winter · Capricorn · Decan 3"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "67": {
+      "id": 67,
+      "zh": "星币四",
+      "en": "Four of Pentacles",
+      "season": "Winter",
+      "sign": "Aquarius",
+      "decan": 1,
+      "attribution": {
+        "zh": "冬季 · 水瓶座 · 第 1 十度区",
+        "en": "Winter · Aquarius · Decan 1"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "68": {
+      "id": 68,
+      "zh": "星币五",
+      "en": "Five of Pentacles",
+      "season": "Winter",
+      "sign": "Aquarius",
+      "decan": 2,
+      "attribution": {
+        "zh": "冬季 · 水瓶座 · 第 2 十度区",
+        "en": "Winter · Aquarius · Decan 2"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "69": {
+      "id": 69,
+      "zh": "星币六",
+      "en": "Six of Pentacles",
+      "season": "Winter",
+      "sign": "Aquarius",
+      "decan": 3,
+      "attribution": {
+        "zh": "冬季 · 水瓶座 · 第 3 十度区",
+        "en": "Winter · Aquarius · Decan 3"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "70": {
+      "id": 70,
+      "zh": "星币七",
+      "en": "Seven of Pentacles",
+      "season": "Winter",
+      "sign": "Pisces",
+      "decan": 1,
+      "attribution": {
+        "zh": "冬季 · 双鱼座 · 第 1 十度区",
+        "en": "Winter · Pisces · Decan 1"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "71": {
+      "id": 71,
+      "zh": "星币八",
+      "en": "Eight of Pentacles",
+      "season": "Winter",
+      "sign": "Pisces",
+      "decan": 2,
+      "attribution": {
+        "zh": "冬季 · 双鱼座 · 第 2 十度区",
+        "en": "Winter · Pisces · Decan 2"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "72": {
+      "id": 72,
+      "zh": "星币九",
+      "en": "Nine of Pentacles",
+      "season": "Winter",
+      "sign": "Pisces",
+      "decan": 3,
+      "attribution": {
+        "zh": "冬季 · 双鱼座 · 第 3 十度区",
+        "en": "Winter · Pisces · Decan 3"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "73": {
+      "id": 73,
+      "zh": "星币十",
+      "en": "Ten of Pentacles",
+      "season": "Winter",
+      "sign": null,
+      "decan": null,
+      "attribution": {
+        "zh": "冬季 · 季节交替",
+        "en": "Winter · Seasonal transition"
+      },
+      "pdf_page": 273,
+      "print_page": 237,
+      "section": "XVI.3",
+      "source": "papus"
+    },
+    "74": {
+      "id": 74,
+      "zh": "星币侍从",
+      "en": "Page of Pentacles",
+      "season": "Winter",
+      "sign": null,
+      "decan": null,
+      "attribution": {
+        "zh": "冬季 · 季节交替",
+        "en": "Winter · Seasonal transition"
+      },
+      "pdf_page": 271,
+      "print_page": 235,
+      "section": "XVI.2",
+      "source": "papus"
+    },
+    "75": {
+      "id": 75,
+      "zh": "星币骑士",
+      "en": "Knight of Pentacles",
+      "season": "Winter",
+      "sign": "Pisces",
+      "decan": null,
+      "attribution": {
+        "zh": "冬季 · 双鱼座 · 本季第 3 月",
+        "en": "Winter · Pisces · Month 3"
+      },
+      "pdf_page": 271,
+      "print_page": 235,
+      "section": "XVI.2",
+      "source": "papus"
+    },
+    "76": {
+      "id": 76,
+      "zh": "星币王后",
+      "en": "Queen of Pentacles",
+      "season": "Winter",
+      "sign": "Aquarius",
+      "decan": null,
+      "attribution": {
+        "zh": "冬季 · 水瓶座 · 本季第 2 月",
+        "en": "Winter · Aquarius · Month 2"
+      },
+      "pdf_page": 271,
+      "print_page": 235,
+      "section": "XVI.2",
+      "source": "papus"
+    },
+    "77": {
+      "id": 77,
+      "zh": "星币国王",
+      "en": "King of Pentacles",
+      "season": "Winter",
+      "sign": "Capricorn",
+      "decan": null,
+      "attribution": {
+        "zh": "冬季 · 摩羯座 · 本季第 1 月",
+        "en": "Winter · Capricorn · Month 1"
+      },
+      "pdf_page": 271,
+      "print_page": 235,
+      "section": "XVI.2",
+      "source": "papus"
+    }
+  },
+  "aspects": {
+    "0": {
+      "angle": 0,
+      "source": "zadkiel",
+      "pdf_pages": [
+        41
+      ],
+      "print_pages": [
+        21
+      ],
+      "summary": {
+        "zh": "合相以黄经重合为基准，传统判断取决于所涉星体。",
+        "en": "A conjunction is defined by shared longitude; its traditional quality depends on the bodies involved."
+      },
+      "arcana_prompt": {
+        "zh": "哪两件事被你当成了一件事？试着分别说出它们的需要。",
+        "en": "What two needs have you merged? Name each separately."
+      }
+    },
+    "60": {
+      "angle": 60,
+      "source": "zadkiel",
+      "pdf_pages": [
+        38,
+        40,
+        41
+      ],
+      "print_pages": [
+        18,
+        20,
+        21
+      ],
+      "summary": {
+        "zh": "六合相隔 60°，原书归入有利相位。",
+        "en": "The sextile spans 60° and is classed as favourable."
+      },
+      "arcana_prompt": {
+        "zh": "手边哪两种资源可以配合？先做一次小规模尝试。",
+        "en": "Which two resources could work together in a small trial?"
+      }
+    },
+    "90": {
+      "angle": 90,
+      "source": "zadkiel",
+      "pdf_pages": [
+        39,
+        40,
+        41,
+        42
+      ],
+      "print_pages": [
+        19,
+        20,
+        21,
+        22
+      ],
+      "summary": {
+        "zh": "刑相相隔 90°，原书将它归为紧张的一类。",
+        "en": "The square spans 90° and is treated as challenging."
+      },
+      "arcana_prompt": {
+        "zh": "哪两个目标在争夺时间？先为其中一个划出明确边界。",
+        "en": "Which goals compete for time? Set a boundary for one."
+      }
+    },
+    "120": {
+      "angle": 120,
+      "source": "zadkiel",
+      "pdf_pages": [
+        39,
+        40,
+        42
+      ],
+      "print_pages": [
+        19,
+        20,
+        22
+      ],
+      "summary": {
+        "zh": "拱相相隔 120°，原书特别强调其有利性质。",
+        "en": "The trine spans 120° and is singled out as especially favourable."
+      },
+      "arcana_prompt": {
+        "zh": "哪件事做起来最自然？想想如何主动运用它。",
+        "en": "What comes naturally, and where could you apply it deliberately?"
+      }
+    },
+    "180": {
+      "angle": 180,
+      "source": "zadkiel",
+      "pdf_pages": [
+        39,
+        40,
+        42
+      ],
+      "print_pages": [
+        19,
+        20,
+        22
+      ],
+      "summary": {
+        "zh": "对冲相隔 180°，原书视之为强烈的对立。",
+        "en": "The opposition spans 180° and represents strong polarity in this text."
+      },
+      "arcana_prompt": {
+        "zh": "把两个立场各写成一句话，哪些条件可以协商？",
+        "en": "State each side in one sentence. What could be negotiated?"
+      }
+    }
+  }
+}

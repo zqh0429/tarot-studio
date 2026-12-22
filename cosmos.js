@@ -73,6 +73,10 @@ function init(){
  };
  render();
  const load=async path=>{const res=await fetch('./data/'+path+'.json',{credentials:'omit'});if(!res.ok)throw Error(path);return res.json()};
+ load('classics').then(data=>{
+  if(data.schema!==1||Object.keys(data.cards).length!==56||Object.keys(data.aspects).length!==5)return;
+  classics=data;reference();if(view==='profile')drawChart();
+ }).catch(()=>{}); // Optional bibliography: keep the core reading usable offline.
  Promise.all([load('book-t'),load('joint')]).then(([b,r])=>{
   if(b.cards.length!==78||b.cards.some((c,i)=>c.id!==i||!c.meaning?.zh||!c.attribution?.en))throw Error('Book T');
   book=b;rules=r;tools();reference();
@@ -236,7 +240,7 @@ function drawChart(){
  if(!chart){box.innerHTML=`<div class="skyEmpty"><div class="orb" aria-hidden="true">☽</div><p>${tr('输入出生信息，查看属于你的星盘。|Add your birth details to see your chart.')}</p><p class="fine">${tr('时间未知时以当地正午估算，不显示上升、天顶、宫位与相位。|Unknown time? Noon estimates omit angles, houses and aspects.')}</p></div>`;return}
  const c=chart,positions=pos(c),list=Object.keys(positions);
  const big=['Sun','Moon','ASC'].filter(b=>list.includes(b)).map(b=>`<button data-planet="${b}" aria-pressed="${active===b}"><b>${c.uncertain.includes(b)?'◇':glyphs[sign(positions[b])]+'︎'}</b>${label(b)} · ${c.uncertain.includes(b)?tr('跨星座|Variable'):signName(positions[b])}<small>${tr(points[b][2])}</small></button>`).join('');
- const aspectsList=c.aspects.map(a=>`<li>${label(a.a)} · ${tr(aspects[a.angle])} · ${label(a.b)} (${a.angle}° ± ${a.orb.toFixed(1)}°)</li>`).join('');
+ const aspectsList=c.aspects.map(a=>`<li>${label(a.a)} · ${tr(aspects[a.angle])} · ${label(a.b)} (${a.angle}° ± ${a.orb.toFixed(1)}°)${classics?`<details><summary>${tr('相位释义|Aspect notes')}</summary>${esc(classics.aspects[a.angle].summary[lang])} · Zadkiel ${pageLink('zadkiel',classics.aspects[a.angle].pdf_pages[0])}<p>ARCANA · ${esc(classics.aspects[a.angle].arcana_prompt[lang])}</p></details>`:''}</li>`).join('');
  const axes=c.timeKnown?`<details><summary>${tr('十二宫与主要相位|Houses & major aspects')}</summary><ol>${c.houses.map((d,i)=>`<li>${signName(d)} · ${tr(domains[i])}</li>`).join('')}</ol><ul>${aspectsList}</ul></details>`:'';
  const info=c.timeKnown?tr('整宫制 · 点击星体查看含义。连线指向实际黄经。|Whole-sign houses · Select a body. Leader lines mark true longitude.'):tr('时间未知 · 当地正午估算。隐藏宫位、上升、天顶和相位；当日换座星体不用于联读。|Time unknown · Local noon estimate. No houses, angles or aspects. Sign-changing bodies are excluded from readings.');
  box.innerHTML=`<p class="fine">${esc(profile.city)} · ${esc(profile.zone)} · ${esc(profile.date)} ${esc(profile.time)}</p><div class="bigThree">${big}</div><p class="fine">${info}</p>${wheel(c)}<div class="skyBodies">${list.map(b=>`<button class="chip ${b===active?'active':''}" data-planet="${b}" aria-pressed="${active===b}">${label(b)}</button>`).join('')}</div><div id="skyDetail" aria-live="polite"></div>${axes}<p class="fine">${tr('天体位置由 Astronomy Engine 在本机计算。星座、宫位及牌义为象征性解读，并非科学预测。|Positions calculated locally with Astronomy Engine. Interpretations are symbolic, not scientific forecasts.')}</p><button id="toTarot" class="ghost">${tr('前往塔罗|Go to tarot')} ↗</button>`;
@@ -254,11 +258,26 @@ function sourceText(row){
  const pages=[row.pdf_page,row.meaning_page,row.sphere_page].filter(Boolean);
  return `${row.section} · PDF ${[...new Set(pages)].join(' / ')}`;
 }
+// Historical alternatives are display-only: never add them to Book T match scores.
+let classics=null;
+function pageLink(key,page){
+ const src=classics.sources[key];
+ return `<a href="${esc(src.url)}#page=${page}" target="_blank" rel="noopener noreferrer" style="color:var(--gold)">PDF ${page} ↗</a>`;
+}
+function historical(row){
+ if(!classics)return '';
+ const alt=classics.cards[row.id];
+ const comparison=alt?`<h3>PAPUS · ${esc(alt.attribution[lang])}</h3><p>${esc(classics.method[lang])}</p><p class="fine">${alt.section} · ${pageLink('papus',alt.pdf_page)}</p>`:'';
+ const refs=Object.entries(classics.sources).map(([key,b])=>`<p><b>${esc(b.author)} · ${b.year}</b><br>${esc(b.title)}<br>${esc(b.chapter)} · ${pageLink(key,key==='papus'?269:36)}</p>`).join('');
+ const aspectsHtml=Object.values(classics.aspects).map(a=>`<p><b>${tr(aspects[a.angle])} · ${a.angle}°</b> — ${esc(a.summary[lang])}<br>${a.pdf_pages.map(n=>pageLink('zadkiel',n)).join(' · ')}<br>ARCANA · ${esc(a.arcana_prompt[lang])}</p>`).join('');
+ return `<details id="classicNotes"><summary>${tr('历史对读与相位释义|Historic sources & aspects')}</summary>${comparison}${refs}<p class="fine">${tr('历史象征，不作吉凶预言。反思问题由 ARCANA 编写。|Historical symbolism, not predictions. Reflection prompts by ARCANA.')}</p>${aspectsHtml}</details>`;
+}
 function reference(){
  if(failed)return set('bookInfo',tr('占星知识库未加载，塔罗仍可使用。|Astrology data unavailable. Tarot still works.'));
  if(!book)return;
  const row=book.cards[Number($('lookup').value)||0];
  $('bookInfo').innerHTML=`<h3>✧ Book T · ${esc(row.attribution[lang])}</h3><p>${esc(row.meaning[lang])}</p><p class="fine">${esc(sourceText(row))}</p><details><summary>${tr('来源与体系差异|Sources & system differences')}</summary>${book.systems.map(s=>`<p>${esc(s[lang])}</p>`).join('')}</details>`;
+ $('bookInfo').insertAdjacentHTML('beforeend',historical(row));
  if(row.kind==='major'){
   const body=modernPlanets[row.id]||row.planet;
   const symbol=body?label(body):tr(zodiac[signCards.indexOf(row.id)]);
@@ -307,7 +326,7 @@ function compose(r,c,when){
   if(c.timeKnown)placements.push(rule.houses.map(h=>`${home(h)} (${word(domains[h-1])}) · ${z(c.houses[h-1])}`).join(' / '));
   else placements.push(word('当地正午估算，仅参考当天未换座的星体。|Local noon estimates, excluding bodies that changed signs.'));
   if(transit){const {moving,body,angle,orb}=transit;
-   placements.push(`${word('抽牌时行运|Transit at reading')} · ${planet(moving)} ${word(aspects[angle])} ${word('本命|natal')} ${planet(body)} · ${orb.toFixed(1)}° — ${angle===90||angle===180?word('哪些目标正在争夺你的精力？|Which goals compete for your attention?'):word('现在哪些条件可以一起利用？|Which resources could you bring together?')}`);
+   placements.push(`${word('抽牌时行运|Transit at reading')} · ${planet(moving)} ${word(aspects[angle])} ${word('本命|natal')} ${planet(body)} · ${angle}° · ${word('容许差|orb')} ${orb.toFixed(1)}°`);
   }
   const cardsText=r.picks.map((p,i)=>{
    const card=cards[p.id],kw=p.rev===null?verdictIn(p.id,l):card[zh?(p.rev?'zrev':'zup'):(p.rev?'rev':'up')];
@@ -320,6 +339,18 @@ function compose(r,c,when){
    bridge.push(zh?`把「${cardsText[pick]}」和${planet(b)}关注的「${word(points[b][2])}」放在一起：${rule.focus[l]}`:`Consider “${cardsText[pick]}” alongside ${planet(b)} (${word(points[b][2])}). ${rule.focus[l]}`);
   }
  const lens=jointLens(c,r,ranked,pick,l,cardsText);
+ if(classics){
+  const minor=classics.cards[row.id]||r.picks.map(p=>classics.cards[p.id]).find(Boolean);
+  if(minor){
+   const parallel=book.cards[minor.id];
+   lens.push(`${minor[l]} · Book T: ${parallel.attribution[l]} / Papus: ${minor.attribution[l]} (XVI · PDF ${minor.pdf_page})`,classics.method[l]);
+  }
+  if(transit){
+   const a=classics.aspects[transit.angle];
+   lens.push(`Zadkiel · ${a.summary[l]} (PDF ${a.pdf_pages.join(', ')})`);
+   placements[placements.length-1]+=` — ARCANA · ${a.arcana_prompt[l]}`;
+  }
+ }
   const main=ranked.find(x=>x.body===links[0]?.body)||ranked[0];
   const card=r.picks[pick],cardName=cards[card.id][l],slot=word(plans[r.plan][3+pick]);
   const keyword=card.rev===null?verdictIn(card.id,l):cards[card.id][zh?(card.rev?'zrev':'zup'):(card.rev?'rev':'up')];

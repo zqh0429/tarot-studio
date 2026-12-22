@@ -1,0 +1,885 @@
+{
+  "version": 1,
+  "origin": {
+    "zh": "ARCANA 原创牌位关系和反思问题；元素取四花色传统对应，不作事件预测。",
+    "en": "ARCANA editorial links and prompts, using traditional suit elements. Not a forecast."
+  },
+  "spreads": {
+    "three": {
+      "focus": {
+        "zh": "现状与阻碍之间，建议牌能改变哪一步？",
+        "en": "Which part of the obstacle can the advice change?"
+      },
+      "links": [
+        {
+          "kind": "flow",
+          "slots": [
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "trade": {
+      "focus": {
+        "zh": "这份收获值得付出左侧的代价吗？",
+        "en": "Is the gain worth the cost on the left?"
+      },
+      "links": [
+        {
+          "kind": "compare",
+          "slots": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    "day": {
+      "focus": {
+        "zh": "区分今天发生的事和你对它的反应。",
+        "en": "Separate today’s events from your response."
+      },
+      "links": [
+        {
+          "kind": "flow",
+          "slots": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    "week": {
+      "focus": {
+        "zh": "看本周的潜在影响如何牵动情绪。",
+        "en": "Notice how this week’s influences might colour your mood."
+      },
+      "links": [
+        {
+          "kind": "flow",
+          "slots": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    "time": {
+      "focus": {
+        "zh": "过去的模式延续到了现在吗？换一种做法，走向也可能改变。",
+        "en": "What has carried over from the past? A change now may alter the direction."
+      },
+      "links": [
+        {
+          "kind": "flow",
+          "slots": [
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "triangle": {
+      "focus": {
+        "zh": "从成因看到当下，再把未来当作可调整的方向。",
+        "en": "Trace the cause to the present and treat the outlook as adjustable."
+      },
+      "links": [
+        {
+          "kind": "flow",
+          "slots": [
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "body": {
+      "focus": {
+        "zh": "身体和情绪各需要什么？用建议牌把内在追求落到日常。",
+        "en": "Compare physical and emotional needs, then turn your values into daily practice."
+      },
+      "links": [
+        {
+          "kind": "compare",
+          "slots": [
+            1,
+            2
+          ]
+        },
+        {
+          "kind": "flow",
+          "slots": [
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    "self": {
+      "focus": {
+        "zh": "外在表现符合内心渴望吗？再看潜意识与现状的关系。",
+        "en": "Compare outward expression with desire, then look for an underlying pattern."
+      },
+      "links": [
+        {
+          "kind": "compare",
+          "slots": [
+            2,
+            3
+          ]
+        },
+        {
+          "kind": "flow",
+          "slots": [
+            4,
+            1
+          ]
+        }
+      ]
+    },
+    "jung": {
+      "focus": {
+        "zh": "对照展现和隐藏的部分，再看如何接纳两者。",
+        "en": "Compare what you show and hide, then consider how to make room for both."
+      },
+      "links": [
+        {
+          "kind": "compare",
+          "slots": [
+            1,
+            2
+          ]
+        },
+        {
+          "kind": "compare",
+          "slots": [
+            3,
+            4
+          ]
+        },
+        {
+          "kind": "flow",
+          "slots": [
+            2,
+            5
+          ]
+        }
+      ]
+    },
+    "choice": {
+      "focus": {
+        "zh": "用同一标准比较 A 和 B，不要把两条路径当成先后发生的事。",
+        "en": "Compare A and B against the same need. These are alternatives, not a timeline."
+      },
+      "links": [
+        {
+          "kind": "flow",
+          "slots": [
+            2,
+            4
+          ]
+        },
+        {
+          "kind": "flow",
+          "slots": [
+            3,
+            5
+          ]
+        },
+        {
+          "kind": "compare",
+          "slots": [
+            1,
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    "gift": {
+      "focus": {
+        "zh": "从天赋的用法和环境入手，再用发展建议平衡长处与短板。",
+        "en": "Explore where a gift works best, then balance strengths with limits."
+      },
+      "links": [
+        {
+          "kind": "flow",
+          "slots": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "kind": "compare",
+          "slots": [
+            4,
+            5
+          ]
+        },
+        {
+          "kind": "flow",
+          "slots": [
+            1,
+            6
+          ]
+        }
+      ]
+    },
+    "dream": {
+      "focus": {
+        "zh": "先盘点基础和优劣势，再用同一目标检验两条执行路线。",
+        "en": "Assess resources and constraints before testing two routes against one goal."
+      },
+      "links": [
+        {
+          "kind": "compare",
+          "slots": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "kind": "compare",
+          "slots": [
+            4,
+            5
+          ]
+        },
+        {
+          "kind": "flow",
+          "slots": [
+            1,
+            6
+          ]
+        }
+      ]
+    },
+    "elements": {
+      "focus": {
+        "zh": "先区分想法与感受，再让行动接受现实条件的检验。",
+        "en": "Compare thoughts and feelings, then test action against resources."
+      },
+      "links": [
+        {
+          "kind": "compare",
+          "slots": [
+            2,
+            4
+          ]
+        },
+        {
+          "kind": "flow",
+          "slots": [
+            1,
+            3,
+            5
+          ]
+        }
+      ]
+    },
+    "breakthrough": {
+      "focus": {
+        "zh": "先分清表面挑战和真正卡点，再决定下一步。",
+        "en": "Distinguish the visible challenge from the bottleneck before acting."
+      },
+      "links": [
+        {
+          "kind": "flow",
+          "slots": [
+            1,
+            2,
+            6
+          ]
+        },
+        {
+          "kind": "compare",
+          "slots": [
+            3,
+            5
+          ]
+        },
+        {
+          "kind": "flow",
+          "slots": [
+            4,
+            6
+          ]
+        }
+      ]
+    },
+    "trust": {
+      "focus": {
+        "zh": "区分言行、猜测和需要核实的约定。牌面不能证明隐瞒或背叛。",
+        "en": "Separate behaviour from assumptions. Cards cannot establish deceit."
+      },
+      "links": [
+        {
+          "kind": "compare",
+          "slots": [
+            1,
+            2
+          ]
+        },
+        {
+          "kind": "compare",
+          "slots": [
+            3,
+            4
+          ]
+        },
+        {
+          "kind": "compare",
+          "slots": [
+            5,
+            6
+          ]
+        },
+        {
+          "kind": "flow",
+          "slots": [
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "after": {
+      "focus": {
+        "zh": "把想念和遗憾分开，不用牌面推断对方的私生活。",
+        "en": "Separate missing someone from regret, without inferring private facts."
+      },
+      "links": [
+        {
+          "kind": "compare",
+          "slots": [
+            3,
+            4
+          ]
+        },
+        {
+          "kind": "compare",
+          "slots": [
+            1,
+            2
+          ]
+        },
+        {
+          "kind": "flow",
+          "slots": [
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    "reunion": {
+      "focus": {
+        "zh": "区分彼此的现状与意愿。重新联系需要明确的双向同意。",
+        "en": "Distinguish circumstances from willingness. Reconnection requires mutual consent."
+      },
+      "links": [
+        {
+          "kind": "compare",
+          "slots": [
+            2,
+            3
+          ]
+        },
+        {
+          "kind": "compare",
+          "slots": [
+            4,
+            5
+          ]
+        },
+        {
+          "kind": "compare",
+          "slots": [
+            6,
+            7
+          ]
+        },
+        {
+          "kind": "flow",
+          "slots": [
+            1,
+            8,
+            9
+          ]
+        },
+        {
+          "kind": "flow",
+          "slots": [
+            9,
+            10
+          ]
+        }
+      ]
+    },
+    "repair": {
+      "focus": {
+        "zh": "先对照双方视角，再把阻力转成一个可协商的修复行动。",
+        "en": "Compare perspectives and turn barriers into one negotiable repair step."
+      },
+      "links": [
+        {
+          "kind": "compare",
+          "slots": [
+            1,
+            2
+          ]
+        },
+        {
+          "kind": "compare",
+          "slots": [
+            3,
+            4
+          ]
+        },
+        {
+          "kind": "compare",
+          "slots": [
+            5,
+            8
+          ]
+        },
+        {
+          "kind": "compare",
+          "slots": [
+            7,
+            6
+          ]
+        },
+        {
+          "kind": "compare",
+          "slots": [
+            9,
+            10
+          ]
+        },
+        {
+          "kind": "flow",
+          "slots": [
+            11,
+            12
+          ]
+        },
+        {
+          "kind": "compare",
+          "slots": [
+            11,
+            13
+          ]
+        }
+      ]
+    },
+    "friend": {
+      "focus": {
+        "zh": "看彼此的印象、现状和期待是否一致，再向朋友核实。",
+        "en": "Compare perspectives, then ask your friend rather than assuming."
+      },
+      "links": [
+        {
+          "kind": "compare",
+          "slots": [
+            1,
+            2
+          ]
+        },
+        {
+          "kind": "compare",
+          "slots": [
+            3,
+            4
+          ]
+        },
+        {
+          "kind": "compare",
+          "slots": [
+            5,
+            6
+          ]
+        }
+      ]
+    },
+    "crush": {
+      "focus": {
+        "zh": "把感受到的信号和准备采取的行动分开。",
+        "en": "Separate perceived signals from what you choose to do."
+      },
+      "links": [
+        {
+          "kind": "flow",
+          "slots": [
+            1,
+            2
+          ]
+        },
+        {
+          "kind": "compare",
+          "slots": [
+            3,
+            4
+          ]
+        },
+        {
+          "kind": "flow",
+          "slots": [
+            2,
+            5
+          ]
+        }
+      ]
+    },
+    "voice": {
+      "focus": {
+        "zh": "区分外在印象与内在期待，找出值得沟通的部分。",
+        "en": "Separate impressions from hopes and find what needs discussion."
+      },
+      "links": [
+        {
+          "kind": "flow",
+          "slots": [
+            1,
+            2
+          ]
+        },
+        {
+          "kind": "compare",
+          "slots": [
+            3,
+            4
+          ]
+        },
+        {
+          "kind": "compare",
+          "slots": [
+            5,
+            7
+          ]
+        },
+        {
+          "kind": "flow",
+          "slots": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    "cross": {
+      "focus": {
+        "zh": "先对照双方现状，区分相处模式与外部影响。",
+        "en": "Compare both positions and separate habits from outside influences."
+      },
+      "links": [
+        {
+          "kind": "compare",
+          "slots": [
+            1,
+            2
+          ]
+        },
+        {
+          "kind": "flow",
+          "slots": [
+            3,
+            5
+          ]
+        },
+        {
+          "kind": "flow",
+          "slots": [
+            4,
+            5
+          ]
+        }
+      ]
+    }
+  },
+  "pairs": [
+    {
+      "ids": [
+        71,
+        51
+      ],
+      "title": {
+        "zh": "技能积累与迟疑",
+        "en": "Practice and hesitation"
+      },
+      "prompt": {
+        "zh": "你还需要更多练习，还是缺少一次真实反馈？给已有成果找一位评阅者。",
+        "en": "Do you need more practice or feedback? Ask someone to review what you have."
+      }
+    },
+    {
+      "ids": [
+        51,
+        7
+      ],
+      "title": {
+        "zh": "从僵局找方向",
+        "en": "From stalemate to direction"
+      },
+      "prompt": {
+        "zh": "先确定一个决策标准，再试走一条可以回头的路。",
+        "en": "Choose one criterion and try a reversible step."
+      }
+    },
+    {
+      "ids": [
+        41,
+        51
+      ],
+      "title": {
+        "zh": "回忆与选择",
+        "en": "Memory and choice"
+      },
+      "prompt": {
+        "zh": "如果不以过去最美好的时刻为参照，今天会怎么选？",
+        "en": "What would you choose without comparing today with your best memory?"
+      }
+    },
+    {
+      "ids": [
+        37,
+        6
+      ],
+      "title": {
+        "zh": "回应与价值",
+        "en": "Reciprocity and values"
+      },
+      "prompt": {
+        "zh": "彼此有回应，并不代表未来目标相同。找一个具体决定核对期待。",
+        "en": "Reciprocity does not guarantee shared goals. Compare expectations on a real decision."
+      }
+    },
+    {
+      "ids": [
+        18,
+        2
+      ],
+      "title": {
+        "zh": "想象与直觉",
+        "en": "Imagination and intuition"
+      },
+      "prompt": {
+        "zh": "给直觉留位置，也列出一个可以核实的事实。",
+        "en": "Allow room for intuition and name one verifiable fact."
+      }
+    },
+    {
+      "ids": [
+        31,
+        4
+      ],
+      "title": {
+        "zh": "责任与结构",
+        "en": "Duty and structure"
+      },
+      "prompt": {
+        "zh": "哪些负担来自规则不清？试着明确分工，而不是继续独自承担。",
+        "en": "Which burdens come from unclear rules? Clarify ownership before taking on more."
+      }
+    },
+    {
+      "ids": [
+        16,
+        17
+      ],
+      "title": {
+        "zh": "变化与修复",
+        "en": "Disruption and renewal"
+      },
+      "prompt": {
+        "zh": "先确认什么发生了变化，再找一个仍然可靠的支点。",
+        "en": "Name what changed and identify one support still available."
+      }
+    },
+    {
+      "ids": [
+        58,
+        53
+      ],
+      "title": {
+        "zh": "担忧与休整",
+        "en": "Worry and recovery"
+      },
+      "prompt": {
+        "zh": "先给反复思虑设一个暂停点，休息后再看原问题。",
+        "en": "Pause rumination and revisit the question after a break."
+      }
+    },
+    {
+      "ids": [
+        42,
+        1
+      ],
+      "title": {
+        "zh": "选择与资源",
+        "en": "Options and resources"
+      },
+      "prompt": {
+        "zh": "从众多设想里挑一个手头已有条件验证的。",
+        "en": "Pick an option you can test with resources already available."
+      }
+    },
+    {
+      "ids": [
+        70,
+        71
+      ],
+      "title": {
+        "zh": "等待与精进",
+        "en": "Patience and practice"
+      },
+      "prompt": {
+        "zh": "设一个复盘日期，在此之前只改进一项技能。",
+        "en": "Set a review date and improve just one skill before then."
+      }
+    },
+    {
+      "ids": [
+        15,
+        8
+      ],
+      "title": {
+        "zh": "惯性与力量",
+        "en": "Habit and courage"
+      },
+      "prompt": {
+        "zh": "识别最容易重复旧习的场景，准备一个温和的替代动作。",
+        "en": "Identify a trigger and prepare a kinder alternative."
+      }
+    },
+    {
+      "ids": [
+        13,
+        0
+      ],
+      "title": {
+        "zh": "结束与尝试",
+        "en": "Ending and beginning"
+      },
+      "prompt": {
+        "zh": "开始新尝试前，还有哪件旧事需要收尾？",
+        "en": "What needs closure before you start experimenting?"
+      }
+    }
+  ],
+  "suits": [
+    "fire",
+    "water",
+    "air",
+    "earth"
+  ],
+  "elements": {
+    "fire+fire": {
+      "title": {
+        "zh": "火 · 动力叠加",
+        "en": "Fire · momentum"
+      },
+      "prompt": {
+        "zh": "两股行动力要放在同一个目标上，还是分先后？",
+        "en": "Which effort deserves to go first?"
+      }
+    },
+    "water+water": {
+      "title": {
+        "zh": "水 · 感受呼应",
+        "en": "Water · feelings"
+      },
+      "prompt": {
+        "zh": "哪些感受来自当下，哪些来自过去的记忆？",
+        "en": "Which feelings belong to now, and which to memory?"
+      }
+    },
+    "air+air": {
+      "title": {
+        "zh": "风 · 观点交锋",
+        "en": "Air · ideas"
+      },
+      "prompt": {
+        "zh": "把已经核实的事实和仍在推测的部分分开。",
+        "en": "Separate verified facts from assumptions."
+      }
+    },
+    "earth+earth": {
+      "title": {
+        "zh": "土 · 资源配置",
+        "en": "Earth · resources"
+      },
+      "prompt": {
+        "zh": "把两边的时间、成本和回报写下来比较。",
+        "en": "Compare time, costs and returns on both sides."
+      }
+    },
+    "fire+water": {
+      "title": {
+        "zh": "火与水 · 节奏差异",
+        "en": "Fire and water · pacing"
+      },
+      "prompt": {
+        "zh": "行动的速度是否给感受留下了足够的空间？",
+        "en": "Does the pace of action leave room for feelings?"
+      }
+    },
+    "air+earth": {
+      "title": {
+        "zh": "风与土 · 想法落地",
+        "en": "Air and earth · feasibility"
+      },
+      "prompt": {
+        "zh": "用一次小规模试验，看看设想是否符合现实条件。",
+        "en": "Test an idea against real constraints with a small trial."
+      }
+    },
+    "air+fire": {
+      "title": {
+        "zh": "火与风 · 方向",
+        "en": "Fire and air · direction"
+      },
+      "prompt": {
+        "zh": "选择一条最值得验证的想法，给它一个具体行动。",
+        "en": "Turn one idea into a concrete experiment."
+      }
+    },
+    "earth+water": {
+      "title": {
+        "zh": "水与土 · 照顾",
+        "en": "Water and earth · care"
+      },
+      "prompt": {
+        "zh": "哪一种实际支持能回应这份感受？",
+        "en": "What practical support could meet this emotional need?"
+      }
+    },
+    "earth+fire": {
+      "title": {
+        "zh": "火与土 · 执行",
+        "en": "Fire and earth · execution"
+      },
+      "prompt": {
+        "zh": "在现有时间和预算下，你能先完成哪一步？",
+        "en": "What fits the time and budget available?"
+      }
+    },
+    "air+water": {
+      "title": {
+        "zh": "水与风 · 表达",
+        "en": "Water and air · expression"
+      },
+      "prompt": {
+        "zh": "先说感受，再说观察到的事实，看看两者是否一致。",
+        "en": "Name a feeling and an observation. Do they agree?"
+      }
+    }
+  }
+}

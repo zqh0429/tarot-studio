@@ -1,0 +1,1412 @@
+{
+  "book": "The Pictorial Key to the Tarot",
+  "author": "A. E. Waite",
+  "edition": "Sacred Texts web capture, 135 PDF pages, 1-based",
+  "type": "Selected meanings paraphrased for comparison, not quotations or predictions",
+  "cards": [
+    {
+      "id": 0,
+      "en": "The Fool",
+      "zh": "愚人",
+      "image_text_page": 47,
+      "upright": {
+        "zh": "轻率放纵，热情可能失控",
+        "en": "Excess can turn enthusiasm into folly",
+        "pdf_page": 111,
+        "section": "3.3"
+      },
+      "reversed": {
+        "zh": "疏忽或心不在焉，也指冷漠",
+        "en": "Inattention can shade into indifference",
+        "pdf_page": 111,
+        "section": "3.3"
+      }
+    },
+    {
+      "id": 1,
+      "en": "The Magician",
+      "zh": "魔术师",
+      "image_text_page": 27,
+      "upright": {
+        "zh": "手腕与意志，也伴有损失的可能",
+        "en": "Skill and will coexist with the risk of loss",
+        "pdf_page": 110,
+        "section": "3.3"
+      },
+      "reversed": {
+        "zh": "内心不安或名誉受损",
+        "en": "Unease or a blow to reputation",
+        "pdf_page": 110,
+        "section": "3.3"
+      }
+    },
+    {
+      "id": 2,
+      "en": "The High Priestess",
+      "zh": "女祭司",
+      "image_text_page": 28,
+      "upright": {
+        "zh": "尚未揭开的秘密，沉默与智慧",
+        "en": "Wisdom in silence while a secret remains veiled",
+        "pdf_page": 110,
+        "section": "3.3"
+      },
+      "reversed": {
+        "zh": "热情强烈，见识却可能流于表面",
+        "en": "Strong feelings may outstrip understanding",
+        "pdf_page": 110,
+        "section": "3.3"
+      }
+    },
+    {
+      "id": 3,
+      "en": "The Empress",
+      "zh": "皇后",
+      "image_text_page": 29,
+      "upright": {
+        "zh": "创造力与主动性，也有未明之处",
+        "en": "Initiative and fertility alongside uncertainty",
+        "pdf_page": 110,
+        "section": "3.3"
+      },
+      "reversed": {
+        "zh": "疑团解开，另有摇摆不定之说",
+        "en": "A puzzle clears, though another reading suggests wavering",
+        "pdf_page": 110,
+        "section": "3.3"
+      }
+    },
+    {
+      "id": 4,
+      "en": "The Emperor",
+      "zh": "皇帝",
+      "image_text_page": 30,
+      "upright": {
+        "zh": "权威带来秩序与保护",
+        "en": "Authority provides stability and protection",
+        "pdf_page": 110,
+        "section": "3.3"
+      },
+      "reversed": {
+        "zh": "仁慈与体谅，亦可能受阻",
+        "en": "Compassion on one reading, obstruction on another",
+        "pdf_page": 110,
+        "section": "3.3"
+      }
+    },
+    {
+      "id": 5,
+      "en": "The Hierophant",
+      "zh": "教皇",
+      "image_text_page": 31,
+      "upright": {
+        "zh": "结合与承诺也可能形成束缚",
+        "en": "An alliance may also bind those who enter it",
+        "pdf_page": 110,
+        "section": "3.3"
+      },
+      "reversed": {
+        "zh": "人际和睦，但迁就可能过度",
+        "en": "Social harmony may tip into overindulgence",
+        "pdf_page": 110,
+        "section": "3.3"
+      }
+    },
+    {
+      "id": 6,
+      "en": "The Lovers",
+      "zh": "恋人",
+      "image_text_page": 32,
+      "upright": {
+        "zh": "吸引与爱，经历考验后走到一起",
+        "en": "Affection and attraction after trials",
+        "pdf_page": 110,
+        "section": "3.3"
+      },
+      "reversed": {
+        "zh": "计划失当或结合受阻",
+        "en": "An ill-conceived plan or a union frustrated",
+        "pdf_page": 110,
+        "section": "3.3"
+      }
+    },
+    {
+      "id": 7,
+      "en": "The Chariot",
+      "zh": "战车",
+      "image_text_page": 33,
+      "upright": {
+        "zh": "援助与胜利，也可能卷入争斗",
+        "en": "Support and victory can accompany conflict",
+        "pdf_page": 110,
+        "section": "3.3"
+      },
+      "reversed": {
+        "zh": "争执升级或落败",
+        "en": "A dispute escalates or ends in defeat",
+        "pdf_page": 110,
+        "section": "3.3"
+      }
+    },
+    {
+      "id": 8,
+      "en": "Strength",
+      "zh": "力量",
+      "image_text_page": 34,
+      "upright": {
+        "zh": "以勇气和气度促成行动",
+        "en": "Courage and generosity give force to action",
+        "pdf_page": 110,
+        "section": "3.3"
+      },
+      "reversed": {
+        "zh": "滥用力量引发不和，也指软弱",
+        "en": "Misused power, discord or weakness",
+        "pdf_page": 110,
+        "section": "3.3"
+      }
+    },
+    {
+      "id": 9,
+      "en": "The Hermit",
+      "zh": "隐士",
+      "image_text_page": 35,
+      "upright": {
+        "zh": "审慎之外，也有隐瞒与背叛的解释",
+        "en": "Prudence, with an alternative warning about deceit",
+        "pdf_page": 110,
+        "section": "3.3"
+      },
+      "reversed": {
+        "zh": "畏惧之下掩饰或过分谨慎",
+        "en": "Fear prompts concealment or excessive caution",
+        "pdf_page": 110,
+        "section": "3.3"
+      }
+    },
+    {
+      "id": 10,
+      "en": "Wheel of Fortune",
+      "zh": "命运之轮",
+      "image_text_page": 36,
+      "upright": {
+        "zh": "际遇转佳，取得成就或晋升",
+        "en": "Fortune favours advancement",
+        "pdf_page": 110,
+        "section": "3.3"
+      },
+      "reversed": {
+        "zh": "增加与富足，甚至过剩",
+        "en": "Growth may spill over into excess",
+        "pdf_page": 110,
+        "section": "3.3"
+      }
+    },
+    {
+      "id": 11,
+      "en": "Justice",
+      "zh": "正义",
+      "image_text_page": 37,
+      "upright": {
+        "zh": "公正、诚信与应得的胜利",
+        "en": "Integrity and a fair outcome",
+        "pdf_page": 110,
+        "section": "3.3"
+      },
+      "reversed": {
+        "zh": "偏见、苛刻或纠纷复杂化",
+        "en": "Bias, harsh judgment or tangled disputes",
+        "pdf_page": 110,
+        "section": "3.3"
+      }
+    },
+    {
+      "id": 12,
+      "en": "The Hanged Man",
+      "zh": "倒吊人",
+      "image_text_page": 38,
+      "upright": {
+        "zh": "在考验与牺牲中体现洞察力",
+        "en": "Discernment in a time of trial or sacrifice",
+        "pdf_page": 110,
+        "section": "3.3"
+      },
+      "reversed": {
+        "zh": "自利，也可指群体或公共事务",
+        "en": "Self-interest or matters of the collective",
+        "pdf_page": 110,
+        "section": "3.3"
+      }
+    },
+    {
+      "id": 13,
+      "en": "Death",
+      "zh": "死神",
+      "image_text_page": 39,
+      "upright": {
+        "zh": "结束、毁损与失去",
+        "en": "An ending marked by loss or dissolution",
+        "pdf_page": 110,
+        "section": "3.3"
+      },
+      "reversed": {
+        "zh": "停滞麻木，期待落空",
+        "en": "Inertia or a hope extinguished",
+        "pdf_page": 110,
+        "section": "3.3"
+      }
+    },
+    {
+      "id": 14,
+      "en": "Temperance",
+      "zh": "节制",
+      "image_text_page": 40,
+      "upright": {
+        "zh": "适度用度，妥善调配和协调",
+        "en": "Careful management and measured compromise",
+        "pdf_page": 110,
+        "section": "3.3"
+      },
+      "reversed": {
+        "zh": "利益冲突、组合不当，也涉及宗教事务",
+        "en": "Competing interests, poor fit or religious affairs",
+        "pdf_page": 110,
+        "section": "3.3"
+      }
+    },
+    {
+      "id": 15,
+      "en": "The Devil",
+      "zh": "恶魔",
+      "image_text_page": 41,
+      "upright": {
+        "zh": "强力、激烈投入或无法回避的处境",
+        "en": "Intense effort or circumstances beyond control",
+        "pdf_page": 111,
+        "section": "3.3"
+      },
+      "reversed": {
+        "zh": "软弱、狭隘与盲点",
+        "en": "Weakness and a narrowing of vision",
+        "pdf_page": 111,
+        "section": "3.3"
+      }
+    },
+    {
+      "id": 16,
+      "en": "The Tower",
+      "zh": "高塔",
+      "image_text_page": 42,
+      "upright": {
+        "zh": "意外变故令原有处境瓦解",
+        "en": "A sudden upheaval disrupts existing conditions",
+        "pdf_page": 111,
+        "section": "3.3"
+      },
+      "reversed": {
+        "zh": "冲击减轻，另有压迫和禁锢之说",
+        "en": "A milder shock, or a sense of captivity",
+        "pdf_page": 111,
+        "section": "3.3"
+      }
+    },
+    {
+      "id": 17,
+      "en": "The Star",
+      "zh": "星星",
+      "image_text_page": 43,
+      "upright": {
+        "zh": "一种说法是失去和匮乏，另一种是希望",
+        "en": "Loss and deprivation contrast with a reading of hope",
+        "pdf_page": 111,
+        "section": "3.3"
+      },
+      "reversed": {
+        "zh": "傲慢或无力感",
+        "en": "Pride or a lack of agency",
+        "pdf_page": 111,
+        "section": "3.3"
+      }
+    },
+    {
+      "id": 18,
+      "en": "The Moon",
+      "zh": "月亮",
+      "image_text_page": 44,
+      "upright": {
+        "zh": "隐蔽的风险、误判和欺瞒",
+        "en": "Hidden risks make deception and error salient",
+        "pdf_page": 111,
+        "section": "3.3"
+      },
+      "reversed": {
+        "zh": "反复不定，误判或欺瞒程度较轻",
+        "en": "Instability, with less severe confusion or deceit",
+        "pdf_page": 111,
+        "section": "3.3"
+      }
+    },
+    {
+      "id": 19,
+      "en": "The Sun",
+      "zh": "太阳",
+      "image_text_page": 45,
+      "upright": {
+        "zh": "现实生活的满足和婚姻喜悦",
+        "en": "Everyday contentment and joy in marriage",
+        "pdf_page": 111,
+        "section": "3.3"
+      },
+      "reversed": {
+        "zh": "喜悦仍在，但程度较轻",
+        "en": "The same happiness in a quieter form",
+        "pdf_page": 111,
+        "section": "3.3"
+      }
+    },
+    {
+      "id": 20,
+      "en": "Judgement",
+      "zh": "审判",
+      "image_text_page": 46,
+      "upright": {
+        "zh": "处境改变、更新或结果显现",
+        "en": "A change of position, renewal or an outcome",
+        "pdf_page": 111,
+        "section": "3.3"
+      },
+      "reversed": {
+        "zh": "犹疑软弱，也可指权衡和裁定",
+        "en": "Hesitation, or a period of deliberation and decision",
+        "pdf_page": 111,
+        "section": "3.3"
+      }
+    },
+    {
+      "id": 21,
+      "en": "The World",
+      "zh": "世界",
+      "image_text_page": 48,
+      "upright": {
+        "zh": "成就与回报，也指远行或迁居",
+        "en": "Reward and success, sometimes travel or relocation",
+        "pdf_page": 111,
+        "section": "3.3"
+      },
+      "reversed": {
+        "zh": "固定不变，甚至停滞",
+        "en": "Permanence that can become stagnation",
+        "pdf_page": 111,
+        "section": "3.3"
+      }
+    },
+    {
+      "id": 22,
+      "en": "Ace of Wands",
+      "zh": "权杖王牌",
+      "image_text_page": 67,
+      "upright": {
+        "zh": "发起创造、开拓事业",
+        "en": "Creative invention and a new enterprise",
+        "pdf_page": 67,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "走向衰退或失去成果",
+        "en": "Decline or loss of what was built",
+        "pdf_page": 67,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 23,
+      "en": "Two of Wands",
+      "zh": "权杖二",
+      "image_text_page": 66,
+      "upright": {
+        "zh": "财富与显赫，另说是置身富足仍感悲伤",
+        "en": "Splendour contrasts with sorrow amid plenty",
+        "pdf_page": 66,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "惊奇与激动，也可能不安",
+        "en": "Surprise may bring delight or alarm",
+        "pdf_page": 66,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 24,
+      "en": "Three of Wands",
+      "zh": "权杖三",
+      "image_text_page": 65,
+      "upright": {
+        "zh": "已有根基，适合拓展事业与合作",
+        "en": "Established strength supports enterprise and cooperation",
+        "pdf_page": 65,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "困境结束，逆势暂缓",
+        "en": "An end or pause in hardship",
+        "pdf_page": 65,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 25,
+      "en": "Four of Wands",
+      "zh": "权杖四",
+      "image_text_page": 64,
+      "upright": {
+        "zh": "安居、和谐与圆满",
+        "en": "A settled home and shared harmony",
+        "pdf_page": 64,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "仍然偏向繁荣与欢庆",
+        "en": "Prosperity and celebration remain",
+        "pdf_page": 64,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 26,
+      "en": "Five of Wands",
+      "zh": "权杖五",
+      "image_text_page": 63,
+      "upright": {
+        "zh": "模拟争斗，也指现实竞争",
+        "en": "Playful rivalry or real competition",
+        "pdf_page": 63,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "争端与欺瞒",
+        "en": "Disputes complicated by trickery",
+        "pdf_page": 63,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 27,
+      "en": "Six of Wands",
+      "zh": "权杖六",
+      "image_text_page": 62,
+      "upright": {
+        "zh": "胜利、佳音或愿望成真",
+        "en": "Good news or a hope fulfilled",
+        "pdf_page": 62,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "担忧、背信或漫长拖延",
+        "en": "Fear, disloyalty or a long delay",
+        "pdf_page": 62,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 28,
+      "en": "Seven of Wands",
+      "zh": "权杖七",
+      "image_text_page": 61,
+      "upright": {
+        "zh": "处于有利位置，勇于应对挑战",
+        "en": "Standing firm with an advantage",
+        "pdf_page": 61,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "焦虑困惑，迟疑难决",
+        "en": "Anxiety clouds a decision",
+        "pdf_page": 61,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 29,
+      "en": "Eight of Wands",
+      "zh": "权杖八",
+      "image_text_page": 60,
+      "upright": {
+        "zh": "事务迅速推进，接近目标",
+        "en": "Swift movement towards a goal",
+        "pdf_page": 60,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "嫉妒和内部争执",
+        "en": "Jealousy fuels internal disputes",
+        "pdf_page": 60,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 30,
+      "en": "Nine of Wands",
+      "zh": "权杖九",
+      "image_text_page": 59,
+      "upright": {
+        "zh": "迎击压力的韧性，也有拖延之意",
+        "en": "Resolve under pressure, sometimes delay",
+        "pdf_page": 59,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "逆境中的重重障碍",
+        "en": "Obstacles amid adversity",
+        "pdf_page": 59,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 31,
+      "en": "Ten of Wands",
+      "zh": "权杖十",
+      "image_text_page": 58,
+      "upright": {
+        "zh": "负担沉重，连成功也可能成为压力",
+        "en": "Even success may become a burden",
+        "pdf_page": 58,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "阻力与暗中纠葛",
+        "en": "Resistance and intrigue",
+        "pdf_page": 58,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 32,
+      "en": "Page of Wands",
+      "zh": "权杖侍从",
+      "image_text_page": 57,
+      "upright": {
+        "zh": "忠实的来信者或传递消息的人",
+        "en": "A loyal messenger or admirer",
+        "pdf_page": 57,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "不利消息或难下决断",
+        "en": "Unwelcome news or hesitation",
+        "pdf_page": 57,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 33,
+      "en": "Knight of Wands",
+      "zh": "权杖骑士",
+      "image_text_page": 56,
+      "upright": {
+        "zh": "出发、离开或迁徙",
+        "en": "Departure or moving away",
+        "pdf_page": 56,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "分裂与行程中断",
+        "en": "A break in continuity or a falling out",
+        "pdf_page": 56,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 34,
+      "en": "Queen of Wands",
+      "zh": "权杖王后",
+      "image_text_page": 55,
+      "upright": {
+        "zh": "热心真诚，待人亲切",
+        "en": "Warmth, sincerity and affection",
+        "pdf_page": 55,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "节俭且乐于帮忙，也有其他读法",
+        "en": "Practical help and thrift in one reading",
+        "pdf_page": 55,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 35,
+      "en": "King of Wands",
+      "zh": "权杖国王",
+      "image_text_page": 54,
+      "upright": {
+        "zh": "诚恳友善，重视信义",
+        "en": "A friendly presence with a strong sense of honour",
+        "pdf_page": 54,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "善意与严格并存",
+        "en": "Kindness tempered by severity",
+        "pdf_page": 54,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 36,
+      "en": "Ace of Cups",
+      "zh": "圣杯王牌",
+      "image_text_page": 81,
+      "upright": {
+        "zh": "真情带来的滋养与喜悦",
+        "en": "Joy and nourishment from sincere feeling",
+        "pdf_page": 81,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "情感失真，局面变动不稳",
+        "en": "Insincerity or fluctuating conditions",
+        "pdf_page": 81,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 37,
+      "en": "Two of Cups",
+      "zh": "圣杯二",
+      "image_text_page": 80,
+      "upright": {
+        "zh": "相互吸引，友情与亲密结合",
+        "en": "Mutual affection brings friendship or union",
+        "pdf_page": 80,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "补充条目仅提到强烈的情感",
+        "en": "The supplementary entry points to passion",
+        "pdf_page": 113,
+        "section": "3.4"
+      }
+    },
+    {
+      "id": 38,
+      "en": "Three of Cups",
+      "zh": "圣杯三",
+      "image_text_page": 79,
+      "upright": {
+        "zh": "事情圆满收尾，众人欢庆",
+        "en": "A shared celebration of completion",
+        "pdf_page": 79,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "迅速办结，也可指过度享乐",
+        "en": "Swift completion or excessive indulgence",
+        "pdf_page": 79,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 39,
+      "en": "Four of Cups",
+      "zh": "圣杯四",
+      "image_text_page": 78,
+      "upright": {
+        "zh": "厌倦现状，难以接受眼前的给予",
+        "en": "Weariness makes an offering hard to welcome",
+        "pdf_page": 78,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "新见闻或新关系",
+        "en": "New lessons or fresh connections",
+        "pdf_page": 78,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 40,
+      "en": "Five of Cups",
+      "zh": "圣杯五",
+      "image_text_page": 77,
+      "upright": {
+        "zh": "损失之中仍有保留，所得不及预期",
+        "en": "Something remains after a disappointing loss",
+        "pdf_page": 77,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "回归、结盟，也有计划不实之说",
+        "en": "Return or alliance, sometimes a doubtful plan",
+        "pdf_page": 77,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 41,
+      "en": "Six of Cups",
+      "zh": "圣杯六",
+      "image_text_page": 76,
+      "upright": {
+        "zh": "回忆过去，重温童年经历",
+        "en": "Revisiting the past and childhood memories",
+        "pdf_page": 76,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "面向未来与更新",
+        "en": "Renewal and what lies ahead",
+        "pdf_page": 76,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 42,
+      "en": "Seven of Cups",
+      "zh": "圣杯七",
+      "image_text_page": 75,
+      "upright": {
+        "zh": "想象带来丰富图景，却难以持久",
+        "en": "Imagination offers visions with little permanence",
+        "pdf_page": 75,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "愿望凝聚成决心和计划",
+        "en": "Desire becomes a definite plan",
+        "pdf_page": 75,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 43,
+      "en": "Eight of Cups",
+      "zh": "圣杯八",
+      "image_text_page": 74,
+      "upright": {
+        "zh": "原先看重的事逐渐淡出",
+        "en": "A once important matter loses significance",
+        "pdf_page": 74,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "欢宴与强烈的喜悦",
+        "en": "Celebration and abundant joy",
+        "pdf_page": 74,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 44,
+      "en": "Nine of Cups",
+      "zh": "圣杯九",
+      "image_text_page": 73,
+      "upright": {
+        "zh": "和睦、身心舒适与满足",
+        "en": "Comfort and satisfaction in harmony",
+        "pdf_page": 73,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "一说真诚与自由，解释并不统一",
+        "en": "Honesty and freedom in one of several accounts",
+        "pdf_page": 73,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 45,
+      "en": "Ten of Cups",
+      "zh": "圣杯十",
+      "image_text_page": 72,
+      "upright": {
+        "zh": "内心安宁，爱与友谊圆满",
+        "en": "Emotional peace in love and friendship",
+        "pdf_page": 72,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "表面平静下的愤慨或冲突",
+        "en": "False calm or an outburst of anger",
+        "pdf_page": 72,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 46,
+      "en": "Page of Cups",
+      "zh": "圣杯侍从",
+      "image_text_page": 71,
+      "upright": {
+        "zh": "乐于效劳，传来消息",
+        "en": "A willing helper or a message",
+        "pdf_page": 71,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "依恋、诱惑或受骗",
+        "en": "Attachment, temptation or deception",
+        "pdf_page": 71,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 47,
+      "en": "Knight of Cups",
+      "zh": "圣杯骑士",
+      "image_text_page": 70,
+      "upright": {
+        "zh": "来访、邀约或提出建议",
+        "en": "An approach, invitation or proposal",
+        "pdf_page": 70,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "用手段误导他人",
+        "en": "An offer clouded by deception",
+        "pdf_page": 70,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 48,
+      "en": "Queen of Cups",
+      "zh": "圣杯王后",
+      "image_text_page": 69,
+      "upright": {
+        "zh": "真挚投入，愿意为人付出",
+        "en": "Devotion expressed through service",
+        "pdf_page": 69,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "说法不一，从善意到不可信赖",
+        "en": "Readings range from kindness to unreliability",
+        "pdf_page": 69,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 49,
+      "en": "King of Cups",
+      "zh": "圣杯国王",
+      "image_text_page": 68,
+      "upright": {
+        "zh": "承担责任的专业人士，关怀他人",
+        "en": "A responsible professional with a helpful disposition",
+        "pdf_page": 68,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "两面行事，借权谋私",
+        "en": "Double dealing or exploitation",
+        "pdf_page": 68,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 50,
+      "en": "Ace of Swords",
+      "zh": "宝剑王牌",
+      "image_text_page": 95,
+      "upright": {
+        "zh": "强力取胜，容易走向极端",
+        "en": "A decisive victory with a tendency to excess",
+        "pdf_page": 95,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "同样的强势可能带来不良后果",
+        "en": "Forceful action with damaging consequences",
+        "pdf_page": 95,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 51,
+      "en": "Two of Swords",
+      "zh": "宝剑二",
+      "image_text_page": 94,
+      "upright": {
+        "zh": "对峙中保持脆弱的和谐，也可指友谊",
+        "en": "A guarded truce, sometimes friendship",
+        "pdf_page": 94,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "虚假、两面行事或失信",
+        "en": "Deceit or a breach of loyalty",
+        "pdf_page": 94,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 52,
+      "en": "Three of Swords",
+      "zh": "宝剑三",
+      "image_text_page": 93,
+      "upright": {
+        "zh": "分离、延误或关系破裂",
+        "en": "Separation, delay or rupture",
+        "pdf_page": 93,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "混乱、误判或分心",
+        "en": "Confusion or errors of judgment",
+        "pdf_page": 93,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 53,
+      "en": "Four of Swords",
+      "zh": "宝剑四",
+      "image_text_page": 92,
+      "upright": {
+        "zh": "退隐独处，保持警觉",
+        "en": "Withdrawal for solitude and vigilance",
+        "pdf_page": 92,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "谨慎管理，节约资源",
+        "en": "Prudent management and thrift",
+        "pdf_page": 92,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 54,
+      "en": "Five of Swords",
+      "zh": "宝剑五",
+      "image_text_page": 91,
+      "upright": {
+        "zh": "损失、屈辱或名誉受损",
+        "en": "A loss of standing or honour",
+        "pdf_page": 91,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "延续正位的失落，也涉及哀悼",
+        "en": "The same loss, with a theme of mourning",
+        "pdf_page": 91,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 55,
+      "en": "Six of Swords",
+      "zh": "宝剑六",
+      "image_text_page": 90,
+      "upright": {
+        "zh": "水路旅行，寻找途径或执行委托",
+        "en": "A passage by water or an errand",
+        "pdf_page": 90,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "公开表态或坦白",
+        "en": "A statement made openly",
+        "pdf_page": 90,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 56,
+      "en": "Seven of Swords",
+      "zh": "宝剑七",
+      "image_text_page": 89,
+      "upright": {
+        "zh": "谋划与尝试，也可能计划落空",
+        "en": "A hopeful attempt that may come to nothing",
+        "pdf_page": 89,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "忠告与流言两种读法并存",
+        "en": "Advice on one reading, gossip on another",
+        "pdf_page": 89,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 57,
+      "en": "Eight of Swords",
+      "zh": "宝剑八",
+      "image_text_page": 88,
+      "upright": {
+        "zh": "危机与受制，坏消息带来压力",
+        "en": "Bad news and constrained power during a crisis",
+        "pdf_page": 88,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "不安、阻力或背叛",
+        "en": "Unease, opposition or betrayal",
+        "pdf_page": 88,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 58,
+      "en": "Nine of Swords",
+      "zh": "宝剑九",
+      "image_text_page": 87,
+      "upright": {
+        "zh": "失望、挫败或拖延",
+        "en": "Disappointment, failure or delay",
+        "pdf_page": 87,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "疑虑和有缘由的担忧",
+        "en": "Doubt or well-founded apprehension",
+        "pdf_page": 87,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 59,
+      "en": "Ten of Swords",
+      "zh": "宝剑十",
+      "image_text_page": 86,
+      "upright": {
+        "zh": "深重痛苦与悲伤",
+        "en": "A moment of acute sorrow",
+        "pdf_page": 86,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "暂时的优势或成果",
+        "en": "A short-lived gain",
+        "pdf_page": 86,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 60,
+      "en": "Page of Swords",
+      "zh": "宝剑侍从",
+      "image_text_page": 85,
+      "upright": {
+        "zh": "警觉观察，审视细节",
+        "en": "Vigilant scrutiny and oversight",
+        "pdf_page": 85,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "意外暴露准备不足",
+        "en": "Surprise finds one unprepared",
+        "pdf_page": 85,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 61,
+      "en": "Knight of Swords",
+      "zh": "宝剑骑士",
+      "image_text_page": 84,
+      "upright": {
+        "zh": "勇于防卫，也可能陷入敌对",
+        "en": "Skilled defence can turn into hostility",
+        "pdf_page": 84,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "轻率或力有不逮",
+        "en": "Rash action or inadequate ability",
+        "pdf_page": 84,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 62,
+      "en": "Queen of Swords",
+      "zh": "宝剑王后",
+      "image_text_page": 83,
+      "upright": {
+        "zh": "离别、孤独和悲伤",
+        "en": "Grief associated with absence or separation",
+        "pdf_page": 83,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "偏执、恶意与伪装",
+        "en": "Prejudice or ill will hidden by pretence",
+        "pdf_page": 83,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 63,
+      "en": "King of Swords",
+      "zh": "宝剑国王",
+      "image_text_page": 82,
+      "upright": {
+        "zh": "判断、权威与执行能力",
+        "en": "Authority to judge and act",
+        "pdf_page": 82,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "严酷、背信或恶意",
+        "en": "Cruelty or betrayal of trust",
+        "pdf_page": 82,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 64,
+      "en": "Ace of Pentacles",
+      "zh": "星币王牌",
+      "image_text_page": 109,
+      "upright": {
+        "zh": "满足、喜悦和物质收获",
+        "en": "Fulfilment and tangible prosperity",
+        "pdf_page": 109,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "财富的阴暗面或不利消息",
+        "en": "The downside of wealth or troubling news",
+        "pdf_page": 109,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 65,
+      "en": "Two of Pentacles",
+      "zh": "星币二",
+      "image_text_page": 108,
+      "upright": {
+        "zh": "轻松娱乐与应付困难并存",
+        "en": "Playfulness alongside practical obstacles",
+        "pdf_page": 108,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "勉强装出愉悦，也与文字消息有关",
+        "en": "Forced cheer or written messages",
+        "pdf_page": 108,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 66,
+      "en": "Three of Pentacles",
+      "zh": "星币三",
+      "image_text_page": 107,
+      "upright": {
+        "zh": "专门技艺与受到认可的工作",
+        "en": "Skilled work and recognition",
+        "pdf_page": 107,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "平庸表现或琐碎心态",
+        "en": "Mediocre work or petty concerns",
+        "pdf_page": 107,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 67,
+      "en": "Four of Pentacles",
+      "zh": "星币四",
+      "image_text_page": 106,
+      "upright": {
+        "zh": "紧守财物，也可指馈赠或继承",
+        "en": "Holding possessions close, or receiving an inheritance",
+        "pdf_page": 106,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "延迟与阻碍",
+        "en": "Delay and resistance",
+        "pdf_page": 106,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 68,
+      "en": "Five of Pentacles",
+      "zh": "星币五",
+      "image_text_page": 105,
+      "upright": {
+        "zh": "物质困难，另有亲密情谊的读法",
+        "en": "Material hardship, alternatively close companionship",
+        "pdf_page": 105,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "混乱、失序与不和",
+        "en": "Disorder and discord",
+        "pdf_page": 105,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 69,
+      "en": "Six of Pentacles",
+      "zh": "星币六",
+      "image_text_page": 104,
+      "upright": {
+        "zh": "礼物、资助或当下的满足",
+        "en": "A gift or the pleasure of giving",
+        "pdf_page": 104,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "贪求、眼红与幻想",
+        "en": "Envy or an illusory desire",
+        "pdf_page": 104,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 70,
+      "en": "Seven of Pentacles",
+      "zh": "星币七",
+      "image_text_page": 103,
+      "upright": {
+        "zh": "多与金钱和交易有关，另有争执之说",
+        "en": "Trade and money, with a competing reading of quarrels",
+        "pdf_page": 103,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "为钱财问题感到焦虑",
+        "en": "Concern about money",
+        "pdf_page": 103,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 71,
+      "en": "Eight of Pentacles",
+      "zh": "星币八",
+      "image_text_page": 102,
+      "upright": {
+        "zh": "通过工作和实践磨炼技艺",
+        "en": "Skill developed through practical work",
+        "pdf_page": 102,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "虚荣或贪求使努力偏离目标",
+        "en": "Vanity or greed distorts ambition",
+        "pdf_page": 102,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 72,
+      "en": "Nine of Pentacles",
+      "zh": "星币九",
+      "image_text_page": 101,
+      "upright": {
+        "zh": "审慎行事带来安全与成就",
+        "en": "Security and achievement through prudence",
+        "pdf_page": 101,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "欺瞒使计划落空",
+        "en": "Bad faith or a failed project",
+        "pdf_page": 101,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 73,
+      "en": "Ten of Pentacles",
+      "zh": "星币十",
+      "image_text_page": 100,
+      "upright": {
+        "zh": "家族财富、家业与传承",
+        "en": "Family assets and inherited ties",
+        "pdf_page": 100,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "偶然得失，财物面临风险",
+        "en": "Chance and the possibility of loss",
+        "pdf_page": 100,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 74,
+      "en": "Page of Pentacles",
+      "zh": "星币侍从",
+      "image_text_page": 99,
+      "upright": {
+        "zh": "潜心学习，专注思考",
+        "en": "Diligent study and reflection",
+        "pdf_page": 99,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "挥霍或不利消息",
+        "en": "Wasteful spending or adverse news",
+        "pdf_page": 99,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 75,
+      "en": "Knight of Pentacles",
+      "zh": "星币骑士",
+      "image_text_page": 98,
+      "upright": {
+        "zh": "可靠、尽责，提供实际帮助",
+        "en": "Dependable service and responsibility",
+        "pdf_page": 98,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "懒散和停滞",
+        "en": "Inactivity becomes stagnation",
+        "pdf_page": 98,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 76,
+      "en": "Queen of Pentacles",
+      "zh": "星币王后",
+      "image_text_page": 97,
+      "upright": {
+        "zh": "富足带来慷慨与安全感",
+        "en": "Generosity and security in abundance",
+        "pdf_page": 97,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "猜疑、恐惧和不信任",
+        "en": "Fear and mistrust",
+        "pdf_page": 97,
+        "section": "3.2"
+      }
+    },
+    {
+      "id": 77,
+      "en": "King of Pentacles",
+      "zh": "星币国王",
+      "image_text_page": 96,
+      "upright": {
+        "zh": "商业头脑与实际成就",
+        "en": "Practical intelligence and business success",
+        "pdf_page": 96,
+        "section": "3.2"
+      },
+      "reversed": {
+        "zh": "软弱或品行上的偏差",
+        "en": "Weakness or corruption of judgment",
+        "pdf_page": 96,
+        "section": "3.2"
+      }
+    }
+  ]
+}

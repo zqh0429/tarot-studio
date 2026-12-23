@@ -29,8 +29,11 @@ export async function makePoster(model) {
     ctx.fillStyle=color;ctx.textAlign='center';ctx.font=`${italic?'italic ':''}${size}px ${serif}`;
     ctx.fillText(text,540,y,875);
   }
-  label('ARCANA',133,69,ink,true);
-  label(`D A I L Y   T A R O T     /     ${model.date.replaceAll('-',' · ')}`,191,29,rose);
+  await document.fonts.load('84px "Great Vibes"').catch(()=>{});
+  ctx.textAlign='center';ctx.fillStyle=ink;
+  ctx.font='84px "Great Vibes", Georgia, serif';
+  ctx.fillText('Daily Tarot',540,144);
+  label(`A R C A N A     /     ${model.date.replaceAll('-',' · ')}`,191,29,rose);
   for (const [x,y] of [[80,80],[1000,80],[80,1360],[1000,1360]])star(x,y,20);
   ctx.strokeStyle='#b8866780';ctx.lineWidth=1.6;
   for(const a of [-.44,0,.44]){

@@ -3,11 +3,6 @@
 #dailyResult{position:relative;isolation:isolate;display:grid;grid-template-columns:46% 1fr;align-items:center;gap:clamp(24px,4vw,64px);max-width:970px;margin:18px auto;padding:clamp(38px,5vw,82px);border:1px solid var(--line);outline:1px solid var(--line);outline-offset:-10px;background:radial-gradient(ellipse at 30% 35%,var(--panel),var(--bg) 56%,var(--wash));box-shadow:0 22px 54px #73314112;color:var(--text)}
 #dailyResult:before,#dailyResult:after{content:'✦';position:absolute;font:22px var(--serif);color:var(--muted);top:16px;left:19px}
 #dailyResult:after{inset:auto 19px 16px auto}
-.dailyArt{position:relative;display:grid;place-items:center;isolation:isolate;min-width:0}
-.dailyArt .portrait{width:65%;max-width:250px;box-shadow:0 16px 30px #6c344530,0 0 0 5px #fffaf1;transition:transform .35s ease;animation:dailyUnveil .65s ease-out}
-.dailyArt .portrait:hover{transform:translateY(-5px)}.dailyArt .faceArt{aspect-ratio:.58;object-fit:contain;background:#fffaf1}
-.dailyHalo,.dailyHalo:before,.dailyHalo:after{position:absolute;width:110%;aspect-ratio:1.5;border:1px solid var(--line);border-radius:50%;z-index:-1;pointer-events:none}
-.dailyHalo:before,.dailyHalo:after{content:'✦';width:100%;top:0;left:0;color:var(--muted);transform:rotate(37deg);text-align:center;font:26px var(--serif)}.dailyHalo:after{transform:rotate(-37deg)}
 .dailyCopy{min-width:0;text-align:left}.dailyLabel{color:var(--gold);font:15px var(--serif);letter-spacing:.18em}
 .dailyCopy time{display:block;margin-top:8px;color:var(--muted);font:16px var(--serif)}
 .dailyCopy h2{margin:26px 0 8px;font:normal clamp(32px,4vw,52px)/1.2 var(--serif);text-wrap:balance}
@@ -19,8 +14,94 @@ body:has(#dailyPoster[open]){overflow:hidden}
 #dailyPoster header{display:flex;justify-content:space-between;align-items:center;padding:0 0 12px;border:none;gap:10px}#dailyPoster h2{font-size:1.2rem;margin:0}#posterClose{font:24px var(--serif);width:42px;height:42px;padding:0}
 #posterPreview img{display:block;max-width:100%;max-height:60dvh;width:auto;margin:auto;box-shadow:0 6px 18px #73314121}
 #posterStatus{text-align:center;color:var(--muted);font-size:.82rem;margin:14px 0}#dailyPoster .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}#dailyPoster button{min-height:42px}
-@keyframes dailyUnveil{from{transform:translateY(14px) rotate(-4deg);opacity:.1}to{transform:none;opacity:1}}
 @media(max-width:720px){#dailyResult{grid-template-columns:1fr;gap:25px;padding:38px 28px 32px;margin:0 auto}.dailyCopy{text-align:center}.dailyCopy h2{margin-top:14px}.dailyArt{width:min(85%,290px);margin:auto}.dailyArt .portrait{width:min(44vw,160px)}.dailyMessage{font-size:17px;line-height:1.65;padding-top:13px;margin:14px 0 16px}.dailyHalo{width:112%}.dailyLabel{font-size:13px}.dailyCopy time{font-size:14px}#dailyPoster{padding:10px 12px 15px}}
 
 .dailySource{font-size:.88rem;color:var(--muted);margin:-10px 0 22px}.dailySource summary{cursor:pointer;color:var(--gold);padding:6px 0}.dailySource p{margin:5px 0}.dailySource small{font-size:.78rem}
-@media(prefers-reduced-motion:reduce){.dailyArt .portrait{animation:none;transition:none}.dailyArt .portrait:hover{transform:none}}
+
+@font-face {
+  font-family:"Great Vibes";
+  src:url("../../vendor/great-vibes.woff2") format("woff2");
+  font-display:swap;
+}
+#dailyView {--script:"Great Vibes","Snell Roundhand",cursive;--reading:"Kaiti SC","STKaiti","Songti SC","Noto Serif CJK SC",serif}
+#dailyResult {scroll-margin-top:12px;overflow:hidden}
+.dailyArt {position:relative;isolation:isolate;display:grid;place-items:center;min-width:0;perspective:1000px}
+.dailyArt::after {
+  content:"";position:absolute;bottom:-9%;width:67%;height:9%;z-index:-1;
+  background:radial-gradient(ellipse,#35102740,transparent 68%);animation:breathe 5s ease-in-out infinite alternate;
+}
+.dailyFloat {width:59%;max-width:228px;transform-style:preserve-3d;animation:levitate 5s ease-in-out infinite alternate}
+.dailyArt .portrait {
+  display:block;position:relative;width:100%;max-width:none;
+  transform:rotateX(var(--rx,3deg)) rotateY(var(--ry,-5deg)) rotateZ(-2deg);
+  transition:transform .38s ease-out;box-shadow:0 0 0 4px #fffcf2,2px 4px 0 5px #cda67b,5px 16px 33px #38112342;
+  border-radius:6px;overflow:hidden;background:#fffcf2;
+}
+.dailyArt .portrait:after {content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(116deg,transparent 35%,#fff6d740 50%,transparent 65%) 100% 0/300% 100%;animation:glint 10s ease-in-out infinite}
+.dailyArt .faceArt {aspect-ratio:18/31;object-fit:contain}
+.skyRings {position:absolute;inset:0 -8%;pointer-events:none;z-index:-1;color:var(--gold)}
+.skyRings i {position:absolute;top:26%;left:0;width:100%;height:48%;border-radius:50%;border:1px solid var(--line);transform:rotate(-32deg)}
+.skyRings i:nth-child(2){transform:rotate(32deg)}
+.skyRings i:nth-child(3){transform:rotate(-8deg);border-style:dashed;opacity:.72}
+.skyRings b {position:absolute;offset-path:ellipse(50% 50% at 50% 50%);offset-rotate:0deg;animation:orbitStar 13s linear infinite;font:23px Georgia;text-shadow:0 0 6px var(--foil)}
+.skyRings i:nth-child(2) b {animation:orbitStar 18s linear -8s reverse infinite}
+.skyRings i:nth-child(3) b {animation-duration:21s;font-size:16px}
+.skyRings span {position:absolute;top:10%;left:13%;font:24px Georgia;animation:twinkle 2.3s ease-in-out infinite alternate}
+.skyRings span:nth-of-type(2) {top:85%;left:82%;animation-delay:-1s}
+.skyRings span:nth-of-type(3) {top:7%;left:79%;font-size:13px;animation-delay:-2s}
+.skyRings span:nth-of-type(4) {top:77%;left:8%;font-size:17px}
+@keyframes levitate {from{transform:translateY(6px) rotateZ(1deg)}to{transform:translateY(-9px) rotateZ(-1deg)}}
+@keyframes orbitStar {to{offset-distance:100%}}
+@keyframes glint {0%,70%{background-position:100% 0}100%{background-position:0 0}}
+@keyframes twinkle {from{opacity:.35;transform:scale(.67)}to{opacity:1;transform:scale(1.08)}}
+@keyframes breathe {to{transform:scale(.78);opacity:.52}}
+.dailyLabel {font:clamp(44px,5vw,63px)/1.15 var(--script);letter-spacing:0}
+#dailyResult .dailyCopy h2 {font:normal clamp(29px,3.4vw,43px)/1.3 var(--reading);margin:20px 0 8px}
+.dailyCopy time {font:15px var(--serif);letter-spacing:.06em}
+.messageBox {position:relative;margin:19px 0 14px;border-radius:9px;overflow:hidden}
+.dailyMessage {font:19px/1.65 var(--reading);margin:0;padding:12px 5px;min-height:66px;border:0;display:grid;align-items:center}
+.messageBox canvas {position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;transition:opacity .48s}
+.messageBox .rubbed {opacity:0;pointer-events:none}
+#unseal,#toCalendar,#dailyCalendar button {background:none;border:0;color:var(--gold);font:15px var(--serif);padding:10px}
+#unseal {padding:6px 0 10px;text-decoration:underline;text-underline-offset:4px}
+#toCalendar {margin-left:6px}
+.dailySource {margin:0 0 15px}
+.dailySource summary {padding:6px 0}
+#dailyCalendar {max-width:754px;margin:54px auto 22px;scroll-margin-top:12px;padding:26px clamp(12px,3vw,34px);border-top:1px solid var(--line);color:var(--text)}
+.calHeading,.calMonth {display:flex;align-items:center;justify-content:space-between}
+.calHeading h2 {font:normal clamp(23px,3vw,32px) var(--reading);margin:0}
+#dailyCalendar #calToday {border:1px solid var(--line);border-radius:22px;padding:9px 15px}
+.calMonth {margin:18px 0 9px}
+.calMonth strong {font:normal 20px var(--serif)}
+#dailyCalendar .calMonth button {font:26px Georgia;padding:4px 15px}
+.calGrid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:4px;color:var(--muted);font-size:14px}
+#calDays {margin:12px 0 16px}
+#calDays>span,#dailyCalendar #calDays button {display:flex;align-items:center;justify-content:center;min-height:48px;gap:5px;padding:4px 0;font:17px Georgia;border-radius:7px}
+#calDays>span {opacity:.62}
+#dailyCalendar #calDays button {background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+#calDays [aria-current] {outline:1px solid var(--gold);outline-offset:-1px}
+#dailyCalendar #calDays button:is(:hover,[aria-pressed=true]) {color:var(--panel);background:var(--back-ink)}
+#calDays img {width:23px;border-radius:2px}
+#calEntry:not(:empty) {background:var(--panel);padding:18px;display:grid;grid-template-columns:68px 1fr;gap:18px;align-items:center;margin-bottom:15px;border-radius:9px}
+#calEntry h3 {font:21px var(--reading);margin:6px 0}
+#calEntry p {font:16px/1.55 var(--serif);margin:0}
+#dailyCalendar small,#calEntry time {color:var(--muted);font-size:13px}
+@media(max-width:720px){
+  #dailyResult {gap:30px;padding:36px 24px 30px}
+  .dailyArt {width:min(84%,255px);margin:auto}
+  .dailyFloat {width:min(40vw,144px)}
+  .dailyLabel {font-size:40px}
+  .dailyCopy time {margin:2px 0;font-size:13px}
+  #dailyResult .dailyCopy h2 {margin-top:12px}
+  .dailyMessage {font-size:17px}
+  .messageBox {margin:12px 0 6px}
+  #dailyCalendar {margin-top:28px;padding:19px 4px}
+  .picking #dailyCalendar {padding-inline:14px}
+  #dailyCalendar #calDays button {flex-direction:column;gap:3px;font-size:15px}
+  #calDays img {width:18px}
+  #shareToday {padding:12px 18px}
+}
+@media(prefers-reduced-motion:reduce){
+  .dailyArt *,.dailyArt .portrait:after,.dailyArt:after,.messageBox canvas {animation:none;transition:none}
+  .dailyArt .portrait {transform:none}
+}

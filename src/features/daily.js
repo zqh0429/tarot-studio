@@ -6,11 +6,10 @@ import { get, put } from '../core/storage.js';
 import { cards, keywords, name, citation } from './tarot/catalog.js';
 import { showPoster } from './daily-poster.js';
 
-let cleanup;
-function dateKey() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
+import { dateKey, history, renderCalendar } from './daily-calendar.js';
+import { coverMessage } from './daily-reveal.js';
+
+let cleanup, renderedDate;
 // Original reflection prompts, indexed by stable card IDs. No questions or profile data.
 const prompts = [
   '给好奇心十分钟，试试一件从未做过的小事。|Give curiosity ten minutes. Try something new.',
@@ -98,46 +97,81 @@ export function dailyReading(p, date) {
   return {date, id:p.id, rev:p.rev, title:name(cards[p.id]), orientation:p.rev?t().reversed:t().upright,
     words, message:lead + words + tr('」。|. ') + tr(prompts[p.id]), language:lang};
 }
-function renderDaily() {
-  const date = dateKey(), data = get('daily', null);
-  const p = data?.date === date && Number.isInteger(data.card?.id) && cards[data.card.id] ? data.card : null;
+function renderDaily(){
   cleanup?.();
-  const host = $('dailyFan'), result = $('dailyResult');
-  host.hidden = !!p;
-  result.hidden = !p;
-  $('dailyView').classList.toggle('picking', !p);
-  if (!p) {
+  cleanup=null;
+  const date=dateKey(), records=history(), p=records[date];
+  renderedDate=date;
+  const host=$('dailyFan'), result=$('dailyResult');
+  host.hidden=!!p;
+  result.hidden=!p;
+  $('dailyView').classList.toggle('picking',!p);
+  renderCalendar(date,records,dailyReading);
+  if(!p){
     result.replaceChildren();
-    cleanup = mountFan(host, lang === 'en', card => {
-      const existing = get('daily', null);
-      if (existing?.date !== dateKey() || !Number.isInteger(existing.card?.id) || !cards[existing.card.id]) put('daily', {date:dateKey(),card:{id:card.id,rev:card.rev}});
+    cleanup=mountFan(host,lang==='en',card=>{
+      const key=dateKey(), all=history();
+      if(!all[key]){
+        all[key]={id:card.id,rev:!!card.rev};
+        put('dailyCards',all);
+        put('daily',{date:key,card:all[key]});
+      }
       renderDaily();
+      result.scrollIntoView({block:'start'});
     });
     return;
   }
-  cleanup = null;
   host.shadowRoot?.replaceChildren();
-  const model = dailyReading(p,date), note = citation(p);
-  const formatted = new Intl.DateTimeFormat(lang==='zh'?'zh-CN':'en-US',{year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(new Date(date+'T12:00:00'));
-  result.innerHTML = `<div class="dailyArt"><div class="dailyHalo" aria-hidden="true"></div>
-    <button class="portrait" aria-label="${tr('放大卡面|Enlarge card')}">${faceArt(p, true)}</button></div>
-    <div class="dailyCopy"><div class="dailyLabel">✦ &nbsp; DAILY TAROT</div>
-    <time datetime="${date}">${formatted}</time><h2>${esc(model.title)} <span>${esc(model.orientation)}</span></h2>
-    <div class="dailyWords">${esc(model.words)}</div>
-    <p class="dailyMessage">${esc(tr(prompts[p.id]))}</p>
-    <details class="dailySource"><summary>${tr('查看传统释义|Traditional meaning')}</summary><p>${esc(note.body)}</p><small>${esc(note.label)}</small></details>
-    <button id="shareToday" class="primary">${tr('分享今日塔罗|Share today’s card')} &nbsp; ↗</button>
-    <p class="dailyFoot">${tr('今日一牌已揭晓，明天再见。|Your card is drawn. Come back tomorrow.')}</p></div>`;
+  const model=dailyReading(p,date),note=citation(p);
+  const formatted=new Intl.DateTimeFormat(lang==='zh'?'zh-CN':'en-US',
+    {year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(new Date(date+'T12:00:00'));
+  const sealed=get('dailyOpened','')!==date;
+  result.innerHTML=`<div class="dailyArt">
+    <div class="skyRings" aria-hidden="true">
+      <i><b>✦</b></i><i><b>✧</b></i><i><b>✦</b></i>
+      <span>✧</span><span>✦</span><span>✦</span><span>✧</span>
+    </div>
+    <div class="dailyFloat"><button class="portrait" aria-label="${tr('放大卡面|Enlarge card')}">${faceArt(p,true)}</button></div>
+    </div>
+    <div class="dailyCopy">
+      <div class="dailyLabel">Daily Tarot</div>
+      <time datetime="${date}">${formatted}</time>
+      <h2>${esc(model.title)} <span>${esc(model.orientation)}</span></h2>
+      <div class="dailyWords">${esc(model.words)}</div>
+      <div class="messageBox ${sealed?'sealed':''}"><p class="dailyMessage">${esc(tr(prompts[p.id]))}</p></div>
+      <button id="unseal" ${sealed?'':'hidden'}>${tr('直接揭晓|Reveal now')}</button>
+      <details class="dailySource"><summary>${tr('查看传统释义|Traditional meaning')}</summary><p>${esc(note.body)}</p><small>${esc(note.label)}</small></details>
+      <button id="shareToday" class="primary">${tr('分享今日塔罗|Share today’s card')} &nbsp; ↗</button>
+      <button id="toCalendar">${tr('每日牌历 ↓|Calendar ↓')}</button>
+    </div>`;
+  const art=result.querySelector('.dailyArt');
+  art.onpointermove=e=>{
+    if(e.pointerType!=='mouse')return;
+    const r=art.getBoundingClientRect();
+    art.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*20+'deg');
+    art.style.setProperty('--rx',(.5-(e.clientY-r.top)/r.height)*14+'deg');
+  };
+  art.onpointerleave=()=>{art.style.removeProperty('--ry');art.style.removeProperty('--rx')};
+  if(sealed){
+    const reveal=coverMessage(result.querySelector('.messageBox'),
+      tr('划开今日寄语|Brush to reveal'),()=>{
+        put('dailyOpened',date);
+        $('unseal').hidden=true;
+      });
+    cleanup=reveal.dispose;
+    $('unseal').onclick=reveal.reveal;
+  }
   $('shareToday').onclick=()=>showPoster(model);
+  $('toCalendar').onclick=()=>$('dailyCalendar').scrollIntoView({block:'start'});
 }
 function refreshDay(){
-  if (!$('dailyView').classList.contains('hidden') && !$('dailyPoster').open && $('dailyResult').querySelector('time')?.dateTime!==dateKey() && !$('dailyResult').hidden) renderDaily();
+  if(!$('dailyView').classList.contains('hidden') && !$('dailyPoster').open && renderedDate!==dateKey())renderDaily();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay()});
-window.addEventListener('focus', refreshDay);
+window.addEventListener('focus',refreshDay);
 $('dailyPoster').addEventListener('close',refreshDay);
-window.addEventListener('storage',event=>{
-  if(event.key==='arcana.daily' && !$('dailyView').classList.contains('hidden') && !$('dailyPoster').open) renderDaily();
+window.addEventListener('storage',e=>{
+  if(['arcana.dailyCards','arcana.dailyOpened'].includes(e.key) && !$('dailyView').classList.contains('hidden') && !$('dailyPoster').open)renderDaily();
 });
 setInterval(refreshDay,60000);
 export {renderDaily};

@@ -7,3 +7,7 @@
 __pycache__/
 /reading-preview.html
 /.arcana-reading-preview.json
+
+.dev.vars
+.dev.vars.*
+.wrangler/

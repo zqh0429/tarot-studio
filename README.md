@@ -22,7 +22,7 @@
 - `npm test` 检查语言包、牌卡、牌阵、日记快照、模块依赖和本地数据副本。
 - 牌库以 `data/cards.json`、`data/waite.json` 为准。更新后运行 `npm run sync:data`，连同根目录的两个兼容副本一起提交。
 - `npm run build` 先检查，再重建 `dist/`。用 `python3 -m http.server 8001 --bind 127.0.0.1 --directory dist` 验证发布内容。
-- Cloudflare Pages 的构建命令设为 `npm run build`，构建输出目录设为 `dist`，工作目录保持仓库根目录。旧的根目录发布方式会公开文档和调研文件。更改仓库文件不会自动修改控制台设置。
+- Cloudflare Workers 的发布配置见下文。仅发布 dist，避免公开内部文件。
 
 公开仓库中的文件仍可通过 GitHub 访问。请勿提交密钥、真实出生资料、用户记录、未获授权的原文或内部敏感调研。
 
@@ -45,4 +45,12 @@ python3 -m venv .venv
 
 主动点击 AI 解读后，前端把问题和实际牌阵交给同源 `/api/reading`，由 Python 后台选择 `reading_prompts.py` 中的提示词，经 OpenAI SDK 请求 `https://wochovy.cc/v1` 的 `deepseek-v4.1-flash-1214`。星盘联读额外发送计算后的摘要，不发送原始出生资料。解读保存在当前会话，保存日记后可离线查看原文。旧版快照仍可读取。
 
-`npm run build` 只打包静态站点，Cloudflare Pages 单独发布 `dist` 不会运行 Python。线上需要另行部署同源 `/api/reading`，配置服务端密钥、访问控制和限流；不要对公网开放此本地开发服务器。
+### Cloudflare Workers 部署
+
+使用现有 tarot-studio Worker，仓库根目录构建。Build command 填 `npm run build`，Deploy command 填 `npx wrangler deploy`。删除旧命令中的 `--assets` 或 Pages 部署参数。Wrangler 读取 wrangler.jsonc，同时发布 worker.js 和 dist/。不要把仓库根目录作为静态目录。
+
+在 Production → Settings → Variables and Secrets 选择 Add → Secret，先设置可选的 `READING_ACCESS_CODE`（独立随机英文数字串），再设置 `WOCHOVY_API_KEY`，点击 Deploy。不要放在 Build variables 或代码里。访问码启用后，在网页「AI 服务状态」输入访问码，每次刷新后需要重新输入。不要把供应商密钥当作访问码。
+
+未设访问码时，任何人都可消耗模型额度。来源检查不能代替身份验证。每个 Cloudflare 节点按 IP 每分钟限制 5 次 POST，并非全局费用上限。建议同时设置供应商消费额度。需要停用时删除模型密钥。
+
+访问 `/api/reading` 应看到 JSON。configured 表示密钥存在，restricted 表示已设置访问码。此检查不验证密钥有效性，不产生模型调用。若返回网页，检查部署日志是否使用了 Worker 入口。Python 服务仅用于本地开发。

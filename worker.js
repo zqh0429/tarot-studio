@@ -1,0 +1,94 @@
+import { systemPrompt } from './src/features/tarot/reading-prompts.js';
+
+const model = 'deepseek-v4.1-flash-1214';
+const endpoint = 'https://wochovy.cc/v1/chat/completions';
+const reply = (status, data) => Response.json(data, {
+  status, headers: { 'Cache-Control': 'no-store' }
+});
+const fail = (status, error) => reply(status, { error });
+const nonempty = value => typeof value === 'string' && !!value.trim();
+const object = value => value && typeof value === 'object' && !Array.isArray(value);
+
+function valid(data) {
+  if (!object(data)) return false;
+  const { route, language, topic, question, cards, spread, natal_chart: chart } = data;
+  const fields = ['route', 'language', 'topic', 'question', 'spread', 'cards'];
+  if (route === 'tarot_and_natal_chart') {
+    fields.push('local_summary', 'natal_chart');
+    const allowed = ['placements', 'time_known'];
+    if (chart?.time_known === true) allowed.push('houses', 'aspects');
+    if (!object(data.local_summary) || typeof chart?.time_known !== 'boolean' ||
+        !Array.isArray(chart.placements) || Object.keys(chart).some(k => !allowed.includes(k))) return false;
+  } else if (route !== 'tarot_only') return false;
+  return Object.keys(data).every(k => fields.includes(k)) &&
+    ['中文', 'English'].includes(language) && typeof topic === 'string' && nonempty(question) &&
+    nonempty(spread?.id) && Array.isArray(spread.positions) && Array.isArray(cards) &&
+    cards.length > 0 && cards.length <= 78 && spread.positions.length === cards.length &&
+    cards.every((c, i) => nonempty(c?.position) && c.position === spread.positions[i] &&
+      nonempty(c.card) && nonempty(c.orientation));
+}
+
+async function readInput(request) {
+  if (request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json' ||
+      !request.body) return null;
+  const reader = request.body.getReader();
+  const bytes = new Uint8Array(98304);
+  let size = 0;
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    if (size + value.length > bytes.length) {
+      await reader.cancel();
+      return null;
+    }
+    bytes.set(value, size);
+    size += value.length;
+  }
+  const data = JSON.parse(new TextDecoder().decode(bytes.subarray(0, size)));
+  return valid(data) ? data : null;
+}
+
+async function complete(data, key) {
+  const signal = AbortSignal.timeout(100000);
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST', redirect: 'error', signal,
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+      body: JSON.stringify({ model, max_tokens: 8192, messages: [
+        { role: 'system', content: systemPrompt(data.route, data.language) },
+        { role: 'user', content: JSON.stringify(data) }
+      ] })
+    });
+    if (!response.ok) {
+      const code = { 401: 'AUTH', 403: 'DENIED', 404: 'MODEL', 429: 'RATE' }[response.status];
+      return fail(response.status === 429 ? 429 : 502, code || 'UPSTREAM');
+    }
+    const choice = (await response.json())?.choices?.[0];
+    if (choice?.finish_reason === 'length') return fail(502, 'LENGTH');
+    const content = choice?.message?.content;
+    return nonempty(content) ? reply(200, { content }) : fail(502, 'EMPTY_RESPONSE');
+  } catch {
+    return signal.aborted ? fail(504, 'TIMEOUT') : fail(502, 'UPSTREAM');
+  }
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+    if (url.pathname !== '/api/reading') return fail(404, 'NOT_FOUND');
+    const key = env.WOCHOVY_API_KEY?.trim();
+    const access = env.READING_ACCESS_CODE?.trim();
+    if (request.method === 'GET') return reply(200, { configured: !!key, model, restricted: !!access });
+    if (request.method !== 'POST') return fail(405, 'METHOD');
+    if (request.headers.get('Origin') !== url.origin) return fail(403, 'ORIGIN');
+    if (!key) return fail(503, 'KEY_REQUIRED');
+    const ip = request.headers.get('CF-Connecting-IP') || 'local';
+    const result = await env.READING_LIMIT.limit({ key: ip });
+    if (!result.success) return fail(429, 'RATE');
+    if (access && request.headers.get('X-Reading-Code') !== access) return fail(403, 'ACCESS_REQUIRED');
+    const data = await readInput(request).catch(() => null);
+    if (!data) return fail(400, 'BAD_INPUT');
+    return complete(data, key);
+  }
+};

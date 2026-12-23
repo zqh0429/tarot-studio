@@ -7,15 +7,11 @@ import { Weave } from './interactions.js';
 import { bindReading, spreadSlots } from './reading-slots.js';
 import { titleOf, verdict } from './rules.js';
 import { plans } from './spreads.js';
-import { systemPrompt } from './reading-prompts.js';
 
 export const ArcanaAI=(()=>{
  'use strict';
- // Fill this only for temporary front-end testing; it is visible to every site visitor.
- const FRONTEND_API_KEY='';
- const endpoint='https://wochovy.cc/v1/chat/completions';
- const model='deepseek-v4.1-flash-1214';
- let frontendKey=FRONTEND_API_KEY;
+ const endpoint='/api/reading';
+ let accessCode='';
  let active=null;
  const text=(zh, en)=>lang==='zh'?zh:en;
  const cleanJSON=value=>{
@@ -73,35 +69,26 @@ export const ArcanaAI=(()=>{
    }:{})
   };
  }
- function messagesFor(data){
-  return [{role:'system',content:systemPrompt(data.route,data.language)},{role:'user',content:JSON.stringify(data)}];
- }
  async function api(data,signal){
-  if(!frontendKey.trim())throw Error('KEY_REQUIRED');
   const response=await fetch(endpoint,{
-   method:'POST',cache:'no-store',redirect:'error',signal,
-   headers:{'Content-Type':'application/json',Authorization:`Bearer ${frontendKey.trim()}`},
-   body:JSON.stringify({model,messages:messagesFor(data)})
+   cache:'no-store',redirect:'error',mode:'same-origin',signal,
+   ...(data?{method:'POST',headers:{'Content-Type':'application/json',
+    ...(accessCode?{'X-Reading-Code':accessCode}:{})},body:JSON.stringify(data)}:{})
   });
   if(!response.headers.get('content-type')?.includes('application/json'))throw Error('SDK');
   const body=await response.json();
-  if(!response.ok){
-   const code=({401:'AUTH',403:'DENIED',404:'MODEL',429:'RATE'})[response.status];
-   throw Error(code||`HTTP ${response.status}`);
-  }
-  const choice=body.choices?.[0];
-  if(choice?.finish_reason==='length')throw Error('LENGTH');
-  if(!choice?.message?.content?.trim())throw Error('EMPTY_RESPONSE');
-  return choice.message.content;
+  if(!response.ok)throw Error(body.error||'HTTP '+response.status);
+  return body;
  }
  async function request(data,signal){
-  const content=await api(data,signal);
+  const {content}=await api(data,signal);
   return validate(cleanJSON(content),data.cards,!!data.natal_chart);
  }
  function message(code){
   return ({
-   SDK:text('模型接口没有返回 JSON，请检查网络或接口地址。','The model endpoint did not return JSON. Check the network or endpoint.'),
-   KEY_REQUIRED:text('请先点击“AI 服务状态”填写 API Key。','Click “AI service status” and enter an API key first.'),
+   SDK:text('此站点未连接 AI 解读后台。','The AI reading service is unavailable on this site.'),
+   KEY_REQUIRED:text('后台尚未配置模型密钥。','The server key has not been configured.'),
+   ACCESS_REQUIRED:text('请在“AI 服务状态”中填写正确的访问码。','Enter the correct access code under AI service status.'),
    BAD_INPUT:text('本次牌阵数据不完整，请重新抽牌。','The spread data is incomplete. Please draw again.'),
    EMPTY_RESPONSE:text('模型没有返回内容。','The model returned no content.'),
    INVALID_JSON:text('返回的 JSON 无法解析。','Invalid model JSON.'),
@@ -118,13 +105,20 @@ export const ArcanaAI=(()=>{
  async function openSettings(){
   const d=$('aiDialog');
   if(d.open)return;
+  let cfg;
+  try{cfg=await api(null,AbortSignal.timeout(6000))}catch{
+   set(state.revealed?'aiStatus':'aiSetupStatus',message('SDK'));return
+  }
+  if(d.open)return;
+  d.returnValue='';
   d.innerHTML=`<form method="dialog" class="aiForm"><h2>${t().ai.settings}</h2>
-   <p>${esc(model)}</p>
-   <p class="sub">${text('密钥只保存在当前页面，刷新后会清空。','The key stays on this page and is cleared on refresh.')}</p>
-   <label>${text('API Key','API Key')}<input id="aiKey" type="password" autocomplete="off" placeholder="sk-..."></label>
-   <div class="actions"><button value="save" class="primary">${text('保存到本页','Use on this page')}</button><button value="cancel" class="ghost">${text('关闭','Close')}</button></div></form>`;
+   <p>${esc(cfg.model)}</p>
+   <p class="sub">${cfg.configured?text('后台已配置密钥。查看状态不会调用模型。','Server key configured. Checking status does not call the model.'):message('KEY_REQUIRED')}</p>
+   ${cfg.restricted?`<label>${text('站点访问码（请勿输入 API Key）','Site access code (never enter an API key)')}<input id="readingCode" type="password" autocomplete="off" pattern="[!-~]+"></label>`:''}
+   <div class="actions">${cfg.restricted?`<button class="primary" value="save">${text('本页使用','Use on this page')}</button>`:''}
+   <button value="cancel" class="ghost" formnovalidate>${text('关闭','Close')}</button></div></form>`;
   d.onclose=()=>{
-   if(d.returnValue==='save')frontendKey=$('aiKey')?.value.trim()||'';
+   if(d.returnValue==='save')accessCode=$('readingCode').value.trim();
    d.replaceChildren();
   };
   d.showModal();
@@ -172,7 +166,12 @@ export const ArcanaAI=(()=>{
     if(bottom-top<window.innerHeight*.65)window.scrollBy(0,top-20);
     else $('status').scrollIntoView({block:'start'});
    }
-  }catch(e){if(active===controller)set('aiStatus',message(controller.signal.aborted?'TIMEOUT':e.message))}
+  }catch(e){
+   if(active===controller){
+    set('aiStatus',message(controller.signal.aborted?'TIMEOUT':e.message));
+    if(e.message==='ACCESS_REQUIRED')void openSettings();
+   }
+  }
   finally{
    clearTimeout(timer);
    if(active===controller){active=null;$('aiRead').disabled=false}

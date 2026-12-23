@@ -1,0 +1,15 @@
+{
+  "name": "tarot-studio",
+  "main": "worker.js",
+  "compatibility_date": "2026-06-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "ratelimits": [{
+    "name": "READING_LIMIT",
+    "namespace_id": "73241",
+    "simple": { "limit": 5, "period": 60 }
+  }]
+}

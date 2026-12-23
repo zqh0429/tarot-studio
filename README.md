@@ -47,7 +47,7 @@ python3 -m venv .venv
 
 ### Cloudflare Workers 部署
 
-使用现有 tarot-studio Worker，仓库根目录构建。Build command 填 `npm run build`，Deploy command 填 `npx wrangler deploy`。删除旧命令中的 `--assets` 或 Pages 部署参数。Wrangler 读取 wrangler.jsonc，同时发布 worker.js 和 dist/。不要把仓库根目录作为静态目录。
+使用现有 tarot-studio Worker，仓库根目录构建。Build command 留空（Wrangler 会自动执行 `npm run build`），Deploy command 填 `npx wrangler deploy`。删除旧命令中的 `--assets` 或 Pages 部署参数。Wrangler 读取 wrangler.jsonc，同时发布 worker.js 和 dist/。不要把仓库根目录作为静态目录。
 
 在 Production → Settings → Variables and Secrets 选择 Add → Secret，先设置可选的 `READING_ACCESS_CODE`（独立随机英文数字串），再设置 `WOCHOVY_API_KEY`，点击 Deploy。不要放在 Build variables 或代码里。访问码启用后，在网页「AI 服务状态」输入访问码，每次刷新后需要重新输入。不要把供应商密钥当作访问码。
 

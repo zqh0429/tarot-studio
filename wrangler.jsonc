@@ -2,6 +2,7 @@
   "name": "tarot-studio",
   "main": "worker.js",
   "compatibility_date": "2026-06-01",
+  "build": { "command": "npm run build" },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

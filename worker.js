@@ -65,12 +65,18 @@ async function complete(data, key) {
       { role: 'system', content: systemPrompt(data.route, data.language) },
       { role: 'user', content: JSON.stringify(data) }
     ] });
+    stage = 'headers';
+    if (!/^[\x21-\x7e]+$/.test(key)) return diagnostic('INVALID_KEY_FORMAT', 503);
+    const headers = new Headers({ 'Content-Type': 'application/json', Authorization: 'Bearer ' + key });
     stage = 'fetch';
     const response = await fetch(endpoint, {
-      method: 'POST', redirect: 'error', signal,
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+      method: 'POST', redirect: 'manual', signal,
+      headers,
       body
     });
+    if (response.status >= 300 && response.status < 400) {
+      return diagnostic('UPSTREAM_REDIRECT', 502, { upstreamStatus: response.status });
+    }
     if (!response.ok) {
       const code = { 401: 'AUTH', 403: 'DENIED', 404: 'MODEL', 429: 'RATE' }[response.status];
       return diagnostic(code || 'UPSTREAM_HTTP', response.status === 429 ? 429 : 502, { upstreamStatus: response.status });
@@ -83,7 +89,14 @@ async function complete(data, key) {
     } finally { clearTimeout(timer); }
   } catch (error) {
     const name = ['TypeError', 'SyntaxError', 'AbortError', 'ReferenceError', 'RangeError'].includes(error?.name) ? error.name : 'Error';
-    return diagnostic(signal?.aborted ? 'TIMEOUT' : stage === 'prepare' ? 'PREPARE_FAILED' : stage === 'decode' ? 'INVALID_RESPONSE' : 'UPSTREAM_NETWORK', signal?.aborted ? 504 : 502, { exceptionType: name });
+    const message = String(error?.message || '');
+    const reason = /header|byte.?string|latin.?1/i.test(message) ? 'HEADER_INVALID' :
+      /redirect/i.test(message) ? 'REDIRECT' :
+      /dns|resolve/i.test(message) ? 'DNS' :
+      /tls|ssl|certificate/i.test(message) ? 'TLS' :
+      /signal|abort/i.test(message) ? 'SIGNAL' :
+      /connect|network|fetch/i.test(message) ? 'CONNECTION' : 'UNKNOWN';
+    return diagnostic(signal?.aborted ? 'TIMEOUT' : stage === 'prepare' ? 'PREPARE_FAILED' : stage === 'decode' ? 'INVALID_RESPONSE' : 'UPSTREAM_NETWORK', signal?.aborted ? 504 : 502, { exceptionType: name, reason });
   }
 }
 

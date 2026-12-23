@@ -51,7 +51,7 @@ for (const data of [input, { ...input, language: 'English', route: 'tarot_and_na
     assert.deepEqual(await res.json(), { content: 'result' });
     const [endpoint, opts] = spy.mock.calls[0].arguments;
     assert.equal(endpoint, 'https://wochovy.cc/v1/chat/completions');
-    assert.equal(opts.headers.Authorization, 'Bearer fake-test-key');
+    assert.equal(new Headers(opts.headers).get('Authorization'), 'Bearer fake-test-key');
     assert.deepEqual(JSON.parse(opts.body).messages, [
       { role: 'system', content: systemPrompt(data.route, data.language) },
       { role: 'user', content: JSON.stringify(data) }

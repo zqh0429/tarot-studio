@@ -11,13 +11,15 @@ from openai import APIConnectionError, APIError, APIStatusError, APITimeoutError
 from reading_prompts import system_prompt
 
 ROOT = Path(__file__).resolve().parent
+# Private deployment override. Keep this empty in Git and fill it only on the server.
+DEPLOYMENT_API_KEY = ''
 BASE_URL = 'https://wochovy.cc/v1'
 MODEL = 'deepseek-v4.1-flash-1214'
 KEYCHAIN_SERVICE = 'WOCHOVY_API_KEY'
 
 
 def configured_key():
-    key = os.getenv(KEYCHAIN_SERVICE, '').strip()
+    key = os.getenv(KEYCHAIN_SERVICE, '').strip() or DEPLOYMENT_API_KEY.strip()
     if key:
         return key
     try:

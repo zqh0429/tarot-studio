@@ -1,3 +1,4 @@
+import { cardPath, nearestCard } from '../card-path.js';
 import { $, reduceMotion, set } from '../../core/dom.js';
 import { lang, t, tr } from '../../core/i18n.js';
 import { rand } from '../../core/random.js';
@@ -34,6 +35,7 @@ let mixing = false,
   centerY = 0,
   angleLimit = 0,
   revealTimer;
+let path, activePointer = null;
 const hit = document.createElement('button');
 hit.className = 'arc-hit';
 function pose(x, y, angle = 0, scale = 1) {
@@ -56,7 +58,8 @@ function layoutFan(resizing = false) {
   angleLimit = 0.78;
   radius = (w * 0.49 - width * 0.97) / Math.sin(angleLimit);
   centerY = radius + height * 0.78;
-  const edge =
+  path = cardPath(w, leaves.length, matchMedia('(any-pointer: coarse)').matches);
+  const edge = path?.extent ??
     centerY -
     radius * Math.cos(angleLimit) +
     (height * Math.cos(angleLimit) + width * Math.sin(angleLimit)) / 2;
@@ -98,7 +101,8 @@ function layoutFan(resizing = false) {
   leaves.forEach((el, i) => {
     const n = state.selected.indexOf(i),
       a = ((2 * i) / (leaves.length - 1) - 1) * angleLimit;
-    const arc = pose(
+    const point = path?.points[i];
+    const arc = point ? pose(point.x - w / 2, point.y - height / 2, point.angle * 180 / Math.PI, path.width / width) : pose(
       radius * Math.sin(a),
       centerY - radius * Math.cos(a) - height / 2,
       (a * 180) / Math.PI,
@@ -126,17 +130,18 @@ function available(i, step = 1) {
   while (state.selected.includes(i)) i = (i + step + leaves.length) % leaves.length;
   return i;
 }
-function track(e) {
-  if (hit.disabled || !radius) return;
+function target(e) {
+  if (hit.disabled || !radius) return -1;
   const rect = table.getBoundingClientRect(),
     x = e.clientX - rect.left - rect.width / 2,
     y = centerY - (e.clientY - rect.top);
+  if (path) return nearestCard(path, e.clientX - rect.left, e.clientY - rect.top, state.selected);
   const a = Math.atan2(x, y),
     i = Math.round(((a / angleLimit + 1) * (leaves.length - 1)) / 2);
   const nearest = Math.max(0, Math.min(leaves.length - 1, i));
   if (Math.abs(Math.hypot(x, y) - radius) > parseFloat(table.style.getPropertyValue('--h')) * 0.73)
-    return focusLeaf(-1);
-  focusLeaf(available(nearest, nearest > leaves.length / 2 ? -1 : 1));
+    return -1;
+  return available(nearest, nearest > leaves.length / 2 ? -1 : 1);
 }
 function choose(i) {
   if (!state.session || mixing || state.revealed || i < 0) return;
@@ -147,18 +152,31 @@ function choose(i) {
 }
 // One continuous hit area lets touch users scrub across narrow overlapping edges.
 hit.onpointerdown = (e) => {
-  if (!hit.disabled) {
-    hit.setPointerCapture(e.pointerId);
-    track(e);
-  }
+  if (!e.isPrimary || e.button !== 0 || hit.disabled) return;
+  const i = target(e);
+  if (i < 0) return;
+  activePointer = e.pointerId;
+  hit.setPointerCapture(e.pointerId);
+  focusLeaf(i);
 };
-hit.onpointermove = track;
-hit.onpointercancel = hit.onpointerleave = () => focusLeaf(-1);
+hit.onpointermove = (e) => {
+  if (hit.disabled || (e.pointerId !== activePointer && (activePointer !== null || e.pointerType !== 'mouse'))) return;
+  const i = target(e);
+  if (i !== hot && (i >= 0 || activePointer === null)) focusLeaf(i);
+};
+hit.onpointerleave = () => { if (activePointer === null) focusLeaf(-1); };
+hit.onpointercancel = hit.onlostpointercapture = (e) => {
+  if (activePointer !== e.pointerId) return;
+  activePointer = null;
+  focusLeaf(-1);
+};
 hit.onpointerup = (e) => {
-  if (e.button === 0 && !hit.disabled) {
-    track(e);
-    choose(hot);
-  }
+  if (e.pointerId !== activePointer) return;
+  activePointer = null;
+  const rect = hit.getBoundingClientRect();
+  if (hit.disabled || e.clientX < rect.left - 16 || e.clientX > rect.right + 16 ||
+      e.clientY < rect.top - 16 || e.clientY > rect.bottom + 16) return focusLeaf(-1);
+  choose(hot);
 };
 hit.onclick = (e) => {
   if (e.detail === 0 && !hit.disabled) choose(hot < 0 ? available(0) : hot);
@@ -208,6 +226,7 @@ function renderDeck() {
       table.append(el);
     });
   }
+  activePointer = null;
   hit.disabled =
     state.plan === 'triangle' ||
     !state.session ||
@@ -259,8 +278,8 @@ function renderDeck() {
         : state.revealed
           ? t().revealed
           : zh
-            ? '沿牌弧滑动，松手抽牌 · 点下方的牌放回'
-            : 'Slide along the fan and release to draw. Tap a drawn card to return it.',
+            ? '轻点抽牌，或滑动选牌后松手 · 点下方的牌放回'
+            : 'Tap to draw or slide and release. Tap a drawn card to return it.',
   );
   set(
     'spreadName',

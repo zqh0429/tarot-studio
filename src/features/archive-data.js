@@ -49,3 +49,34 @@ export function topicStats(rows) {
   }
   return groups;
 }
+
+// Keep only the first appearance of each card, including its position in a spread.
+export function addToAlbum(first, day, time, picks) {
+  picks.forEach(({id},index)=>{
+    if(!Number.isInteger(id)||id<0||id>=78)return;
+    const entry={day,time,index};
+    if(!first[id] || compareFirst(entry,first[id])<0) first[id]=entry;
+  });
+}
+function compareFirst(a,b) {
+  return a.day.localeCompare(b.day)||a.time-b.time||a.index-b.index;
+}
+export function monthlyAlbum(dates, daily, byDay, stored) {
+  const first={...stored};
+  for(const day of dates){
+    const card=daily[day];
+    // Legacy daily cards have no time. Place them first on their date.
+    if(card && (!first[card.id] || first[card.id].day>day)) addToAlbum(first,day,0,[card]);
+    for(const row of byDay.get(day)?.saved||[]){
+      addToAlbum(first,day,Date.parse(row.date)||0,row.picks);
+    }
+  }
+  return Array.from({length:78},(_,id)=>({id,first:first[id]}));
+}
+export function albumOrder(album,order) {
+  return [...album].sort((a,b)=>{
+    if(order==='deck')return a.id-b.id;
+    if(a.first && b.first)return compareFirst(a.first,b.first)||a.id-b.id;
+    return Number(!!b.first)-Number(!!a.first)||a.id-b.id;
+  });
+}

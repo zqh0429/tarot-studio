@@ -7,6 +7,7 @@ import { cards, keywords, name, citation } from './tarot/catalog.js';
 import { showPoster } from './daily-poster.js';
 
 import { dateKey, history, renderCalendar } from './daily-calendar.js';
+import { collectCards } from './card-album.js';
 import { coverMessage } from './daily-reveal.js';
 
 let cleanup, renderedDate;
@@ -116,6 +117,7 @@ function renderDaily(){
       const key=dateKey(), all=history();
       if(!all[key]){
         all[key]={id:card.id,rev:!!card.rev};
+        collectCards(key,Date.now(),[card]);
         put('dailyCards',all);
         put('daily',{date:key,card:all[key]});
       }

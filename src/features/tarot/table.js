@@ -1,3 +1,4 @@
+import { collectCards } from '../card-album.js';
 import { dateKey } from '../archive-data.js';
 import { cardPath, nearestCard } from '../card-path.js';
 import { $, reduceMotion, set } from '../../core/dom.js';
@@ -446,6 +447,7 @@ function reveal() {
   counts[day] = (Number(counts[day]) || 0) + 1;
   put('drawCounts', counts);
   state.session.drawDay = day;
+  collectCards(day,now.getTime(),getReading().picks);
   Weave.capture();
   Reasoning.capture();
   Cosmos.capture();

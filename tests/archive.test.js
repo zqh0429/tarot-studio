@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { groupReadings, topicStats, monthGrid } from '../src/features/archive-data.js';
+import { groupReadings, topicStats, monthGrid, addToAlbum, monthlyAlbum, albumOrder } from '../src/features/archive-data.js';
 
 const date='2026-12-24';
 const row={id:'first',topic:2,date:date+'T13:00:00',picks:[{id:2,rev:false},{id:7,rev:true},{id:5,rev:false}]};
@@ -24,4 +24,28 @@ test('calendar handles leap days, year boundaries and empty journals',()=>{
   assert.equal(monthGrid(2024,1).dates.length,29);
   assert.equal(monthGrid(2026,12).dates[0],'2027-01-01');
   assert.equal(groupReadings([],{}).size,0);
+});
+
+test('monthly collection combines daily, unsaved and journal draws in first appearance order',()=>{
+  const dates=monthGrid(2026,11).dates;
+  const daily={[date]:{id:2,rev:true},'2026-11-24':{id:1}};
+  const first={};
+  addToAlbum(first,date,Date.parse(date+'T14:00:00'),[{id:2},{id:0}]);
+  const byDay=groupReadings([row],{});
+  const album=monthlyAlbum(dates,daily,byDay,first);
+  const ordered=albumOrder(album,'first');
+  assert.equal(ordered.length,78);
+  assert.deepEqual(ordered.filter(c=>c.first).map(c=>c.id),[2,7,5,0]);
+  assert.equal(ordered[4].id,1);
+  assert.deepEqual(albumOrder(ordered,'deck').map(c=>c.id),Array.from({length:78},(_,i)=>i));
+  assert.equal(monthlyAlbum(monthGrid(2026,10).dates,daily,byDay,{}).filter(c=>c.first).length,1);
+});
+test('daily cards with timestamps follow earlier spreads, and repeat appearances keep their date',()=>{
+  const first={};
+  addToAlbum(first,date,10,[{id:12},{id:3}]);
+  addToAlbum(first,date,20,[{id:0}]);
+  addToAlbum(first,'2026-12-25',30,[{id:12}]);
+  const album=monthlyAlbum([date],{[date]:{id:0}},new Map(),first);
+  assert.deepEqual(albumOrder(album,'first').slice(0,3).map(c=>c.id),[12,3,0]);
+  assert.equal(first[12].day,date);
 });

@@ -1,6 +1,6 @@
 :root{color-scheme:light;--bg:#f5e2dc;--panel:#fff7f0;--text:#472336;--muted:#76505c;--line:#b986825e;--gold:#852e49;--purple:#724161;--serif:Baskerville,"Times New Roman","Songti SC",STSong,serif}
-body{background:radial-gradient(ellipse at 10% 8%,#fff3e8a8,transparent 62%),var(--bg);background-attachment:fixed;color:var(--text)}
-body:after{content:'';position:fixed;inset:0;pointer-events:none;z-index:150;opacity:.12;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.77' numOctaves='3'/%3E%3C/filter%3E%3Cpath filter='url(%23a)' d='M0 0h160v160H0z'/%3E%3C/svg%3E")}
+body{background:radial-gradient(ellipse at 10% 8%,#fff3e8a8,transparent 62%),var(--bg);color:var(--text)}
+body:after{content:'';position:fixed;inset:0;pointer-events:none;z-index:150;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.77' numOctaves='3'/%3E%3C/filter%3E%3Cpath filter='url(%23a)' d='M0 0h160v160H0z'/%3E%3C/svg%3E")}
 header{max-width:1460px;border-color:var(--line);padding:18px 4%;flex-wrap:wrap}
 .brand{font:italic 54px/1 var(--serif);letter-spacing:-.065em;color:var(--text)}
 .nav{flex-wrap:wrap;gap:clamp(8px,2vw,34px)}
@@ -57,7 +57,7 @@ a{color:var(--gold)}
 }
 #palette [aria-pressed=true]::before {outline:1px solid var(--text);outline-offset:4px}
 #deck .leaf .back {
-  background:var(--back-art) center/100% 100%;border:0;
+  background:var(--back-art,linear-gradient(var(--back-ink),var(--back-ink))) center/100% 100%;border:0;
   box-shadow:-1px 1px 3px #24162d55
 }
 #deck .back::before,#deck .back::after {display:none}
@@ -172,12 +172,12 @@ main .panel:not(dialog) {box-shadow:none;border-color:var(--line)}
 #cover {
   position:fixed;inset:0;z-index:900;display:grid;place-content:center;justify-items:center;gap:42px;
   background:radial-gradient(ellipse,var(--panel),var(--bg) 78%);
-  animation:coverOut .42s ease-in .94s both;
+  animation:coverOut .24s ease-in .46s both;pointer-events:none;
 }
 .coverCards {width:min(34vw,18svh,156px);aspect-ratio:18/31;position:relative}
 .coverCards i {
-  position:absolute;inset:0;border-radius:5%;background:var(--back-art) center/100% 100%;
-  box-shadow:0 8px 24px #35152442;animation:unfold .78s cubic-bezier(.2,.7,.2,1) both;
+  position:absolute;inset:0;border-radius:5%;background:var(--back-art,linear-gradient(var(--back-ink),var(--back-ink))) center/100% 100%;
+  box-shadow:0 8px 24px #35152442;animation:unfold .46s cubic-bezier(.2,.7,.2,1) both;
 }
 .coverCards i:first-child {--turn:-19deg;--shift:-40%}
 .coverCards i:nth-child(2) {--turn:19deg;--shift:40%}

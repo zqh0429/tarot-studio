@@ -37,7 +37,7 @@ body:has(#dailyPoster[open]){overflow:hidden}
   transition:transform .38s ease-out;box-shadow:0 0 0 4px #fffcf2,2px 4px 0 5px #cda67b,5px 16px 33px #38112342;
   border-radius:6px;overflow:hidden;background:#fffcf2;
 }
-.dailyArt .portrait:after {content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(116deg,transparent 35%,#fff6d740 50%,transparent 65%) 100% 0/300% 100%;animation:glint 10s ease-in-out infinite}
+.dailyArt .portrait:after {content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(116deg,transparent 35%,#fff6d740 50%,transparent 65%) center/100% 100%;animation:glint 10s ease-in-out infinite}
 .dailyArt .faceArt {aspect-ratio:18/31;object-fit:contain}
 .skyRings {position:absolute;inset:0 -8%;pointer-events:none;z-index:-1;color:var(--gold)}
 .skyRings i {position:absolute;top:26%;left:0;width:100%;height:48%;border-radius:50%;border:1px solid var(--line);transform:rotate(-32deg)}
@@ -52,7 +52,7 @@ body:has(#dailyPoster[open]){overflow:hidden}
 .skyRings span:nth-of-type(4) {top:77%;left:8%;font-size:17px}
 @keyframes levitate {from{transform:translateY(6px) rotateZ(1deg)}to{transform:translateY(-9px) rotateZ(-1deg)}}
 @keyframes orbitStar {to{offset-distance:100%}}
-@keyframes glint {0%,70%{background-position:100% 0}100%{background-position:0 0}}
+@keyframes glint {0%,70%{transform:translateX(-110%)}100%{transform:translateX(110%)}}
 @keyframes twinkle {from{opacity:.35;transform:scale(.67)}to{opacity:1;transform:scale(1.08)}}
 @keyframes breathe {to{transform:scale(.78);opacity:.52}}
 .dailyLabel {font:clamp(44px,5vw,63px)/1.15 var(--script);letter-spacing:0}

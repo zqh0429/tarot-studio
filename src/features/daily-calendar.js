@@ -70,6 +70,10 @@ export function renderCalendar(today, records, reading) {
         el.setAttribute('aria-label',key+' '+model.title+' '+model.orientation);
         el.setAttribute('aria-pressed','false');
         el.insertAdjacentHTML('beforeend',faceArt(card));
+        const image=el.querySelector('img');
+        image.decoding='async';
+        image.fetchPriority='low';
+        image.loading='lazy';
         el.onclick=()=>display(key);
       }
       days.append(el);

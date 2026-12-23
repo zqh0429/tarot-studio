@@ -6,7 +6,7 @@
 
 在仓库根目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`，打开 <http://127.0.0.1:8000/>。如果此前使用 <http://localhost:8000/>，请继续使用原地址，以便访问同一浏览器存档。原生 ES 模块和 JSON 读取需要 HTTP 服务。
 
-预览无需安装前端依赖。维护脚本使用 Node.js 22+ 和 npm，无需运行 `npm install`。
+预览无需安装前端依赖。构建使用 Node.js 22+ 和 npm。首次构建前运行 `npm ci` 安装 esbuild。
 
 | 从这里开始 | 位置 |
 | --- | --- |

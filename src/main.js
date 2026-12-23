@@ -59,8 +59,7 @@ function renderLabels() {
   $('question').placeholder = a.qPlaceholder;
   set('prompt', t().settings.copyPrompt);
   set('save', state.saved ? a.saved : a.save);
-  renderControls();
-  renderDeck();
+  if (notes.length) { renderControls(); renderDeck(); }
   if (state.revealed) renderResults();
   if (state.view === 'daily') renderDaily();
   if (state.view === 'journal') renderJournal();
@@ -69,6 +68,7 @@ function heading() {
   const readingBook = state.view === 'answers';
   document.querySelector('.hero').classList.toggle('hidden', readingBook || state.view === 'daily' || state.view === 'read');
   $('footer').classList.toggle('hidden', readingBook || state.view === 'daily');
+  if (readingBook) AnswerBook.load();
   AnswerBook.render();
 
   const guide = state.view === 'guide';
@@ -90,14 +90,18 @@ function heading() {
 function navigate(v) {
   state.view = v;
   heading();
+  syncNavigation(v);
+  if (v === 'daily') renderDaily();
+  if (v === 'journal') renderJournal();
+}
+function syncNavigation(v) {
   views.forEach((n) => {
     $(n + 'View').classList.toggle('hidden', n !== v);
     $(n + 'Nav').classList.toggle('active', n === v);
     $(n + 'Nav').setAttribute('aria-pressed', String(n === v));
   });
-  if (v === 'daily') renderDaily();
-  if (v === 'journal') renderJournal();
 }
+syncNavigation(state.view);
 initLibrary(navigate);
 $('lang').onclick = () => {
   toggleLanguage();
@@ -119,12 +123,12 @@ AnswerBook.init(navigate);
 $('aiSettings').onclick = ArcanaAI.openSettings;
 $('aiRead').onclick = () => ArcanaAI.interpret({ synthesis, renderDeck, renderResults, save });
 Cosmos.init({ navigate, renderResults, cancelReading: () => { ArcanaAI.cancel(); renderDeck(); } });
-Weave.load(renderResults);
-Reasoning.load(renderResults);
+
 loadDeck()
   .then(() => {
     renderLabels();
-    navigate(state.view);
+    Weave.load(renderResults);
+    Reasoning.load(renderResults);
     for (const id of ['guideNav', 'dailyNav', 'journalNav', 'profileNav', 'lang', 'tourStart'])
       $(id).disabled = false;
   })

@@ -6,5 +6,8 @@
     "test": "node --test tests/*.test.js",
     "sync:data": "node scripts/sync-data.js",
     "build": "npm test && node scripts/build.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
   }
 }

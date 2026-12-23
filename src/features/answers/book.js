@@ -444,6 +444,5 @@ function init(go) {
   $('bookSavedPages').onclick = () => collection(false);
   $('bookStories').onclick = () => collection(true);
   $('marks').querySelector('.bookBack').onclick = () => show('bookReading');
-  load();
 }
-export const AnswerBook = { init, render, editFromJournal };
+export const AnswerBook = { init, load, render, editFromJournal };

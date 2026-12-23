@@ -4,6 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#f5e2dc" />
+    <link rel="preload" href="./data/cards.json" as="fetch" crossorigin />
+    <link rel="preload" href="./data/waite.json" as="fetch" crossorigin />
     <title>ARCANA — Personal Tarot &amp; Astrology Studio</title>
     <link rel="stylesheet" href="./src/styles/main.css" />
     <link rel="stylesheet" href="./src/features/astrology/cosmos.css" />
@@ -427,7 +429,7 @@
       </section>
       <p class="foot" id="footer"></p>
     </main>
-    <script src="./vendor/astronomy.browser.min.js"></script>
+    <script defer src="./vendor/astronomy.browser.min.js"></script>
     <script type="module" src="./src/main.js"></script>
   </body>
 </html>

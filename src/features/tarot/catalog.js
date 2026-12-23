@@ -54,7 +54,7 @@ function noteBlock(p) {
 }
 async function loadDeck() {
   const [deck, meanings] = await Promise.all(['cards', 'waite'].map(async key => {
-    const response = await fetch(`./data/${key}.json`, { cache: 'no-cache' });
+    const response = await fetch(`./data/${key}.json`);
     if (!response.ok) throw Error('Deck unavailable');
     return response.json();
   }));

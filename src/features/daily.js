@@ -131,7 +131,7 @@ function renderDaily(){
       <i><b>✦</b></i><i><b>✧</b></i><i><b>✦</b></i>
       <span>✧</span><span>✦</span><span>✦</span><span>✧</span>
     </div>
-    <div class="dailyFloat"><button class="portrait" aria-label="${tr('放大卡面|Enlarge card')}">${faceArt(p,true)}</button></div>
+    <div class="dailyFloat"><button class="portrait" aria-label="${tr('放大卡面|Enlarge card')}">${faceArt(p)}</button></div>
     </div>
     <div class="dailyCopy">
       <div class="dailyLabel">Daily Tarot</div>
@@ -145,13 +145,20 @@ function renderDaily(){
       <button id="toCalendar">${tr('每日牌历 ↓|Calendar ↓')}</button>
     </div>`;
   const art=result.querySelector('.dailyArt');
+  const portrait=art.querySelector('.portrait');
+  let tiltFrame;
   art.onpointermove=e=>{
     if(e.pointerType!=='mouse')return;
-    const r=art.getBoundingClientRect();
-    art.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*20+'deg');
-    art.style.setProperty('--rx',(.5-(e.clientY-r.top)/r.height)*14+'deg');
+    if(tiltFrame || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    tiltFrame=requestAnimationFrame(()=>{
+      tiltFrame=0;
+      const r=art.getBoundingClientRect();
+      if(!r.width || !r.height)return;
+      portrait.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*20+'deg');
+      portrait.style.setProperty('--rx',(.5-(e.clientY-r.top)/r.height)*14+'deg');
+    });
   };
-  art.onpointerleave=()=>{art.style.removeProperty('--ry');art.style.removeProperty('--rx')};
+  art.onpointerleave=()=>{cancelAnimationFrame(tiltFrame);tiltFrame=0;portrait.style.removeProperty('--ry');portrait.style.removeProperty('--rx')};
   if(sealed){
     const reveal=coverMessage(result.querySelector('.messageBox'),
       tr('划开今日寄语|Brush to reveal'),()=>{

@@ -9,7 +9,7 @@
 }
 #deck .front {
   padding: 0;
-  background: #fff7ef;
+  background: var(--panel);
   overflow: hidden;
 }
 #deck .front img {
@@ -30,8 +30,8 @@
 }
 #artDialog {
   padding: 14px;
-  background: #fff7ef;
-  color: #57273c;
+  background: var(--panel);
+  color: var(--text);
   border: 1px solid #b99262;
   border-radius: 14px;
   cursor: zoom-out;

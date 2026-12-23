@@ -24,7 +24,6 @@ function selectPlan(id) {
 function renderControls() {
   drawControls(selectPlan);
 }
-const back = `<svg class="backsvg" viewBox="0 0 80 120" fill="none" aria-hidden="true"><path d="M40 6 74 60 40 114 6 60Z" stroke="currentColor" stroke-width=".8"/><ellipse cx="40" cy="60" rx="24" ry="35" stroke="currentColor" stroke-width=".7"/><circle cx="40" cy="60" r="14" stroke="currentColor"/><path d="M40 34 44 55 65 60 44 65 40 86 36 65 15 60 36 55Z" fill="currentColor"/><circle cx="40" cy="60" r="5" fill="#36263f"/><path d="M40 13v10M35 18h10M40 97v10M35 102h10M13 29l6 6m-6 0 6-6m42 56 6 6m-6 0 6-6" stroke="currentColor" stroke-width=".8"/></svg>`;
 const table = $('deck');
 const leaves = [],
   places = [],
@@ -44,8 +43,8 @@ function layoutFan(resizing = false) {
   const w = table.clientWidth;
   if (!w || !leaves.length) return;
   if (resizing) table.classList.add('resizing');
-  const width = Math.min(96, w * 0.173),
-    height = width * 1.57,
+  const width = Math.min(115, w * 0.18),
+    height = width * 31 / 18,
     zoom =
       state.plan === 'repair'
         ? Math.min(w * 0.148, 68) / width
@@ -54,8 +53,8 @@ function layoutFan(resizing = false) {
           : state.spread > 3
             ? Math.min(1.22, 80 / width)
             : Math.min(1.32, 110 / width);
-  angleLimit = 0.61;
-  radius = w * 0.59;
+  angleLimit = 0.78;
+  radius = (w * 0.49 - width * 0.97) / Math.sin(angleLimit);
   centerY = radius + height * 0.78;
   const edge =
     centerY -
@@ -196,8 +195,9 @@ function renderDeck() {
     pool().forEach((_, i) => {
       const el = document.createElement('button');
       el.className = 'leaf';
+      el.dataset.number = String(i + 1).padStart(2, '0');
       el.disabled = true;
-      el.innerHTML = `<span class="tarot-inner"><span class="face back">${back}</span><span class="face front"></span></span>`;
+      el.innerHTML = `<span class="tarot-inner"><span class="face back"></span><span class="face front"></span></span>`;
       el.onclick = () => {
         const slot = state.selected.indexOf(i);
         if (slot < 0) return;

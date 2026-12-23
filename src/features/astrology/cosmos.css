@@ -37,7 +37,7 @@ header {
   font-size: 16px;
   color: var(--text);
   margin-top: 6px;
-  background: #fff7ef;
+  background: var(--panel);
   border: 1px solid #574665;
   border-radius: 10px;
   padding: 10px;
@@ -107,7 +107,7 @@ header {
 .skyStage {
   text-align: center;
   overflow: hidden;
-  background: linear-gradient(140deg,#fff7ef,#f6e4dc);
+  background: linear-gradient(140deg,var(--panel),var(--bg));
 }
 .skyStage svg {
   display: block;
@@ -160,7 +160,7 @@ header {
   min-width: 0;
   font: inherit;
   color: var(--text);
-  background: #fff7ef;
+  background: var(--panel);
   border: 1px solid #d2ac7544;
   border-radius: 13px;
   padding: 10px 4px;
@@ -185,7 +185,7 @@ header {
   padding: 16px 18px;
   border: 1px solid #d7be8b44;
   border-radius: 14px;
-  background: #fff7ef;
+  background: var(--panel);
 }
 #skyDetail h3,
 .jointSection h3,
@@ -241,7 +241,7 @@ header {
 }
 .jointSection {
   border: 1px solid #bb965c55;
-  background: linear-gradient(140deg,#fff7ef,#f6e4dc);
+  background: linear-gradient(140deg,var(--panel),var(--bg));
   margin: 18px 0;
   border-radius: 16px;
   padding: clamp(14px, 3vw, 24px);
@@ -258,7 +258,7 @@ header {
   color: var(--muted);
 }
 .jointSection .links {
-  color: #57273c;
+  color: var(--text);
 }
 @media (max-width: 850px) {
   .skyGrid {
@@ -302,12 +302,12 @@ header {
 .orbitControl {
   border: 1px solid #51415f;
   border-radius: 15px;
-  background: #fff7ef;
+  background: var(--panel);
   overflow: hidden;
 }
 .orbitControl:has(:checked) {
   border-color: #aa885d;
-  background: linear-gradient(140deg,#fff7ef,#f6e4dc);
+  background: linear-gradient(140deg,var(--panel),var(--bg));
 }
 .toggleLine {
   display: flex;
@@ -325,7 +325,7 @@ header {
 .orbitControl small {
   display: block;
   font-size: 0.8rem;
-  color: #57273c;
+  color: var(--text);
   line-height: 1.55;
   margin-top: 3px;
 }
@@ -334,7 +334,7 @@ header {
   width: 42px;
   flex: none;
   height: 24px;
-  background: #fff7ef;
+  background: var(--panel);
   border-radius: 20px;
   cursor: pointer;
   margin: 0;
@@ -356,7 +356,7 @@ header {
 }
 #jointToggle:checked:before {
   transform: translateX(18px);
-  background: #fff7ef;
+  background: var(--panel);
 }
 #jointToggle:disabled {
   cursor: default;
@@ -366,14 +366,14 @@ header {
   padding: 12px 14px 14px;
   border-top: 1px solid #ffffff15;
   font-size: 0.85rem;
-  color: #57273c;
+  color: var(--text);
 }
 #jointFocus {
   width: 100%;
   font: inherit;
   font-size: 16px;
   color: var(--text);
-  background: #fff7ef;
+  background: var(--panel);
   padding: 10px;
   border: 1px solid #69506f;
   border-radius: 9px;
@@ -394,7 +394,7 @@ header {
   position: relative;
   text-align: left;
   border-radius: 20px;
-  background: linear-gradient(140deg,#fff7ef,#f6e4dc);
+  background: linear-gradient(140deg,var(--panel),var(--bg));
   padding: clamp(15px, 3vw, 28px);
   border: 1px solid #bd946055;
   box-shadow: 0 14px 32px #09071422;
@@ -409,13 +409,13 @@ header {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
-  color: #57273c;
+  color: var(--text);
   font-size: 0.87rem;
   letter-spacing: 0.04em;
 }
 .orbitTop b {
   font-weight: 500;
-  color: #57273c;
+  color: var(--text);
   background: #ceabef12;
   border: 1px solid #d6b3f339;
   padding: 3px 11px;
@@ -424,7 +424,7 @@ header {
 }
 .orbitReport p.orbitQuestion {
   margin: 14px 0;
-  color: #57273c;
+  color: var(--text);
   white-space: pre-wrap;
 }
 .orbitLead {
@@ -441,13 +441,13 @@ header {
 }
 .orbitLead small {
   font-size: 0.8rem;
-  color: #57273c;
+  color: var(--text);
   letter-spacing: 0.02em;
 }
 .orbitLead h3 {
   font: normal clamp(1.4rem, 3vw, 1.85rem)/1.23 var(--serif);
   margin: 6px 0;
-  color: #57273c;
+  color: var(--text);
 }
 .orbitStar {
   font-size: 0.93rem;
@@ -458,10 +458,10 @@ header {
   font-size: 1rem;
   line-height: 1.85;
   margin: 8px 0;
-  color: #57273c;
+  color: var(--text);
 }
 .orbitReport p.orbitFocus {
-  color: #57273c;
+  color: var(--text);
 }
 .orbitAction {
   padding: 15px 17px;
@@ -472,7 +472,7 @@ header {
 }
 .orbitAction strong {
   font-weight: 500;
-  color: #57273c;
+  color: var(--text);
   font-size: 0.9rem;
 }
 .orbitAction p {
@@ -489,7 +489,7 @@ header {
   justify-content: space-between;
   cursor: pointer;
   min-height: 48px;
-  color: #57273c;
+  color: var(--text);
   list-style: none;
   text-align: left;
   font-size: 0.92rem;
@@ -508,7 +508,7 @@ header {
   content: "−";
 }
 .orbitReport details p {
-  color: #57273c;
+  color: var(--text);
   margin: 0 0 12px;
 }
 .orbitReport .fine {
@@ -518,7 +518,7 @@ header {
   padding: 0 15px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #fff7ef;
+  background: var(--panel);
   color: var(--gold);
   margin-bottom: 10px;
 }

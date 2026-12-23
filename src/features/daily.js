@@ -1,3 +1,6 @@
+import {mountFan} from './fan.js';
+import {lang} from '../core/i18n.js';
+let cleanup;
 import { $, esc, set } from '../core/dom.js';
 import { t } from '../core/i18n.js';
 import { rand } from '../core/random.js';
@@ -13,6 +16,14 @@ function renderDaily() {
   const k = dateKey(),
     data = get('daily', null),
     p = data?.date === k ? data.card : null;
+  cleanup?.();
+  const host=$('dailyFan');
+  host.hidden=!!p;
+  $('dailyView').classList.toggle('picking',!p);
+  if(!p) cleanup=mountFan(host,lang==='en',card=>{
+    if(get('daily',null)?.date!==dateKey())put('daily',{date:dateKey(),card:{id:card.id,rev:card.rev}});
+    renderDaily();
+  });
   set('dailyDate', k);
   $('dailyResult').innerHTML = p
     ? cardHTML(p, 0, 1, true) +

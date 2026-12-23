@@ -11,7 +11,7 @@
   border-radius: 18px;
   max-width: 750px;
   margin: auto;
-  color: #f3e8d7;
+  color: #57273c;
   background: var(--desk);
   font:
     14px/1.5 system-ui,
@@ -75,7 +75,7 @@
   position: relative;
 }
 #answersView .tools button[aria-pressed='false'] {
-  color: #b8aeba;
+  color: #57273c;
 }
 #answersView .tools button[aria-pressed='false']:before {
   content: '';
@@ -419,7 +419,7 @@
 #answersView #folioHint,
 #answersView .quiet {
   font: 12px/1.6 system-ui;
-  color: #c4b7bd;
+  color: #57273c;
 }
 #answersView #bookControls {
   justify-content: center;
@@ -429,7 +429,7 @@
 }
 #answersView #bookControls button {
   padding: 0 2.1cqw;
-  color: #eddbca;
+  color: #57273c;
   border: 1px solid #e5bf853d;
   border-radius: 30px;
   font-size: clamp(12px, 2.7cqw, 14px);
@@ -439,7 +439,7 @@
   color: #2d1c22;
 }
 #answersView #bookControls button {
-  color: #e0d8dd;
+  color: #57273c;
   border-color: #dfd6ed38;
   background: #f8f6ff04;
   transition: background 0.25s;
@@ -454,7 +454,7 @@
 }
 #answersView #bookWhere {
   font: 13px var(--song);
-  color: #d1c1ca;
+  color: #57273c;
   letter-spacing: 0;
 }
 #answersView #bookGateway {
@@ -494,7 +494,7 @@
 }
 #answersView #bookClassic {
   font: 14px var(--song);
-  color: #e0d5d7;
+  color: #57273c;
   padding-right: 17px;
   position: relative;
 }
@@ -532,7 +532,7 @@
   gap: 17px;
   transform: translateY(var(--dy));
   font: clamp(12px, 1.95cqw, 15px)/1.45 var(--song);
-  color: #e3d8d1;
+  color: #57273c;
   position: relative;
   isolation: isolate;
   min-width: 0;
@@ -606,7 +606,7 @@
   gap: 22px;
   border-top: 1px solid #e4ca9c26;
   margin: 16px 5% 0;
-  color: #d5c2ae;
+  color: #57273c;
   font-size: 13px;
   padding: 2px 0;
 }
@@ -711,7 +711,7 @@
 }
 #answersView #pageList em {
   font: 13px system-ui;
-  color: #d4c5cf;
+  color: #57273c;
   white-space: pre-line;
 }
 #answersView #pageStatus:not(:empty) {
@@ -720,8 +720,8 @@
   top: 55px;
   left: 50%;
   transform: translateX(-50%);
-  background: #281c23;
-  color: #f6dfb7;
+  background: #fff7ef;
+  color: #57273c;
   max-width: 94%;
   width: max-content;
   border: 1px solid #b99562;
@@ -839,7 +839,7 @@
   max-width: 470px;
   margin: auto;
   padding: 0 12px;
-  color: #d4c2dd;
+  color: #57273c;
 }
 #answersView #bookSource summary {
   padding: 9px 0;
@@ -873,7 +873,7 @@
   outline-offset: 1px;
 }
 #answersView #bookDelete {
-  color: #f3b5ac;
+  color: #57273c;
   padding: 0 16px;
 }
 #answersView #pageNote {

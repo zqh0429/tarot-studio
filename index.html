@@ -3,19 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#171420" />
+    <meta name="theme-color" content="#f5e2dc" />
     <title>ARCANA — Personal Tarot &amp; Astrology Studio</title>
     <link rel="stylesheet" href="./src/styles/main.css" />
     <link rel="stylesheet" href="./src/features/astrology/cosmos.css" />
     <link rel="stylesheet" href="./src/features/tarot/decks.css" />
     <link rel="stylesheet" href="./src/features/tarot/reading-ai.css" />
     <link rel="stylesheet" href="./src/features/answers/answers.css" />
-  </head>
+  <style>#dailyFan[hidden],#dailyView.picking>:not(#dailyFan),body:has(#dailyView.picking:not(.hidden)) :is(.hero,#styles,#styleNote){display:none!important}#dailyView.picking{max-width:none;width:100%;padding:0;border:0;overflow:hidden}</style><link rel="stylesheet" href="./src/styles/rose.css"></head>
   <body>
     <header>
       <div class="brand">
-        <i>✧</i>
-        ARCANA
+        Arcana
       </div>
       <nav class="nav" aria-label="Navigation">
         <button class="ghost active" id="readNav"></button>
@@ -367,7 +366,7 @@
         </div>
       </section>
       <section id="dailyView" class="panel dailybox hidden">
-        <div class="step" id="dailyDate"></div>
+        <div id="dailyFan" hidden></div><div class="step" id="dailyDate"></div>
         <h2 id="dailyTitle"></h2>
         <p class="sub" id="dailySub"></p>
         <div id="dailyResult"></div>

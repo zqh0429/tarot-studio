@@ -1,0 +1,35 @@
+:root{color-scheme:light;--bg:#f5e2dc;--panel:#fff7f0;--text:#472336;--muted:#76505c;--line:#b986825e;--gold:#852e49;--purple:#724161;--serif:Baskerville,"Times New Roman","Songti SC",STSong,serif}
+body{background:radial-gradient(ellipse at 10% 8%,#fff3e8a8,transparent 62%),var(--bg);background-attachment:fixed;color:var(--text)}
+body:after{content:'';position:fixed;inset:0;pointer-events:none;z-index:150;opacity:.12;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.77' numOctaves='3'/%3E%3C/filter%3E%3Cpath filter='url(%23a)' d='M0 0h160v160H0z'/%3E%3C/svg%3E")}
+header{max-width:1460px;border-color:var(--line);padding:18px 4%;flex-wrap:wrap}
+.brand{font:italic 54px/1 var(--serif);letter-spacing:-.065em;color:#532238}
+.nav{flex-wrap:wrap;gap:clamp(8px,2vw,34px)}
+.nav button.ghost{background:none;border:0;border-radius:0;font:17px var(--serif);letter-spacing:1px;color:var(--text);padding:8px 1px;border-bottom:1px solid transparent}
+.nav button:is(.active,:hover){border-color:var(--gold);color:var(--gold)}
+body:has(#dailyView.picking:not(.hidden)) main{max-width:1500px;padding:0}
+.panel,.aiDemo,dialog[open],#aiCardDialog,#artDialog,.orbitReport.jointSection{background:#fff7f0;color:var(--text);border-color:var(--line);box-shadow:0 10px 32px #7432430a;border-radius:6px}
+dialog::backdrop,#aiCardDialog::backdrop,#artDialog::backdrop{background:#50213470;backdrop-filter:blur(5px)}
+.panel.aiDemo,#dailyView.picking{background:none;box-shadow:none;border:0;padding:0}
+.demoView .hero h1,.hero h1,h2,.tarotReading h3{font-family:var(--serif);color:var(--text);font-weight:500}
+.demoView .hero h1{font-size:clamp(22px,2.4vw,34px);line-height:1.5}
+.eyebrow{color:var(--gold);letter-spacing:3px}
+.aiSpread{max-width:530px;gap:clamp(14px,3vw,46px);margin:32px auto}
+.aiSpread img{box-shadow:1px 8px 15px #66354430;border-radius:5px;transition:translate .25s}
+.aiSpread button:hover img{translate:0 -5px}
+.tarotReading{padding:24px 0;border-top:1px solid var(--line)}
+.readingConclusion,.readingFollow{background:#fff7ef88;border-radius:0;border-color:var(--line)}
+.readingConclusion strong{font:500 23px/1.6 var(--serif);color:var(--gold)}
+button.primary,button.primary:hover,#answersView #bookSave{background:#692d45;color:#fff5ec}
+input:not([type=checkbox]),textarea,select{color:var(--text);background:#fffbf4;border-color:var(--line)}
+a{color:var(--gold)}
+#answersView{--desk:#f8e8df;--gold:#75304a;color-scheme:light;color:var(--text);border:1px solid var(--line);border-radius:5px}
+#answersView #bookTheater{background:radial-gradient(ellipse,#fff7e9,#edcfc7)}
+#answersView #bookSky{mix-blend-mode:multiply;opacity:.14}
+#answersView #bookControls button,#answersView .bookbar{border-color:var(--line)}
+#answersView #bookVolume{--gold:#e8c98d}
+.skyStage svg text{fill:#57273c}
+.skyStage svg [role=button] circle{fill:#fff7eb;stroke:#884c5b}
+.skyStage svg [aria-pressed=true] circle{fill:#efc0a8}
+.skyStage svg circle:not([fill="none"]){fill:#fbeae2}
+.skyStage svg circle[fill=none]{stroke:#a26c79}
+@media(max-width:740px){header{gap:12px;padding:14px 5%}.brand{font-size:40px}.nav{width:100%;justify-content:flex-start;gap:5px 16px}.nav button.ghost{font-size:15px;padding:4px 0}main{padding:24px 16px}}

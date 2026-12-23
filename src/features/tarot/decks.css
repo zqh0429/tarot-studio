@@ -10,14 +10,14 @@
   gap: 16px;
   padding: 12px 18px;
   border: 1px solid var(--line);
-  background: #221e2c;
+  background: #fff7ef;
   color: var(--text);
   border-radius: 16px;
   cursor: pointer;
 }
 #styles button[aria-pressed="true"] {
   border-color: var(--gold);
-  background: linear-gradient(110deg, #443447, #251f30);
+  background: linear-gradient(140deg,#fff7ef,#f6e4dc);
   color: var(--gold);
 }
 #styles small {
@@ -55,7 +55,7 @@
 }
 #deck .front {
   padding: 0;
-  background: #181420;
+  background: #fff7ef;
   overflow: hidden;
 }
 #deck .front img {
@@ -82,8 +82,8 @@ body[data-deck="marseille"] #deck .back {
 }
 #artDialog {
   padding: 14px;
-  background: #211c2a;
-  color: #efd59d;
+  background: #fff7ef;
+  color: #57273c;
   border: 1px solid #b99262;
   border-radius: 14px;
   cursor: zoom-out;

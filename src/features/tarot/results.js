@@ -61,11 +61,10 @@ function renderResults() {
   raw.classList.toggle('plain', plain);
   raw.querySelector('summary').textContent =
     (r.ai ? ai.local : tr('逐张解读与牌阵总结|Card meanings & spread summary')) + ' · ' + r.picks.length;
-  $('aiReport').innerHTML = ArcanaAI.render(r.ai);
   if (r.ai) raw.insertBefore($('jointReport'), $('resultgrid'));
   else raw.before($('jointReport'));
-  set('aiNotice', joint ? ai.jointNotice : ai.notice);
-  set('aiRead', r.ai ? ai.retry : ai.read);
+  set('aiNotice', r.ai ? tr('可随时重看本次结果，不会再次请求模型。|Reopen this reading without a new request.') : joint ? ai.jointNotice : ai.notice);
+  set('aiRead', r.ai ? tr('查看 AI 解读|View AI reading') : ai.read);
   set('aiSettings', ai.settings);
   const expanded = [...$('jointReport').querySelectorAll('details')].map((d) => d.open);
   $('jointReport').innerHTML = Cosmos.reflection(r) + Weave.render(r) + Reasoning.render(r);

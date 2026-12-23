@@ -47,6 +47,14 @@
       <div id="styles"></div>
       <div id="styleNote"></div>
       <dialog id="aiDialog"></dialog>
+      <dialog id="readingDialog" aria-labelledby="readingTitle">
+        <div class="lunarBar">
+          <h2 id="readingTitle"></h2>
+          <button type="button" id="readingClose" class="ghost" autofocus>×</button>
+        </div>
+        <div id="readingBody" tabindex="0" aria-live="polite"></div>
+        <div class="lunarBar" id="readingActions"></div>
+      </dialog>
       <dialog id="aiCardDialog" aria-labelledby="aiCardTitle">
         <div class="aiCardBar">
           <span id="aiCardPosition"></span>
@@ -266,22 +274,23 @@
             <section id="results" class="panel results hidden" aria-live="polite">
               <div class="step" id="step3"></div>
               <h2 id="resultsTitle"></h2>
-              <div id="aiReport"></div>
+              <p class="notice" id="aiNotice"></p>
+              <div class="actions">
+                <button id="aiRead" aria-haspopup="dialog" class="primary" aria-describedby="aiNotice"></button>
+                <button id="aiSettings" class="ghost"></button>
+              </div>
+              <div id="aiStatus" class="toast" role="status"></div>
               <div id="jointReport"></div>
               <details id="rawCards" open>
                 <summary></summary>
                 <div id="resultgrid" class="resultgrid"></div>
                 <div id="synthesis" class="synthesis"></div>
               </details>
-              <p class="notice" id="aiNotice"></p>
               <div class="actions">
-                <button id="aiRead" class="primary" aria-describedby="aiNotice"></button>
-                <button id="aiSettings" class="ghost"></button>
                 <button id="save" class="primary"></button>
                 <button id="prompt" class="ghost"></button>
                 <button id="copy" class="ghost"></button>
               </div>
-              <div id="aiStatus" class="toast" role="status"></div>
               <div id="toast" class="toast" role="status"></div>
             </section>
           </div>

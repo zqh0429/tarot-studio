@@ -97,3 +97,45 @@ body:has(#aiCardDialog[open]) { overflow: hidden; }
   .aiCardBar, .aiCardNav:not([hidden]) { padding: 9px 14px; }
   #aiCardDialog button { padding-inline: 10px; }
 }
+
+/* Keep long readings inside the dialog, with persistent close and save controls. */
+#readingDialog {
+  width: min(680px, 94vw);
+  max-width: none;
+  max-height: 88vh;
+  max-height: 88dvh;
+  overflow: hidden;
+  padding: 0;
+  margin: auto;
+  color: var(--text);
+  background: radial-gradient(ellipse at 50% 0%, #3a2d48, transparent 75%), #1b1626;
+  border: 1px solid #e4bd8759;
+  border-radius: 22px;
+  box-shadow: 0 30px 100px #06040bba;
+}
+#readingDialog[open] { display: flex; flex-direction: column; }
+#readingDialog::backdrop { background: #090610c4; backdrop-filter: blur(6px); }
+body:has(#readingDialog[open]) { overflow: hidden; }
+.lunarBar {
+  flex: none; display: flex; align-items: center; justify-content: space-between;
+  padding: 12px clamp(16px,4vw,26px); gap: 10px; border-bottom: 1px solid #e4bd8726;
+}
+#readingTitle { font: 500 1.05rem/1.45 var(--serif); color: var(--gold); margin: 0; }
+#readingClose { height: 42px; width: 42px; padding: 0; font-size: 1.5rem; flex: none; }
+#readingBody { overflow-y: auto; overscroll-behavior: contain; padding: 0 clamp(16px,4vw,28px); overflow-wrap: anywhere; }
+#readingBody .aiReport { background: none; border: none; padding: 0; }
+#readingBody .notice { margin: 18px 0; text-align: center; }
+#readingBody .readingLabel { text-align: center; }
+#readingBody .readingConclusion .readingLabel { text-align: left; }
+#readingActions { justify-content: center; border-bottom: none; border-top: 1px solid #e4bd8726; flex-wrap: wrap; }
+#readingActions button { min-height: 42px; font-size: .9rem; }
+.lunarLoading { text-align: center; padding: clamp(22px,5vh,44px) 0; }
+.lunarLoading svg { display: block; width: min(240px,65vw); margin: 0 auto 18px; background: radial-gradient(ellipse closest-side,#dbad6c2e,transparent); }
+#moonPhase { filter: drop-shadow(0 0 9px #e9c48c55); }
+.lunarLoading strong { font: 500 1.35rem/1.6 var(--serif); color: #ffe2b3; }
+.lunarLoading p { margin: 6px 0 0; color: var(--muted); font-size: .92rem; }
+@media(max-width:500px){
+  #readingDialog { max-height: 93dvh; border-radius: 17px; }
+  .lunarBar { padding: 10px 14px; gap: 7px; }
+  #readingActions button { padding: 9px 12px; }
+}

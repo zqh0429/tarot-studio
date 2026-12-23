@@ -121,7 +121,7 @@ $('journalNav').disabled = true;
 $('lang').disabled = true;
 AnswerBook.init(navigate);
 $('aiSetup').onclick = $('aiSettings').onclick = ArcanaAI.openSettings;
-$('aiRead').onclick = () => ArcanaAI.interpret({ synthesis, renderDeck, renderResults });
+$('aiRead').onclick = () => ArcanaAI.interpret({ synthesis, renderDeck, renderResults, save });
 Cosmos.init({ navigate, renderResults, cancelReading: () => { ArcanaAI.cancel(); renderDeck(); } });
 Weave.load(renderResults);
 Reasoning.load(renderResults);

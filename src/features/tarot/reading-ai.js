@@ -1,3 +1,4 @@
+import { journalCards } from './reading-detail.js';
 import { $, esc, set } from '../../core/dom.js';
 import { lang, t, tr } from '../../core/i18n.js';
 import { getReading, state } from '../../core/state.js';
@@ -141,38 +142,91 @@ export const ArcanaAI=(()=>{
   const details=cardRows?`<h3>${text('整合主题','Synthesis')}</h3>`:'';
   return `<section class="aiReport"><div class="aiTop"><span>✦ ${text('外部 AI 解读','AI reading')}</span><b>${esc(result.title)}</b></div>${result.disclaimer?`<p class="fine">${esc(result.disclaimer)}</p>`:''}<p>${esc(result.overview)}</p>${details}<p>${esc(result.synthesis)}</p><h3>${cardRows?text('可执行的一步','One practical step'):text('你可以这样做','What you can do')}</h3><p>${esc(result.action)}</p>${result.reflection_questions?.length?`<h3>${text('继续思考','Further reflection')}</h3><ul>${result.reflection_questions.map(v=>`<li>${esc(v)}</li>`).join('')}</ul>`:''}${result.disclaimer?'':`<p class="fine">${text('象征性解读，仅供自我反思，不是预测或专业建议。','Symbolic reflection, not a prediction or professional advice.')}</p>`}</section>`;
  }
+ const dialog=$('readingDialog'),body=$('readingBody'),actions=$('readingActions');
+ let frame;
+ function stopMoon(){cancelAnimationFrame(frame)}
+ function show(markup){
+  stopMoon();
+  body.innerHTML=markup;body.scrollTop=0;actions.replaceChildren();
+  set('readingTitle','☽  '+text('AI 解读','AI reading')+'  ·  '+titleOf(getReading()));
+  $('readingClose').setAttribute('aria-label',t().ai.close);
+  if(!dialog.open)dialog.showModal();
+  else $('readingClose').focus({preventScroll:true});
+ }
+ function button(label,fn,primary=false){
+  const b=document.createElement('button');b.type='button';b.className=primary?'primary':'ghost';
+  b.textContent=label;b.onclick=fn;actions.append(b);return b;
+ }
+ function loading(){
+  show(`<div class="lunarLoading" role="status">
+   <svg viewBox="0 0 220 180" aria-hidden="true">
+    <defs><radialGradient id="moonLight" cx="35%" cy="30%"><stop stop-color="#fff9e4"/><stop offset=".7" stop-color="#efd3a0"/><stop offset="1" stop-color="#bd8960"/></radialGradient></defs>
+    <g transform="translate(110 90)" fill="none" stroke="#d5b378">
+     <circle r="75" opacity=".24"/><circle r="66" stroke-dasharray="1 5" opacity=".7"/>
+     <circle r="48" fill="#221c31" stroke-opacity=".55"/><path id="moonPhase" stroke="none" fill="url(#moonLight)"/>
+     <g fill="#f9db9b" stroke="none"><defs><path id="lunarStar" d="M0 -9Q1 -1 8 0Q1 1 0 9Q-1 1 -8 0Q-1 -1 0 -9"/></defs>
+      <use href="#lunarStar" x="-75"/><use href="#lunarStar" x="75"/><circle cy="-75" r="2.5"/><circle cy="75" r="2.5"/></g>
+    </g>
+   </svg>
+   <strong>${text('正在解读你的牌阵','Reading your spread')}</strong>
+   <p>${text('请稍候，完成后将在这里显示。','Your reading will appear here when ready.')}</p>
+  </div>`);
+  const phase=$('moonPhase'),start=performance.now(),motion=matchMedia('(prefers-reduced-motion: reduce)');
+  // A half circle and a projected semicircle trace the illuminated lunar disc.
+  function paint(now){
+   const f=motion.matches ? 0.34 : ((now-start)/8500+.12)%1;
+   const x=48*Math.cos(2*Math.PI*f),side=f<.5?1:0;
+   phase.setAttribute('d',`M0 -48 A48 48 0 0 ${side} 0 48 A${Math.abs(x)} 48 0 0 ${x<0?side:1-side} 0 -48Z`);
+   if(!motion.matches)frame=requestAnimationFrame(paint);
+  }
+  paint(start);
+  button(text('取消等待','Stop waiting'),()=>dialog.close());
+ }
  function cancel(){
-  active?.abort();active=null;
+  stopMoon();active?.abort();active=null;
+  if(dialog.open)dialog.close();
   $('aiRead').disabled=false;set('aiStatus','');
  }
- async function interpret({synthesis,renderResults,renderDeck}){
+ $('readingClose').onclick=()=>dialog.close();
+ dialog.addEventListener('close',()=>{
+  if(dialog.open)return;
+  cancel();body.replaceChildren();actions.replaceChildren();
+ });
+ function report(opts){
+  const r=getReading();
+  show(render(r.ai));
+  const hint=document.createElement('p');hint.className='readingLabel';
+  hint.textContent=text('点击牌面，查看单张解读','Select a card for its interpretation');
+  body.append(hint,journalCards(r));
+  const note=document.createElement('p');note.className='notice';
+  note.textContent=r.cosmic?t().ai.jointNotice:t().ai.notice;body.append(note);
+  button(t().ai.retry,()=>interpret(opts,true));
+  const saveButton=button(state.saved?t().saved:t().save,()=>{
+   opts.save();saveButton.disabled=state.saved;
+   saveButton.textContent=state.saved?t().saved:t().saveFail;
+  },true);
+  saveButton.disabled=state.saved;
+ }
+ async function interpret(opts,refresh=false){
   if(!state.revealed||active)return;
+  if(state.session.ai&&!refresh){report(opts);return}
   const current=state.session,controller=new AbortController();
-  active=controller;$('aiRead').disabled=true;
+  active=controller;$('aiRead').disabled=true;set('aiStatus','');
+  loading();
   const timer=setTimeout(()=>controller.abort(),120000);
   try{
-   const reading=getReading();
-   const data=inputFor(reading,synthesis);
-   set('aiStatus',text('正在请求外部模型…','Requesting the model…'));
+   const reading=getReading(),data=inputFor(reading,opts.synthesis);
    const result=await request(data,controller.signal);
-   if(active!==controller||current!==state.session)return;
+   if(active!==controller||current!==state.session||!dialog.open)return;
    current.ai={...bindReading(reading,result),route:data.route,created_at:new Date().toISOString()};
-   state.saved=false;set('toast','');renderDeck();renderResults();
-   set('aiStatus',text('AI 解读已生成，保存可写入日记。','AI reading generated. Save to add it to your journal.'));
-   if(state.view==='read'){
-    const deck=$('deck');
-    const top=Math.min(...[...deck.querySelectorAll('.turned')].map(el=>el.getBoundingClientRect().top));
-    const bottom=$('aiReport').getBoundingClientRect().top;
-    if(bottom-top<window.innerHeight*.65)window.scrollBy(0,top-20);
-    else $('status').scrollIntoView({block:'start'});
-   }
+   state.saved=false;set('toast','');opts.renderDeck();opts.renderResults();report(opts);
   }catch(e){
-   if(active===controller){
-    set('aiStatus',message(controller.signal.aborted?'TIMEOUT':e.message));
-    if(e.message==='ACCESS_REQUIRED')void openSettings();
-   }
-  }
-  finally{
+   if(active!==controller||!dialog.open)return;
+   show(`<div class="lunarLoading" role="alert"><strong>${text('暂时无法生成解读','Reading unavailable')}</strong><p>${esc(message(controller.signal.aborted?'TIMEOUT':e.message))}</p></div>`);
+   if(current.ai)button(text('上次结果','Previous reading'),()=>report(opts));
+   if(e.message==='ACCESS_REQUIRED')button(t().ai.settings,openSettings);
+   button(text('重试','Retry'),()=>interpret(opts,true),true);
+  }finally{
    clearTimeout(timer);
    if(active===controller){active=null;$('aiRead').disabled=false}
   }

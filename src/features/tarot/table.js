@@ -383,7 +383,7 @@ function reveal() {
   set('toast', '');
   revealTimer = setTimeout(
     () => {
-      if (state.view === 'read')
+      if (state.view === 'read' && !$('readingDialog').open)
         $('results').scrollIntoView({
           behavior: reduceMotion.matches ? 'instant' : 'smooth',
           block: state.session?.cosmic ? 'start' : 'nearest',

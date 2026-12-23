@@ -99,7 +99,7 @@ body:has(#aiCardDialog[open]) { overflow: hidden; }
 }
 
 /* Keep long readings inside the dialog, with persistent close and save controls. */
-#readingDialog {
+#spreadNotes, #readingDialog {
   width: min(680px, 94vw);
   max-width: none;
   max-height: 88vh;
@@ -113,16 +113,16 @@ body:has(#aiCardDialog[open]) { overflow: hidden; }
   border-radius: 22px;
   box-shadow: 0 30px 100px #06040bba;
 }
-#readingDialog[open] { display: flex; flex-direction: column; }
-#readingDialog::backdrop { background: #090610c4; backdrop-filter: blur(6px); }
-body:has(#readingDialog[open]) { overflow: hidden; }
+#spreadNotes[open], #readingDialog[open] { display: flex; flex-direction: column; }
+#spreadNotes::backdrop, #readingDialog::backdrop { background: #090610c4; backdrop-filter: blur(6px); }
+body:has(#spreadNotes[open], #readingDialog[open]) { overflow: hidden; }
 .lunarBar {
   flex: none; display: flex; align-items: center; justify-content: space-between;
   padding: 12px clamp(16px,4vw,26px); gap: 10px; border-bottom: 1px solid #e4bd8726;
 }
-#readingTitle { font: 500 1.05rem/1.45 var(--serif); color: var(--gold); margin: 0; }
-#readingClose { height: 42px; width: 42px; padding: 0; font-size: 1.5rem; flex: none; }
-#readingBody { overflow-y: auto; overscroll-behavior: contain; padding: 0 clamp(16px,4vw,28px); overflow-wrap: anywhere; }
+#spreadNotesTitle, #readingTitle { font: 500 1.05rem/1.45 var(--serif); color: var(--gold); margin: 0; }
+#closeNotes, #readingClose { height: 42px; width: 42px; padding: 0; font-size: 1.5rem; flex: none; }
+#spreadNotesBody, #readingBody { overflow-y: auto; overscroll-behavior: contain; padding: 0 clamp(16px,4vw,28px); overflow-wrap: anywhere; }
 #readingBody .aiReport { background: none; border: none; padding: 0; }
 #readingBody .notice { margin: 18px 0; text-align: center; }
 #readingBody .readingLabel { text-align: center; }
@@ -138,4 +138,25 @@ body:has(#readingDialog[open]) { overflow: hidden; }
   #readingDialog { max-height: 93dvh; border-radius: 17px; }
   .lunarBar { padding: 10px 14px; gap: 7px; }
   #readingActions button { padding: 9px 12px; }
+}
+
+/* The moving card is a sibling of the clipped panel, free to travel from the table. */
+#aiCardDialog { overflow: visible; background: transparent; border: 0; box-shadow: none; }
+#aiCardDialog .cardPanel {
+  display:flex; flex-direction:column; min-height:0; max-height:inherit;
+  border:1px solid #e4bd8759; border-radius:inherit; overflow:hidden;
+  background:linear-gradient(125deg,#392d47,#1c1827 60%);
+  box-shadow:0 28px 100px #090411ad;
+}
+#aiCardDialog .aiCardArt { aspect-ratio: .58; max-height: 55dvh; width:100%; justify-self:center; max-width:31.9dvh; }
+#aiCardDialog .aiCardArt img, #aiCardDialog .flyingCard img { width:100%; height:100%; object-fit:contain; max-height:none; }
+.flyingCard { position:fixed; z-index:2; pointer-events:none; filter:drop-shadow(0 14px 18px #090411a8); will-change:transform; }
+#aiCardContent article { min-width:0; }
+#aiCardContent .readingLocal { margin-top:14px; }
+#deck.done .drawn.turned:not(:disabled):hover {transform:var(--pose) translateY(-5%);}
+#synthesis .readingQuestion {color:var(--muted)}
+#synthesis strong {color:var(--gold);font-weight:550}
+@media(max-width:660px){
+  #aiCardDialog .aiCardArt {width:min(31vw,132px);margin:0 16px 14px 0}
+  #aiCardContent section:first-of-type {padding-top:6px}
 }

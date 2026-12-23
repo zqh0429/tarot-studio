@@ -12,7 +12,6 @@ import { Reasoning } from './reasoning.js';
 import { renderResults } from './results.js';
 import { ArcanaAI } from './reading-ai.js';
 import { openCard } from './reading-detail.js';
-import { detailsFor } from './reading-slots.js';
 import { orientation, pool, position, shuffled } from './rules.js';
 import { maxSlots, plans } from './spreads.js';
 
@@ -175,7 +174,6 @@ hit.onkeydown = (e) => {
   focusLeaf(available(start ? (step < 0 ? n - 1 : 0) : (hot + step + n) % n, step));
 };
 function renderDeck() {
-  const details = state.revealed && state.session ? detailsFor(getReading()) : null;
   const zh = lang === 'zh';
   const size = pool().length;
   if (size !== leaves.length) {
@@ -203,7 +201,7 @@ function renderDeck() {
       el.onclick = () => {
         const slot = state.selected.indexOf(i);
         if (slot < 0) return;
-        if (state.revealed) openCard(getReading(), slot);
+        if (state.revealed) openCard(getReading(), slot, el);
         else choose(i);
       };
       leaves.push(el);
@@ -230,7 +228,7 @@ function renderDeck() {
     el.classList.toggle('drawn', picked);
     el.classList.toggle('turned', state.revealed && picked);
     el.classList.toggle('dealing', state.plan === 'triangle' && picked);
-    el.disabled = !picked || (state.revealed ? !details?.[n] : state.plan === 'triangle');
+    el.disabled = !picked || (!state.revealed && state.plan === 'triangle');
     el.removeAttribute('aria-haspopup');
     el.setAttribute('aria-hidden', String(!picked));
     if (!picked) {
@@ -244,10 +242,8 @@ function renderDeck() {
       const p = state.session.offered[i],
         c = cards[p.id];
       const label = name(c) + orientation(p);
-      if (details) el.setAttribute('aria-haspopup', 'dialog');
-      el.setAttribute('aria-label', details
-        ? `${t().ai.detail} · ${position(state.session, n)} · ${label}`
-        : label);
+      el.setAttribute('aria-haspopup', 'dialog');
+      el.setAttribute('aria-label', `${t().ai.detail} · ${position(state.session, n)} · ${label}`);
       el.querySelector('.front').innerHTML = faceArt(p);
     } else el.querySelector('.front').replaceChildren();
   });
@@ -297,7 +293,7 @@ function renderDeck() {
     !state.session
       ? t().initial
       : state.revealed
-        ? (details ? t().ai.hint : '')
+        ? t().ai.hint
         : t().ready.replace('{n}', state.selected.length).replace('{total}', state.spread),
   );
 }
@@ -389,10 +385,10 @@ function reveal() {
   set('toast', '');
   revealTimer = setTimeout(
     () => {
-      if (state.view === 'read' && !$('readingDialog').open)
+      if (state.view === 'read' && !$('readingDialog').open && !$('aiCardDialog').open)
         $('results').scrollIntoView({
           behavior: reduceMotion.matches ? 'instant' : 'smooth',
-          block: state.session?.cosmic ? 'start' : 'nearest',
+          block: 'nearest',
         });
     },
     reduceMotion.matches ? 0 : 780 + 160 * (state.spread - 1),

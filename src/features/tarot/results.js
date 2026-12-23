@@ -6,7 +6,6 @@ import { cards, citation, keywords, name, noteBlock } from './catalog.js';
 import { portrait } from './decks.js';
 import { Weave } from './interactions.js';
 import { Reasoning } from './reasoning.js';
-import { ArcanaAI } from './reading-ai.js';
 import { keyOf, orientation, position, titleOf, verdict } from './rules.js';
 import { categories, prompts } from './spreads.js';
 
@@ -52,36 +51,43 @@ function synthesis(r) {
 function renderResults() {
   const r = getReading();
   set('resultsTitle', titleOf(r) + ' · ' + t().results);
-  const raw = $('rawCards'),
-    joint = !!r.cosmic;
-  const ai = t().ai;
-  const plain = !joint && !r.ai;
-  if ($('results').classList.contains('hidden') || raw.classList.contains('plain') !== plain)
-    raw.open = plain;
-  raw.classList.toggle('plain', plain);
-  raw.querySelector('summary').textContent =
-    (r.ai ? ai.local : tr('逐张解读与牌阵总结|Card meanings & spread summary')) + ' · ' + r.picks.length;
-  if (r.ai) raw.insertBefore($('jointReport'), $('resultgrid'));
-  else raw.before($('jointReport'));
+  const joint = !!r.cosmic, ai = t().ai;
   set('aiNotice', r.ai ? tr('可随时重看本次结果，不会再次请求模型。|Reopen this reading without a new request.') : joint ? ai.jointNotice : ai.notice);
   set('aiRead', r.ai ? tr('查看 AI 解读|View AI reading') : ai.read);
   set('aiSettings', ai.settings);
-  const expanded = [...$('jointReport').querySelectorAll('details')].map((d) => d.open);
-  $('jointReport').innerHTML = Cosmos.reflection(r) + Weave.render(r) + Reasoning.render(r);
-  if ($('results').classList.contains('hidden')) expanded.length = 0;
-  $('jointReport')
-    .querySelectorAll('details')
-    .forEach((d, i) => (d.open = !!expanded[i]));
   $('results').classList.remove('hidden');
-  $('resultgrid').innerHTML = r.picks
-    .map((p, i) => cardHTML(p, i, r.picks.length, false, r))
-    .join('');
-  $('synthesis').innerHTML =
-    `<h3>${t().theme}</h3>${r.question ? `<p>${esc(t().questionPrefix + r.question)}</p>` : ''}<p>${esc(synthesis(r))}</p><p>${esc(t().actions[r.topic])}</p>`;
+  const chart = r.cosmic?.[lang];
+  const story = r.weave?.[lang]?.story;
+  const overview = r.ai?.overview || story || synthesis(r);
+  const compact = (value) => {
+    const chars = Array.from(value);
+    const limit = lang === 'zh' ? 155 : 350;
+    return chars.length > limit ? chars.slice(0, limit).join('') + '…' : value;
+  };
+  const advice = r.ai?.advice || r.ai?.action || chart?.sections?.at(-1)?.[0] || t().actions[r.topic];
+  const focus = r.ai?.conclusion || r.ai?.title || chart?.summary?.focus || r.weave?.[lang]?.focus;
+  $('synthesis').innerHTML = `<h3>${tr('整体解读|Overall reading')}</h3>
+    ${r.question ? `<p class="readingQuestion">${esc(r.question)}</p>` : ''}
+    ${focus && focus !== overview ? `<strong>${esc(focus)}</strong>` : ''}
+    <p>${esc(compact(overview))}</p><p>${esc(compact(advice))}</p>`;
+  $('showNotes').hidden = !(r.cosmic || r.weave || r.reasoning);
+  set('showNotes', tr('查看联读依据|Reading notes'));
   set('prompt', t().settings.copyPrompt);
   set('save', state.saved ? t().saved : t().save);
   $('save').disabled = state.saved;
 }
+const notesDialog = $('spreadNotes');
+$('showNotes').onclick = () => {
+  const r = getReading();
+  set('spreadNotesTitle', $('showNotes').textContent);
+  $('closeNotes').setAttribute('aria-label', t().ai.close);
+  $('spreadNotesBody').innerHTML = Cosmos.reflection(r) + Weave.render(r) + Reasoning.render(r);
+  $('spreadNotesBody').scrollTop = 0;
+  notesDialog.showModal();
+};
+$('closeNotes').onclick = () => notesDialog.close();
+notesDialog.onclick = (event) => { if (event.target === notesDialog) notesDialog.close(); };
+notesDialog.onclose = () => $('spreadNotesBody').replaceChildren();
 $('prompt').onclick = () => copy(true);
 async function copy(forGPT = false) {
   if (!state.revealed) return;

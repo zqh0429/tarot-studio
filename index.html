@@ -55,7 +55,12 @@
         <div id="readingBody" tabindex="0" aria-live="polite"></div>
         <div class="lunarBar" id="readingActions"></div>
       </dialog>
+      <dialog id="spreadNotes" aria-labelledby="spreadNotesTitle">
+        <div class="lunarBar"><h2 id="spreadNotesTitle"></h2><button class="ghost" id="closeNotes" autofocus>×</button></div>
+        <div id="spreadNotesBody" tabindex="0"></div>
+      </dialog>
       <dialog id="aiCardDialog" aria-labelledby="aiCardTitle">
+        <div class="cardPanel">
         <div class="aiCardBar">
           <span id="aiCardPosition"></span>
           <button type="button" class="ghost" id="aiCardClose" autofocus></button>
@@ -65,6 +70,7 @@
           <button type="button" class="ghost" id="aiCardPrev"></button>
           <span id="aiCardIndex"></span>
           <button type="button" class="ghost" id="aiCardNext"></button>
+        </div>
         </div>
       </dialog>
       <dialog id="artDialog">
@@ -280,13 +286,9 @@
                 <button id="aiSettings" class="ghost"></button>
               </div>
               <div id="aiStatus" class="toast" role="status"></div>
-              <div id="jointReport"></div>
-              <details id="rawCards" open>
-                <summary></summary>
-                <div id="resultgrid" class="resultgrid"></div>
-                <div id="synthesis" class="synthesis"></div>
-              </details>
+              <div id="synthesis" class="synthesis"></div>
               <div class="actions">
+                <button id="showNotes" class="ghost" aria-haspopup="dialog"></button>
                 <button id="save" class="primary"></button>
                 <button id="prompt" class="ghost"></button>
                 <button id="copy" class="ghost"></button>

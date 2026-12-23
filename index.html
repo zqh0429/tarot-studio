@@ -37,6 +37,7 @@
         <button class="ghost" id="answersNav">Book of Answers</button>
         <button class="ghost" id="guideNav" disabled>Tarot guide</button>
         <button class="ghost" id="dailyNav"></button>
+        <button class="ghost" id="skyNav" disabled>星盘</button>
         <button class="ghost" id="journalNav"></button>
         <button class="ghost" id="profileNav" disabled>My profile</button>
         <div id="palette" role="group" aria-label="Theme">
@@ -324,10 +325,13 @@
         <div id="styleNote"></div>
       </section>
       <section id="profileView" class="hidden">
-        <div class="skyGrid">
-          <div class="panel skyForm">
+        <div class="profileSwitch">
+          <button id="archiveTab" aria-controls="dailyCalendar" aria-pressed="true"></button>
+          <button id="birthTab" aria-controls="birthPanel" aria-pressed="false"></button>
+        </div>
+        <section id="dailyCalendar" class="panel" aria-labelledby="calTitle"></section>
+        <div class="panel skyForm" id="birthPanel" hidden>
             <div class="step">
-              01 ·
               <span data-sky="local"></span>
             </div>
             <h2 data-sky="details"></h2>
@@ -381,20 +385,14 @@
             <input type="file" id="skyFile" accept=".json,application/json" hidden />
             <p class="fine" data-sky="privacy"></p>
           </div>
-          <section class="panel skyStage">
-            <div class="step">
-              02 ·
-              <span data-sky="zodiac"></span>
-            </div>
-            <h2 data-sky="chart"></h2>
-            <div id="chartResult"></div>
-          </section>
-        </div>
+      </section>
+      <section id="skyView" class="hidden panel skyStage" aria-labelledby="skyNav">
+        <div id="chartResult"></div>
+        <button class="ghost" id="editBirth"></button>
       </section>
       <section id="dailyView" class="hidden">
         <div id="dailyFan" hidden></div>
         <article id="dailyResult"></article>
-        <section id="dailyCalendar" aria-labelledby="calTitle"></section>
         <dialog id="dailyPoster" aria-labelledby="posterTitle">
           <header><h2 id="posterTitle"></h2><button class="ghost" id="posterClose" autofocus>×</button></header>
           <div id="posterPreview"></div>

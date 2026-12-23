@@ -267,12 +267,13 @@ const Cosmos = (() => {
       'profileNotice',
       tr('已保存在本机。设置用于下一次抽牌。|Saved locally. Applies from the next reading.'),
     );
-    if (innerWidth < 851) $('chartResult').scrollIntoView({ block: 'start' });
+    navigate('sky');
   }
   let navigate;
   function init({ navigate: onNavigate, renderResults, cancelReading }) {
     navigate = onNavigate;
     ready = true;
+    $('editBirth').onclick = () => navigate('profile', 'birth');
     cities();
     $('question').addEventListener('input', preview);
     try {
@@ -321,6 +322,7 @@ const Cosmos = (() => {
         return;
       }
       profile = chart = null;
+      $('chartResult').replaceChildren();
       pending = null;
       manual = '';
       active = 'Sun';
@@ -382,7 +384,7 @@ const Cosmos = (() => {
           return;
         classics = data;
         reference();
-        if (state.view === 'profile') drawChart();
+        if (state.view === 'sky') drawChart();
       })
       .catch(() => {}); // Optional bibliography: keep the core reading usable offline.
     Promise.all([load('book-t'), load('joint')])
@@ -429,7 +431,7 @@ const Cosmos = (() => {
     const box = $('jointTools');
     if (!chart) {
       box.innerHTML = `<button type="button" class="ghost">☽ ${tr('添加星盘，个性化解读|Add your chart')} ↗</button>`;
-      box.firstChild.onclick = () => navigate('profile');
+      box.firstChild.onclick = () => navigate('profile', 'birth');
       return;
     }
     const on = state.session
@@ -469,7 +471,7 @@ const Cosmos = (() => {
     $('deleteSky').disabled = $('exportSky').disabled = !profile;
     tools();
     reference();
-    if (state.view === 'profile') drawChart();
+    if (state.view === 'sky') drawChart();
   }
   function wheel(c) {
     const ordered = Object.entries(pos(c)).sort((a, b) => a[1] - b[1]);
@@ -689,6 +691,8 @@ const Cosmos = (() => {
   }
   function drawChart() {
     const box = $('chartResult');
+    set('editBirth',chart ? tr('修改出生信息|Edit birth details') : tr('填写出生信息|Add birth details'));
+    $('editBirth').className=chart?'ghost':'primary';
     if (!chart) {
       box.innerHTML = `<div class="skyEmpty"><div class="orb" aria-hidden="true">☽</div><p>${tr('输入出生信息，查看属于你的星盘。|Add your birth details to see your chart.')}</p><p class="fine">${tr('时间未知时以当地正午估算，不显示上升、天顶、宫位与相位。|Unknown time? Noon estimates omit angles, houses and aspects.')}</p></div>`;
       return;

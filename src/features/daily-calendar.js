@@ -30,6 +30,7 @@ export function history() {
 
 export function renderCalendar(today, records, reading) {
   const root=$('dailyCalendar');
+  root.dataset.today=today;
   const locale=lang==='zh'?'zh-CN':'en-US';
   const current=new Date(today+'T12:00:00');
   let year=current.getFullYear(), month=current.getMonth();
@@ -39,9 +40,11 @@ export function renderCalendar(today, records, reading) {
       <button id="calToday">${tr('回到本月|This month')}</button></div>
     <div class="calMonth"><button id="calPrev" aria-label="${tr('上个月|Previous month')}">‹</button>
       <strong id="calDate" aria-live="polite"></strong><button id="calNext" aria-label="${tr('下个月|Next month')}">›</button></div>
+    <div id="calStats" aria-live="polite"></div>
     <div class="calGrid">${weekdays.map(d=>'<span>'+d+'</span>').join('')}</div>
     <div class="calGrid" id="calDays"></div>
     <div id="calEntry" aria-live="polite"></div>
+    <div class="archiveFoot"><button id="openDaily">${records[today]?tr('查看今日牌 ↗|Today’s card ↗'):tr('抽取今日一牌 ↗|Draw today’s card ↗')}</button></div>
     <small>${tr('点有牌的日期回看解读。记录仅保存在此浏览器。|Select a card to revisit it. Draws are stored in this browser only.')}</small>`;
   function display(key) {
     const card=records[key], model=reading(card,key);
@@ -54,6 +57,10 @@ export function renderCalendar(today, records, reading) {
     const first=new Date(year,month+delta,1,12);
     year=first.getFullYear(); month=first.getMonth();
     const {offset,dates}=monthGrid(year,month);
+    const draws=dates.map(key=>records[key]).filter(Boolean);
+    const reversed=draws.filter(card=>card.rev).length;
+    const stats=[[tr('抽牌天数|Days drawn'),draws.length],[tr('正位|Upright'),draws.length-reversed],[tr('逆位|Reversed'),reversed]];
+    $('calStats').innerHTML=stats.map(([label,value])=>`<div><b>${value}</b>${label}</div>`).join('');
     $('calNext').disabled=dates[0].slice(0,7)>=today.slice(0,7);
     $('calDate').textContent=first.toLocaleDateString(locale,{month:'long',year:'numeric'});
     $('calEntry').replaceChildren();
@@ -79,6 +86,10 @@ export function renderCalendar(today, records, reading) {
       days.append(el);
     });
   }
+  $('openDaily').onclick=()=>{
+    $('dailyNav').click();
+    window.scrollTo(0,0);
+  };
   $('calPrev').onclick=()=>monthView(-1);
   $('calNext').onclick=()=>monthView(1);
   $('calToday').onclick=()=>{year=current.getFullYear();month=current.getMonth();monthView(0)};

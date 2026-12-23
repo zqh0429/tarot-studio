@@ -11,8 +11,9 @@ const steps = [
   ['#answersNav','翻开答案之书|Book of Answers','想好一个问题，翻一页，读一句给自己的提示。|Hold a question in mind and open a page for a short reflection.'],
   ['#guideNav','查阅知识库|Explore the library','在这里查牌义、看牌阵图，也可以把喜欢的牌阵带回牌桌。|Look up meanings, explore diagrams and use a spread at the table.'],
   ['#dailyNav','每日一牌|Daily draw','给今天留一张牌，读完还可以制作分享海报。|Draw a card for today and create a poster to share.'],
+  ['#skyNav','星盘|Birth chart','查看本命星盘，点选行星阅读解说。|Open your natal chart and select a planet to explore its meaning.'],
   ['#journalNav','回看你的日记|Your journal','这里能找到主动保存的解读。记录只保存在当前浏览器里。|Revisit readings you saved in this browser.'],
-  ['#profileNav','我的档案|My profile','在这里填写出生信息、查看星盘。没有档案也能随时抽牌。|Enter birth details here to explore your chart. You can always draw without a profile.'],
+  ['#profileNav','我的档案|My profile','在塔罗档案里按日期回看每日一牌，切到出生信息可填写或修改资料。|Revisit daily cards in your calendar or edit your birth details.'],
 ];
 export function labelTour() {
   set('tourStart', tr('✧  新手指引|✧  Take a tour'));

@@ -123,7 +123,7 @@ fan.onpointerup=e=>{if(pointer?.id!==e.pointerId)return;flush();let p=pointer;po
  if(!p.drag&&(e.pointerType==='mouse'||p.was===p.start))choose()};
 fan.onpointercancel=fan.onlostpointercapture=e=>{if(pointer?.id===e.pointerId){cancelFrame();pointer=null}};fan.onpointerleave=cancelFrame;
 
-$('past').textContent=en?'Calendar ↓':'每日牌历 ↓';$('past').onclick=()=>document.getElementById('dailyCalendar').scrollIntoView({block:'start'});
+$('past').textContent=en?'Archive ↗':'塔罗档案 ↗';$('past').onclick=()=>document.getElementById('profileNav').click();
 $('label').textContent='Daily Tarot';$('heading').textContent=en?'Daily tarot':'每日一牌';
 if(en){$('reset').textContent='Shuffle';$('confirm').textContent='Draw';$('locate').querySelector('button').textContent='Find';let l=$('number').parentNode;l.firstChild.nodeValue='#';l.lastChild.nodeValue='';}
 $('prev').onclick=()=>set(focusIndex<0?deck.length-1:focusIndex-1);$('next').onclick=()=>set(focusIndex+1);$('confirm').onclick=choose;$('reset').onclick=animateShuffle;

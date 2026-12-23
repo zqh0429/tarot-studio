@@ -97,6 +97,9 @@ export function dailyReading(p, date) {
   return {date, id:p.id, rev:p.rev, title:name(cards[p.id]), orientation:p.rev?t().reversed:t().upright,
     words, message:lead + words + tr('」。|. ') + tr(prompts[p.id]), language:lang};
 }
+export function renderArchive(){
+  renderCalendar(dateKey(),history(),dailyReading);
+}
 function renderDaily(){
   cleanup?.();
   cleanup=null;
@@ -106,7 +109,7 @@ function renderDaily(){
   host.hidden=!!p;
   result.hidden=!p;
   $('dailyView').classList.toggle('picking',!p);
-  renderCalendar(date,records,dailyReading);
+
   if(!p){
     result.replaceChildren();
     cleanup=mountFan(host,lang==='en',card=>{
@@ -142,7 +145,7 @@ function renderDaily(){
       <button id="unseal" ${sealed?'':'hidden'}>${tr('直接揭晓|Reveal now')}</button>
       <details class="dailySource"><summary>${tr('查看传统释义|Traditional meaning')}</summary><p>${esc(note.body)}</p><small>${esc(note.label)}</small></details>
       <button id="shareToday" class="primary">${tr('分享今日塔罗|Share today’s card')} &nbsp; ↗</button>
-      <button id="toCalendar">${tr('每日牌历 ↓|Calendar ↓')}</button>
+      <button id="toCalendar">${tr('塔罗档案 ↗|Archive ↗')}</button>
     </div>`;
   const art=result.querySelector('.dailyArt');
   const portrait=art.querySelector('.portrait');
@@ -169,15 +172,18 @@ function renderDaily(){
     $('unseal').onclick=reveal.reveal;
   }
   $('shareToday').onclick=()=>showPoster(model);
-  $('toCalendar').onclick=()=>$('dailyCalendar').scrollIntoView({block:'start'});
+  $('toCalendar').onclick=()=>$('profileNav').click();
 }
 function refreshDay(){
+  if(!$('profileView').classList.contains('hidden') && !$('dailyCalendar').hidden &&
+     $('dailyCalendar').dataset.today!==dateKey())renderArchive();
   if(!$('dailyView').classList.contains('hidden') && !$('dailyPoster').open && renderedDate!==dateKey())renderDaily();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay()});
 window.addEventListener('focus',refreshDay);
 $('dailyPoster').addEventListener('close',refreshDay);
 window.addEventListener('storage',e=>{
+  if(e.key==='arcana.dailyCards' && !$('profileView').classList.contains('hidden') && !$('dailyCalendar').hidden)renderArchive();
   if(['arcana.dailyCards','arcana.dailyOpened'].includes(e.key) && !$('dailyView').classList.contains('hidden') && !$('dailyPoster').open)renderDaily();
 });
 setInterval(refreshDay,60000);

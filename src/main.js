@@ -1,9 +1,9 @@
 import { $, set } from './core/dom.js';
-import { lang, t, toggleLanguage } from './core/i18n.js';
+import { lang, t, tr, toggleLanguage } from './core/i18n.js';
 import { state } from './core/state.js';
 import { AnswerBook } from './features/answers/book.js';
 import { Cosmos } from './features/astrology/cosmos.js';
-import { renderDaily } from './features/daily.js';
+import { renderDaily, renderArchive } from './features/daily.js';
 import { renderJournal } from './features/journal.js';
 import { loadDeck, notes } from './features/tarot/catalog.js';
 import { Weave } from './features/tarot/interactions.js';
@@ -13,7 +13,7 @@ import { ArcanaAI } from './features/tarot/reading-ai.js';
 import { copy, renderResults, synthesis } from './features/tarot/results.js';
 import { renderControls, begin, renderDeck, reset, reveal, save } from './features/tarot/table.js';
 
-const views = ['read', 'answers', 'guide', 'daily', 'journal', 'profile'];
+const views = ['read', 'answers', 'guide', 'daily', 'sky', 'journal', 'profile'];
 
 import { drawStyles } from './features/tarot/decks.js';
 import { labelPalette } from './theme.js';
@@ -74,12 +74,22 @@ function heading() {
   const guide = state.view === 'guide';
   set('guideNav', t().guideNav);
   set('profileNav', t().profileNav);
+  set('skyNav', tr('星盘|Birth chart'));
+  set('archiveTab', tr('塔罗档案|Tarot archive'));
+  set('birthTab', t().profile.details);
   if (readingBook) return;
   Cosmos.render();
   if (state.view === 'profile') {
-    set('eyebrow', 'MY COSMIC PROFILE');
+    showSection(section);
+    set('eyebrow', 'MY PROFILE');
     set('heroTitle', t().profileTitle);
     set('heroSub', t().profileDescription);
+    return;
+  }
+  if (state.view === 'sky') {
+    set('eyebrow', 'NATAL CHART');
+    set('heroTitle', t().profile.chart);
+    set('heroSub', t().profile.zodiac);
     return;
   }
   set('eyebrow', guide ? t().libraryEyebrow : t().eyebrow);
@@ -87,12 +97,26 @@ function heading() {
   set('heroSub', guide ? t().libraryDescription : t().heroSub);
   if (guide) renderLibrary();
 }
-function navigate(v) {
+let section = 'archive';
+function showSection(next) {
+  section = next;
+  const birth = next === 'birth';
+  $('birthPanel').hidden = !birth;
+  $('dailyCalendar').hidden = birth;
+  $('archiveTab').setAttribute('aria-pressed', String(!birth));
+  $('birthTab').setAttribute('aria-pressed', String(birth));
+  if (!birth) renderArchive();
+}
+$('archiveTab').onclick = () => showSection('archive');
+$('birthTab').onclick = () => showSection('birth');
+function navigate(v, next = 'archive') {
+  if (v === 'profile') section = next;
   state.view = v;
   heading();
   syncNavigation(v);
   if (v === 'daily') renderDaily();
   if (v === 'journal') renderJournal();
+  if (['profile','sky'].includes(v)) window.scrollTo(0,0);
 }
 function syncNavigation(v) {
   views.forEach((n) => {
@@ -129,7 +153,7 @@ loadDeck()
     renderLabels();
     Weave.load(renderResults);
     Reasoning.load(renderResults);
-    for (const id of ['guideNav', 'dailyNav', 'journalNav', 'profileNav', 'lang', 'tourStart'])
+    for (const id of ['guideNav', 'dailyNav', 'journalNav', 'skyNav', 'profileNav', 'lang', 'tourStart'])
       $(id).disabled = false;
   })
   .catch(() => {

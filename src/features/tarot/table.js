@@ -10,6 +10,9 @@ import { faceArt } from './decks.js';
 import { Weave } from './interactions.js';
 import { Reasoning } from './reasoning.js';
 import { renderResults } from './results.js';
+import { ArcanaAI } from './reading-ai.js';
+import { openCard } from './reading-detail.js';
+import { detailsFor } from './reading-slots.js';
 import { orientation, pool, position, shuffled } from './rules.js';
 import { maxSlots, plans } from './spreads.js';
 
@@ -172,6 +175,7 @@ hit.onkeydown = (e) => {
   focusLeaf(available(start ? (step < 0 ? n - 1 : 0) : (hot + step + n) % n, step));
 };
 function renderDeck() {
+  const details = state.revealed && state.session ? detailsFor(getReading()) : null;
   const zh = lang === 'zh';
   const size = pool().length;
   if (size !== leaves.length) {
@@ -197,7 +201,10 @@ function renderDeck() {
       el.disabled = true;
       el.innerHTML = `<span class="tarot-inner"><span class="face back">${back}</span><span class="face front"></span></span>`;
       el.onclick = () => {
-        if (state.selected.includes(i)) choose(i);
+        const slot = state.selected.indexOf(i);
+        if (slot < 0) return;
+        if (state.revealed) openCard(getReading(), slot);
+        else choose(i);
       };
       leaves.push(el);
       table.append(el);
@@ -223,15 +230,24 @@ function renderDeck() {
     el.classList.toggle('drawn', picked);
     el.classList.toggle('turned', state.revealed && picked);
     el.classList.toggle('dealing', state.plan === 'triangle' && picked);
-    el.disabled = !picked || state.revealed || state.plan === 'triangle';
+    el.disabled = !picked || (state.revealed ? !details?.[n] : state.plan === 'triangle');
+    el.removeAttribute('aria-haspopup');
     el.setAttribute('aria-hidden', String(!picked));
-    if (!picked) return;
+    if (!picked) {
+      el.removeAttribute('aria-label');
+      el.querySelector('.front').replaceChildren();
+      return;
+    }
     el.style.setProperty('--delay', n * 160 + 'ms');
     el.setAttribute('aria-label', zh ? `放回第 ${n + 1} 张牌` : `Return card ${n + 1}`);
     if (state.revealed) {
       const p = state.session.offered[i],
         c = cards[p.id];
-      el.setAttribute('aria-label', name(c) + orientation(p));
+      const label = name(c) + orientation(p);
+      if (details) el.setAttribute('aria-haspopup', 'dialog');
+      el.setAttribute('aria-label', details
+        ? `${t().ai.detail} · ${position(state.session, n)} · ${label}`
+        : label);
       el.querySelector('.front').innerHTML = faceArt(p);
     } else el.querySelector('.front').replaceChildren();
   });
@@ -281,7 +297,7 @@ function renderDeck() {
     !state.session
       ? t().initial
       : state.revealed
-        ? ''
+        ? (details ? t().ai.hint : '')
         : t().ready.replace('{n}', state.selected.length).replace('{total}', state.spread),
   );
 }
@@ -342,6 +358,7 @@ async function begin() {
 function reset() {
   if (state.revealed && !state.saved && !confirm(t().resetConfirm)) return;
   clearTimeout(revealTimer);
+  ArcanaAI.cancel();
   Cosmos.reset();
   state.session = null;
   mixing = false;
@@ -379,7 +396,9 @@ function save() {
   if (!state.revealed || state.saved) return;
   let entries = get('journal', []);
   const r = getReading();
-  if (!entries.some((e) => e.id === r.id)) entries.unshift(r);
+  const index = entries.findIndex((e) => e.id === r.id);
+  if (index === -1) entries.unshift(r);
+  else entries[index] = r;
   if (put('journal', entries)) {
     state.saved = true;
     set('toast', t().saved);

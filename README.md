@@ -28,4 +28,21 @@
 
 ## 运行时数据
 
-牌库允许读取公开 GitHub 数据，失败时使用站内副本。星盘和解读在浏览器计算，没有接入 AI API。档案、日记、书签和设置保存在当前浏览器和站点来源下。复制解读或 GPT 提示词可能包含用户问题与星盘解读，分享前请检查。
+牌库允许读取公开 GitHub 数据，失败时使用站内副本。星盘和本地解读在浏览器计算。档案、日记、书签和设置保存在当前浏览器和站点来源下。复制解读或 GPT 提示词可能包含用户问题与星盘解读，分享前请检查。
+
+## 可选的 AI 解读
+
+本地使用 AI 时以 `server.py` 代替静态服务器。使用 Python 3.9+：
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python server.py --configure  # macOS 钥匙串，首次配置或更换密钥时运行
+.venv/bin/python server.py
+```
+
+打开 <http://localhost:8000/>。服务端优先读取 `WOCHOVY_API_KEY` 环境变量，否则从 macOS 钥匙串读取当前用户的同名条目。不要在前端或仓库中保存密钥。查看 AI 服务状态仅检查后台配置，不请求模型。
+
+主动点击 AI 解读后，前端把问题和实际牌阵交给同源 `/api/reading`，由 Python 后台选择 `reading_prompts.py` 中的提示词，经 OpenAI SDK 请求 `https://wochovy.cc/v1` 的 `deepseek-v4.1-flash-1214`。星盘联读额外发送计算后的摘要，不发送原始出生资料。解读保存在当前会话，保存日记后可离线查看原文。旧版快照仍可读取。
+
+`npm run build` 只打包静态站点，Cloudflare Pages 单独发布 `dist` 不会运行 Python。线上需要另行部署同源 `/api/reading`，配置服务端密钥、访问控制和限流；不要对公网开放此本地开发服务器。

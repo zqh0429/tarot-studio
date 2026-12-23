@@ -270,7 +270,7 @@ const Cosmos = (() => {
     if (innerWidth < 851) $('chartResult').scrollIntoView({ block: 'start' });
   }
   let navigate;
-  function init({ navigate: onNavigate, renderResults }) {
+  function init({ navigate: onNavigate, renderResults, cancelReading }) {
     navigate = onNavigate;
     ready = true;
     cities();
@@ -325,7 +325,11 @@ const Cosmos = (() => {
       manual = '';
       active = 'Sun';
       use = false;
-      if (state.session) delete state.session.cosmic;
+      if (state.session?.cosmic) {
+        delete state.session.cosmic;
+        delete state.session.ai;
+        cancelReading();
+      }
       fill();
       render();
       if (state.revealed) renderResults();
@@ -1021,8 +1025,26 @@ const Cosmos = (() => {
       ? [d.theme, d.summary?.lead, d.summary?.link, ...d.sections.flat()].filter(Boolean).join('\n')
       : '';
   }
+  function aiContext() {
+    const c = pending?.chart;
+    if (!c) return null;
+    const placements = Object.entries(pos(c))
+      .filter(([body]) => !c.uncertain.includes(body))
+      .map(([body, d]) => ({
+        body: label(body), sign: signName(d), ...(c.timeKnown ? { house: house(c, d) } : {}),
+      }));
+    if (!c.timeKnown) return { time_known: false, placements };
+    return {
+      time_known: true, placements,
+      houses: c.houses.map((d, i) => ({ house: i + 1, sign: signName(d), domain: tr(domains[i]) })),
+      aspects: c.aspects.map((a) => ({
+        a: label(a.a), aspect: tr(aspects[a.angle]), b: label(a.b), orb: Number(a.orb.toFixed(1)),
+      })),
+    };
+  }
   return {
     init,
+    aiContext,
     render,
     tools,
     start,

@@ -28,9 +28,10 @@ const decks = [
   },
 ];
 let deckStyle = decks.find((d) => d.id === get('deckStyle', 'classic')) || decks[0];
-function faceArt(p, style = deckStyle, full = false, alt = name(cards[p.id])) {
+function faceArt(p, style = deckStyle, full = false) {
+  const c = cards[p.id];
   const path = full ? 'art/' : 'art/thumb/';
-  return `<img class="faceArt ${style.id} ${p.rev ? 'inverted' : ''}" data-card="${p.id}" src="${path}${style.offset + p.id}.webp" alt="${esc(alt)}">`;
+  return `<img class="faceArt ${style.id} ${p.rev ? 'inverted' : ''}" data-card="${p.id}" src="${path}${style.offset + p.id}.webp" alt="${esc(name(c))}">`;
 }
 function portrait(p) {
   return `<button class="portrait" type="button" aria-label="${esc(tr('放大|Enlarge') + ' ' + name(cards[p.id]))}">${faceArt(p)}</button>`;
@@ -60,7 +61,7 @@ $('styles').onclick = (e) => {
   deckStyle = decks.find((d) => d.id === button.dataset.style);
   put('deckStyle', deckStyle.id);
   drawStyles();
-  document.querySelectorAll('.portrait img,.front img,.aiSpread img').forEach((img) => {
+  document.querySelectorAll('.portrait img,.front img').forEach((img) => {
     img.src = 'art/thumb/' + (deckStyle.offset + Number(img.dataset.card)) + '.webp';
     img.classList.remove(...decks.map((d) => d.id));
     img.classList.add(deckStyle.id);

@@ -29,7 +29,7 @@ function openCard(reading, index) {
       [labels.reflection, row.reflection],
     ];
     content.innerHTML = `
-      <div class="aiCardArt">${faceArt(picks[i], undefined, true, title)}</div>
+      <div class="aiCardArt">${faceArt(picks[i], undefined, true)}</div>
       <article>
         <h2 id="aiCardTitle"><span>${esc(title)}</span>${row.headline ? ` <b>${esc(row.headline)}</b>` : ''}</h2>
         ${sections.filter(([, value]) => value).map(([label, value]) =>
@@ -61,23 +61,20 @@ function openCard(reading, index) {
   if (!dialog.open) dialog.showModal();
 }
 
-function spreadCards(reading) {
+function journalCards(reading) {
   const grid = document.createElement('div');
   const rows = detailsFor(reading);
   if (!rows) return grid;
-  grid.className = 'aiSpread';
+  grid.className = 'aiJournalCards';
   reading.picks.forEach((pick, index) => {
-    const { position, card, orientation } = rows[index];
     const button = document.createElement('button');
     button.type = 'button';
     button.setAttribute('aria-haspopup', 'dialog');
-    button.setAttribute('aria-label', `${t().ai.detail} · ${position} · ${card}${orientation}`);
-    button.innerHTML = faceArt(pick, undefined, false, card) +
-      `<strong>${esc(position)}</strong><span>${esc(card)} · ${esc(orientation)}</span>`;
+    button.innerHTML = faceArt(pick) + `<span>${esc(rows[index].position)}</span>`;
     button.onclick = () => openCard(reading, index);
     grid.append(button);
   });
   return grid;
 }
 
-export { spreadCards, openCard };
+export { journalCards, openCard };

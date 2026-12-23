@@ -46,6 +46,7 @@
       </svg>
       <div id="styles"></div>
       <div id="styleNote"></div>
+      <dialog id="aiDialog"></dialog>
       <dialog id="aiCardDialog" aria-labelledby="aiCardTitle">
         <div class="aiCardBar">
           <span id="aiCardPosition"></span>
@@ -234,12 +235,7 @@
         <div id="pageStatus" role="status"></div>
       </section>
       <section id="readView">
-        <div class="panel aiDemo" lang="zh-CN">
-          <div id="demoCards"></div>
-          <div class="tarotReading" id="demoReport"></div>
-        </div>
-        <!-- 固定牌阵版：原选牌界面保留供其他模块初始化，恢复选牌时移除 hidden 类并启用 main.js 中的绑定。 -->
-        <div class="layout hidden">
+        <div class="layout">
           <aside class="panel">
             <div class="step" id="step1"></div>
             <h2 id="intentTitle"></h2>
@@ -270,17 +266,22 @@
             <section id="results" class="panel results hidden" aria-live="polite">
               <div class="step" id="step3"></div>
               <h2 id="resultsTitle"></h2>
+              <div id="aiReport"></div>
               <div id="jointReport"></div>
               <details id="rawCards" open>
                 <summary></summary>
                 <div id="resultgrid" class="resultgrid"></div>
                 <div id="synthesis" class="synthesis"></div>
               </details>
+              <p class="notice" id="aiNotice"></p>
               <div class="actions">
+                <button id="aiRead" class="primary" aria-describedby="aiNotice"></button>
+                <button id="aiSettings" class="ghost"></button>
                 <button id="save" class="primary"></button>
                 <button id="prompt" class="ghost"></button>
                 <button id="copy" class="ghost"></button>
               </div>
+              <div id="aiStatus" class="toast" role="status"></div>
               <div id="toast" class="toast" role="status"></div>
             </section>
           </div>
@@ -408,6 +409,8 @@
           />
           <div class="actions">
             <button class="ghost" id="connect"></button>
+            <button class="ghost" id="aiSetup"></button>
+            <span id="aiSetupStatus" role="status"></span>
             <a class="ghost" download="cards.json" href="./cards.json" id="download"></a>
           </div>
           <p id="cfgErr" role="status"></p>

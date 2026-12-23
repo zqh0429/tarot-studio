@@ -8,6 +8,8 @@ import { Cosmos } from './astrology/cosmos.js';
 import { cards, name } from './tarot/catalog.js';
 import { Weave } from './tarot/interactions.js';
 import { Reasoning } from './tarot/reasoning.js';
+import { ArcanaAI } from './tarot/reading-ai.js';
+import { journalCards } from './tarot/reading-detail.js';
 import { cardHTML, synthesis } from './tarot/results.js';
 import { orientation, titleOf } from './tarot/rules.js';
 
@@ -49,12 +51,17 @@ function renderJournal() {
     item.querySelector('.open').onclick = () => {
       const d = item.querySelector('.detail');
       d.classList.toggle('hidden');
-      d.innerHTML =
+      const local =
         Cosmos.reflection(r) +
         Weave.render(r) +
         Reasoning.render(r) +
         r.picks.map((p, i) => cardHTML(p, i, r.picks.length, false, r)).join('') +
         `<div class="synthesis"><p>${esc(synthesis(r))}</p><p>${esc(t().actions[r.topic])}</p></div>`;
+      d.innerHTML = r.ai
+        ? ArcanaAI.render(r.ai) +
+          `<details class="readingLocal"><summary>${t().ai.local}</summary>${local}</details>`
+        : local;
+      if (r.ai?.card_readings) d.prepend(journalCards(r));
     };
     el.append(item);
   });

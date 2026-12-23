@@ -86,7 +86,7 @@ function renderLibrary() {
     };
     filters.append(b);
   });
-  set('catalogNote', t().ai.demo);
+  set('catalogNote', state.session ? t().library.locked : t().library.instructions);
   const grid = $('gallery');
   grid.replaceChildren();
   for (const id of ids) {
@@ -101,8 +101,7 @@ function renderLibrary() {
    <details><summary>${t().library.positions} · ${pool(id).length}${t().library.inDeck}</summary>
    <ol>${labels.map((label, i) => `<li><strong>${esc(tr(label))}</strong> · ${esc(hint(id, i))}</li>`).join('')}</ol></details>
    <button class="ghost" ${state.session ? 'disabled' : ''} aria-label="${esc(t().library.use + ' ' + tr(title))}">${t().library.useSpread} ↗</button></div>`;
-    // item.querySelector('button').onclick = () => useSpread(id);
-    item.querySelector('button').remove();
+    item.querySelector('button').onclick = () => useSpread(id);
     grid.append(item);
   }
 }

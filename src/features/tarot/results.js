@@ -6,6 +6,7 @@ import { cards, citation, keywords, name, noteBlock } from './catalog.js';
 import { portrait } from './decks.js';
 import { Weave } from './interactions.js';
 import { Reasoning } from './reasoning.js';
+import { ArcanaAI } from './reading-ai.js';
 import { keyOf, orientation, position, titleOf, verdict } from './rules.js';
 import { categories, prompts } from './spreads.js';
 
@@ -53,10 +54,19 @@ function renderResults() {
   set('resultsTitle', titleOf(r) + ' · ' + t().results);
   const raw = $('rawCards'),
     joint = !!r.cosmic;
-  if ($('results').classList.contains('hidden') || !joint) raw.open = !joint;
-  raw.classList.toggle('plain', !joint);
+  const ai = t().ai;
+  const plain = !joint && !r.ai;
+  if ($('results').classList.contains('hidden') || raw.classList.contains('plain') !== plain)
+    raw.open = plain;
+  raw.classList.toggle('plain', plain);
   raw.querySelector('summary').textContent =
-    tr('逐张解读与牌阵总结|Card meanings & spread summary') + ' · ' + r.picks.length;
+    (r.ai ? ai.local : tr('逐张解读与牌阵总结|Card meanings & spread summary')) + ' · ' + r.picks.length;
+  $('aiReport').innerHTML = ArcanaAI.render(r.ai);
+  if (r.ai) raw.insertBefore($('jointReport'), $('resultgrid'));
+  else raw.before($('jointReport'));
+  set('aiNotice', joint ? ai.jointNotice : ai.notice);
+  set('aiRead', r.ai ? ai.retry : ai.read);
+  set('aiSettings', ai.settings);
   const expanded = [...$('jointReport').querySelectorAll('details')].map((d) => d.open);
   $('jointReport').innerHTML = Cosmos.reflection(r) + Weave.render(r) + Reasoning.render(r);
   if ($('results').classList.contains('hidden')) expanded.length = 0;

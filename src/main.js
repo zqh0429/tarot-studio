@@ -11,10 +11,9 @@ import { drawStyles } from './features/tarot/decks.js';
 import { Weave } from './features/tarot/interactions.js';
 import { initLibrary, renderLibrary, showGuide } from './features/tarot/library.js';
 import { Reasoning } from './features/tarot/reasoning.js';
-import { renderResults } from './features/tarot/results.js';
-import { reading, renderDemo } from './features/tarot/reading-demo.js';
-// import { copy } from './features/tarot/results.js';
-// import { renderControls, begin, renderDeck, reset, reveal, save } from './features/tarot/table.js';
+import { ArcanaAI } from './features/tarot/reading-ai.js';
+import { copy, renderResults, synthesis } from './features/tarot/results.js';
+import { renderControls, begin, renderDeck, reset, reveal, save } from './features/tarot/table.js';
 
 const views = ['read', 'answers', 'guide', 'daily', 'journal', 'profile'];
 
@@ -58,17 +57,16 @@ function renderLabels() {
   set('lang', lang === 'en' ? '中文' : 'EN');
   $('question').placeholder = a.qPlaceholder;
   set('prompt', t().settings.copyPrompt);
+  set('aiSetup', a.ai.setup);
   set('save', state.saved ? a.saved : a.save);
-  // renderControls();
-  // renderDeck();
-  // if (state.revealed) renderResults();
-  renderDemo();
+  renderControls();
+  renderDeck();
+  if (state.revealed) renderResults();
   if (state.view === 'daily') renderDaily();
   if (state.view === 'journal') renderJournal();
 }
 function heading() {
   const readingBook = state.view === 'answers';
-  document.body.classList.toggle('demoView', state.view === 'read');
   document.querySelector('.hero').hidden = readingBook;
   for (const id of ['styles', 'styleNote', 'source', 'footer'])
     $(id).classList.toggle('hidden', readingBook);
@@ -80,12 +78,6 @@ function heading() {
   set('profileNav', t().profileNav);
   if (readingBook) return;
   Cosmos.render();
-  if (state.view === 'read') {
-    set('eyebrow', t().ai.demo);
-    set('heroTitle', reading.question);
-    set('heroSub', t().ai.hint);
-    return;
-  }
   if (state.view === 'profile') {
     set('eyebrow', 'MY COSMIC PROFILE');
     set('heroTitle', t().profileTitle);
@@ -115,12 +107,11 @@ $('lang').onclick = () => {
   set('toast', '');
   renderLabels();
 };
-// 固定演示版暂停交互抽牌，保留原有选牌和保存流程。
-// $('shuffle').onclick = begin;
-// $('reveal').onclick = reveal;
-// $('reset').onclick = reset;
-// $('save').onclick = save;
-// $('copy').onclick = copy;
+$('shuffle').onclick = begin;
+$('reveal').onclick = reveal;
+$('reset').onclick = reset;
+$('save').onclick = save;
+$('copy').onclick = copy;
 $('dailyDraw').onclick = dailyDraw;
 views.forEach((n) => ($(n + 'Nav').onclick = () => navigate(n)));
 renderLabels();
@@ -129,7 +120,9 @@ $('dailyNav').disabled = true;
 $('journalNav').disabled = true;
 $('lang').disabled = true;
 AnswerBook.init(navigate);
-Cosmos.init({ navigate, renderResults });
+$('aiSetup').onclick = $('aiSettings').onclick = ArcanaAI.openSettings;
+$('aiRead').onclick = () => ArcanaAI.interpret({ synthesis, renderDeck, renderResults });
+Cosmos.init({ navigate, renderResults, cancelReading: () => { ArcanaAI.cancel(); renderDeck(); } });
 Weave.load(renderResults);
 Reasoning.load(renderResults);
 loadDeck()

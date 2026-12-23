@@ -49,26 +49,41 @@ async function readInput(request) {
 }
 
 async function complete(data, key) {
-  const signal = AbortSignal.timeout(100000);
+  const started = Date.now();
+  let signal;
+  let stage = 'prepare';
+  const diagnostic = (code, status, extra = {}) => {
+    console.error(JSON.stringify({ event: 'reading_upstream_error', code, stage, endpoint, model, elapsedMs: Date.now() - started, ...extra }));
+    return fail(status, code);
+  };
   try {
+    const controller = new AbortController();
+    signal = controller.signal;
+    const timer = setTimeout(() => controller.abort(), 100000);
+    try {
+    const body = JSON.stringify({ model, max_tokens: 8192, messages: [
+      { role: 'system', content: systemPrompt(data.route, data.language) },
+      { role: 'user', content: JSON.stringify(data) }
+    ] });
+    stage = 'fetch';
     const response = await fetch(endpoint, {
       method: 'POST', redirect: 'error', signal,
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
-      body: JSON.stringify({ model, max_tokens: 8192, messages: [
-        { role: 'system', content: systemPrompt(data.route, data.language) },
-        { role: 'user', content: JSON.stringify(data) }
-      ] })
+      body
     });
     if (!response.ok) {
       const code = { 401: 'AUTH', 403: 'DENIED', 404: 'MODEL', 429: 'RATE' }[response.status];
-      return fail(response.status === 429 ? 429 : 502, code || 'UPSTREAM');
+      return diagnostic(code || 'UPSTREAM_HTTP', response.status === 429 ? 429 : 502, { upstreamStatus: response.status });
     }
+    stage = 'decode';
     const choice = (await response.json())?.choices?.[0];
-    if (choice?.finish_reason === 'length') return fail(502, 'LENGTH');
+    if (choice?.finish_reason === 'length') return diagnostic('LENGTH', 502);
     const content = choice?.message?.content;
-    return nonempty(content) ? reply(200, { content }) : fail(502, 'EMPTY_RESPONSE');
-  } catch {
-    return signal.aborted ? fail(504, 'TIMEOUT') : fail(502, 'UPSTREAM');
+    return nonempty(content) ? reply(200, { content }) : diagnostic('EMPTY_RESPONSE', 502);
+    } finally { clearTimeout(timer); }
+  } catch (error) {
+    const name = ['TypeError', 'SyntaxError', 'AbortError', 'ReferenceError', 'RangeError'].includes(error?.name) ? error.name : 'Error';
+    return diagnostic(signal?.aborted ? 'TIMEOUT' : stage === 'prepare' ? 'PREPARE_FAILED' : stage === 'decode' ? 'INVALID_RESPONSE' : 'UPSTREAM_NETWORK', signal?.aborted ? 504 : 502, { exceptionType: name });
   }
 }
 

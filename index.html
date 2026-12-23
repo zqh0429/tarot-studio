@@ -242,7 +242,19 @@
         <p id="pageNote" class="quiet" data-book="private"></p>
         <div id="pageStatus" role="status"></div>
       </section>
+      <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+        <filter id="midnightTint" color-interpolation-filters="sRGB">
+          <feColorMatrix type="saturate" values="0" />
+          <feComponentTransfer>
+            <feFuncR type="table" tableValues=".04 .12 .3 .85 1" />
+            <feFuncG type="table" tableValues=".06 .16 .33 .68 .9" />
+            <feFuncB type="table" tableValues=".16 .34 .48 .38 .67" />
+          </feComponentTransfer>
+        </filter>
+      </svg>
       <section id="readView">
+        <div id="styles"></div>
+        <div id="styleNote"></div>
         <div class="layout">
           <aside class="panel">
             <div class="step" id="step1"></div>

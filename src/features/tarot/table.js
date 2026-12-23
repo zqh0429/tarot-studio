@@ -38,6 +38,15 @@ let mixing = false,
 let path, activePointer = null;
 const hit = document.createElement('button');
 hit.className = 'arc-hit';
+const confirmTouch = document.createElement('button');
+confirmTouch.className = 'touchConfirm';
+confirmTouch.hidden = true;
+confirmTouch.onclick = () => choose(hot);
+const choiceRow = document.createElement('div');
+choiceRow.className = 'choiceRow';
+table.before(choiceRow);
+choiceRow.append($('spreadName'),confirmTouch);
+let touch = null, lastTouch = null;
 function pose(x, y, angle = 0, scale = 1) {
   return `translate(${x}px,${y}px) rotate(${angle}deg) scale(${scale})`;
 }
@@ -118,6 +127,10 @@ new ResizeObserver(() => layoutFan(true)).observe(table);
 function focusLeaf(i) {
   if (hot >= 0) leaves[hot].classList.remove('hot');
   hot = i;
+  if (i < 0 || lastTouch?.index !== i) {
+    lastTouch = null;
+    confirmTouch.hidden = true;
+  }
   if (i >= 0) leaves[i].classList.add('hot');
   hit.setAttribute(
     'aria-label',
@@ -153,35 +166,51 @@ function choose(i) {
 // One continuous hit area lets touch users scrub across narrow overlapping edges.
 hit.onpointerdown = (e) => {
   if (!e.isPrimary || e.button !== 0 || hit.disabled) return;
-  const i = target(e);
+  const rect = hit.getBoundingClientRect();
+  const x = e.clientX - rect.left, y = e.clientY - rect.top;
+  const again = e.pointerType !== 'mouse' && lastTouch && lastTouch.index === hot &&
+    Math.hypot(x - lastTouch.x, y - lastTouch.y) < 16;
+  const i = again ? hot : target(e);
   if (i < 0) return;
+  touch = e.pointerType === 'mouse' ? null : { x, y, again, moved:false };
   activePointer = e.pointerId;
   hit.setPointerCapture(e.pointerId);
   focusLeaf(i);
 };
 hit.onpointermove = (e) => {
   if (hit.disabled || (e.pointerId !== activePointer && (activePointer !== null || e.pointerType !== 'mouse'))) return;
+  if (touch && !touch.moved) {
+    const rect = hit.getBoundingClientRect();
+    if (Math.hypot(e.clientX-rect.left-touch.x,e.clientY-rect.top-touch.y) < 9) return;
+    touch.moved = true;
+  }
   const i = target(e);
   if (i !== hot && (i >= 0 || activePointer === null)) focusLeaf(i);
 };
-hit.onpointerleave = () => { if (activePointer === null) focusLeaf(-1); };
+hit.onpointerleave = () => { if (activePointer === null && !lastTouch) focusLeaf(-1); };
 hit.onpointercancel = hit.onlostpointercapture = (e) => {
   if (activePointer !== e.pointerId) return;
   activePointer = null;
+  touch = null;
   focusLeaf(-1);
 };
 hit.onpointerup = (e) => {
   if (e.pointerId !== activePointer) return;
   activePointer = null;
+  const press = touch;
+  touch = null;
   const rect = hit.getBoundingClientRect();
   if (hit.disabled || e.clientX < rect.left - 16 || e.clientX > rect.right + 16 ||
       e.clientY < rect.top - 16 || e.clientY > rect.bottom + 16) return focusLeaf(-1);
-  choose(hot);
+  if (!press || (press.again && !press.moved)) return choose(hot);
+  lastTouch = { index:hot, x:e.clientX-rect.left, y:e.clientY-rect.top };
+  confirmTouch.textContent = lang === 'zh' ? `确认抽取第 ${hot+1} 张` : `Draw card #${hot+1}`;
+  confirmTouch.hidden = false;
 };
 hit.onclick = (e) => {
-  if (e.detail === 0 && !hit.disabled) choose(hot < 0 ? available(0) : hot);
+  if (e.detail === 0 && !hit.disabled && !lastTouch) choose(hot < 0 ? available(0) : hot);
 };
-hit.onblur = () => focusLeaf(-1);
+hit.onblur = () => { if (!lastTouch && !touch) focusLeaf(-1); };
 hit.onkeydown = (e) => {
   if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
   e.preventDefault();
@@ -277,7 +306,9 @@ function renderDeck() {
           : 'Shuffling…'
         : state.revealed
           ? t().revealed
-          : zh
+          : matchMedia('(any-pointer: coarse)').matches
+            ? tr('轻点或滑动预选，再点一次确认 · 点已抽的牌放回|Tap or slide to preview, then tap again to draw. Tap drawn cards to return them.')
+            : zh
             ? '轻点抽牌，或滑动选牌后松手 · 点下方的牌放回'
             : 'Tap to draw or slide and release. Tap a drawn card to return it.',
   );

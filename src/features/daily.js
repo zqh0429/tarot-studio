@@ -1,3 +1,4 @@
+import { faceArt } from './tarot/decks.js';
 import { mountFan } from './fan.js';
 import { $, esc, set } from '../core/dom.js';
 import { lang, t, tr } from '../core/i18n.js';
@@ -119,7 +120,7 @@ function renderDaily() {
   const model = dailyReading(p,date), note = citation(p);
   const formatted = new Intl.DateTimeFormat(lang==='zh'?'zh-CN':'en-US',{year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(new Date(date+'T12:00:00'));
   result.innerHTML = `<div class="dailyArt"><div class="dailyHalo" aria-hidden="true"></div>
-    <button class="portrait" aria-label="${tr('放大卡面|Enlarge card')}"><img class="faceArt ${p.rev?'inverted':''}" src="art/${p.id}.webp" alt="${esc(model.title)}"></button></div>
+    <button class="portrait" aria-label="${tr('放大卡面|Enlarge card')}">${faceArt(p, true)}</button></div>
     <div class="dailyCopy"><div class="dailyLabel">✦ &nbsp; DAILY TAROT</div>
     <time datetime="${date}">${formatted}</time><h2>${esc(model.title)} <span>${esc(model.orientation)}</span></h2>
     <div class="dailyWords">${esc(model.words)}</div>

@@ -85,3 +85,67 @@ a{color:var(--gold)}
   padding: 2px 6px;
   z-index: 2;
 }
+
+main .hero {padding:22px 0 12px;margin:0 auto}
+main .hero h1 {font-size:clamp(26px,3vw,42px);margin:8px auto}
+main .hero p {font-size:14px;line-height:1.55;margin:6px auto}
+main .hero .starline {display:none}
+main .panel:not(dialog) {box-shadow:none;border-color:var(--line)}
+#readView .layout {align-items:start;gap:clamp(18px,3vw,44px)}
+#readView aside.panel {padding:18px 20px;background:color-mix(in srgb,var(--panel) 58%,transparent)}
+#readView .tabletop,#guideView .guide {border:0;background:none;padding:16px 0}
+#readView h2 {font-size:clamp(20px,2vw,27px);margin:8px 0}
+#readView .sub {font-size:14px;line-height:1.5;margin:6px 0 14px}
+#readView .field {font-size:14px;margin-top:14px}
+#readView #question {min-height:64px;height:72px}
+#readView .touchConfirm:not([hidden]) {
+ display:block;margin:0 auto 8px;padding:10px 18px;min-height:44px;
+ font-size:14px;color:var(--panel);background:var(--back-ink);border:0;border-radius:24px
+}
+#gallery {gap:34px 26px;margin-top:24px}
+#gallery .spreadTile {background:none;border:none;border-radius:0;overflow:visible}
+#gallery .tileArt {
+ height:212px;border:0;border-radius:50% 50% 0 0 / 18% 18% 0 0;
+ background:radial-gradient(ellipse closest-side,var(--panel),transparent 98%);
+}
+#gallery .tileArt::before {
+ content:"";inset:16% 9% 8%;border:1px solid var(--line);border-radius:50%;transform:rotate(-12deg)
+}
+#gallery .tileArt::after {color:var(--gold);font-size:16px;top:13%;right:19%}
+#gallery .tileArt svg {position:relative;width:74%;height:158px;filter:drop-shadow(1px 5px 4px #36213225)}
+#gallery rect {fill:var(--back-ink);stroke:var(--foil)}
+#gallery svg path {stroke:var(--foil)}
+#gallery .tileArt span,#gallery .tileArt b {font-size:12px;top:2px}
+#gallery .tileBody {padding:12px 4px 0;border-top:1px solid var(--line)}
+#gallery .tileBody h3 {font-size:19px}
+#gallery .tileBody p,#gallery .tileBody ol {font-size:13px;line-height:1.55}
+#gallery .tileBody p {min-height:0;margin:6px 0}
+#gallery details {padding:6px 0}
+#gallery summary {font-size:13px}
+#gallery .tileBody button.ghost {font:14px var(--serif);color:var(--gold);background:none;border:0;padding:8px 0;text-align:left}
+@media(min-width:851px){#readView .layout{grid-template-columns:minmax(265px,29%) minmax(0,1fr)}}
+@media(max-width:640px){
+ #gallery{grid-template-columns:1fr;gap:20px}
+ #gallery .spreadTile{display:grid;grid-template-columns:42% 1fr;gap:14px;padding-top:14px;border-top:1px solid var(--line)}
+ #gallery .tileArt{height:160px}
+ #gallery .tileArt svg{width:96%;height:120px}
+ #gallery .tileArt span{left:0}
+ #gallery .tileArt b{right:0}
+ #gallery .tileBody{border:0;padding:0}
+ #gallery .tileBody h3{font-size:17px}
+ #gallery .tileBody button.ghost{min-height:40px}
+ #readView aside.panel{padding:14px}
+}
+.choiceRow {display:grid;place-items:center;min-height:46px}
+.choiceRow > * {grid-area:1/1}
+.choiceRow:has(.touchConfirm:not([hidden])) #spreadName {visibility:hidden}
+#readView .choiceRow .touchConfirm:not([hidden]) {margin:0}
+@media(max-width:740px){
+ header {position:relative;justify-content:flex-start;gap:5px}
+ header .nav #palette {position:absolute;right:54px;top:17px}
+ header .nav {justify-content:space-between;gap:3px 9px}
+ header .nav button.ghost {font-size:14px;letter-spacing:0}
+ header .brand {font-size:36px}
+ main .hero {padding:12px 0}
+ #readView aside.panel {background:none;border:none;padding:6px 0 12px;border-bottom:1px solid var(--line)}
+}

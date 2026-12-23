@@ -1,6 +1,7 @@
 import { $, set } from '../core/dom.js';
 import { tr } from '../core/i18n.js';
 
+import { deckStyle } from './tarot/decks.js';
 const site = 'https://myarcana.cc.cd';
 const serif = 'Baskerville, Georgia, "Songti SC", "Noto Serif CJK SC", serif';
 const ink = '#542238', rose = '#923954', gold = '#ad7953';
@@ -8,7 +9,8 @@ const ink = '#542238', rose = '#923954', gold = '#ad7953';
 // Draw only the public daily reading. No HTML capture or upload is involved.
 export async function makePoster(model) {
   const image = new Image();
-  image.src = `art/${model.id}.webp`;
+  const style = deckStyle;
+  image.src = `art/${style.offset + model.id}.webp`;
   await image.decode();
   const canvas = document.createElement('canvas');
   canvas.width = 1080; canvas.height = 1440;
@@ -40,6 +42,7 @@ export async function makePoster(model) {
   ctx.save();ctx.translate(540,548);if(model.rev)ctx.rotate(Math.PI);
   ctx.shadowColor='#64243455';ctx.shadowBlur=36;ctx.shadowOffsetY=12;
   ctx.fillStyle='#fffaf0';ctx.fillRect(-w/2-7,-h/2-7,w+14,h+14);ctx.shadowColor='transparent';
+  if (style.id === 'midnight') ctx.filter = 'url(#midnightTint)';
   ctx.drawImage(image,-w/2,-h/2,w,h);ctx.restore();
   label(model.title,971,69);
   label(`—   ${model.orientation}   —`,1037,36,rose);

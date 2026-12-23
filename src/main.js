@@ -15,8 +15,10 @@ import { renderControls, begin, renderDeck, reset, reveal, save } from './featur
 
 const views = ['read', 'answers', 'guide', 'daily', 'journal', 'profile'];
 
+import { drawStyles } from './features/tarot/decks.js';
 import { labelPalette } from './theme.js';
 function renderLabels() {
+  drawStyles();
   labelPalette(lang === 'zh');
   if (notes.length) showGuide();
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';

@@ -1,54 +1,8 @@
-#styles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-#styles button {
-  display: flex;
-  align-items: center;
-  text-align: left;
-  gap: 16px;
-  padding: 12px 18px;
-  border: 1px solid var(--line);
-  background: #fff7ef;
-  color: var(--text);
-  border-radius: 16px;
-  cursor: pointer;
-}
-#styles button[aria-pressed="true"] {
-  border-color: var(--gold);
-  background: linear-gradient(140deg,#fff7ef,#f6e4dc);
-  color: var(--gold);
-}
-#styles small {
-  display: block;
-  color: var(--muted);
-  margin-top: 6px;
-  line-height: 1.45;
-}
-#styles b {
-  font: 600 17px var(--serif);
-}
-#styles img {
-  width: 48px;
-  height: 82px;
-  object-fit: contain;
-  flex: none;
-}
-#styleNote {
-  text-align: center;
-  color: var(--muted);
-  font-size: 12px;
-  margin: 12px 0 22px;
-}
 .faceArt {
   display: block;
   width: 100%;
   height: auto;
   border-radius: 5px;
-}
-.faceArt.midnight {
-  filter: url(#midnightTint);
 }
 .faceArt.inverted {
   transform: rotate(180deg);
@@ -61,12 +15,6 @@
 #deck .front img {
   height: 100%;
   object-fit: contain;
-}
-body[data-deck="midnight"] #deck .back {
-  background: radial-gradient(#39496c, #09132b);
-}
-body[data-deck="marseille"] #deck .back {
-  background: radial-gradient(#9c5042, #451525);
 }
 .portrait {
   padding: 0;
@@ -104,21 +52,4 @@ body[data-deck="marseille"] #deck .back {
   background: none;
   border: none;
   cursor: pointer;
-}
-@media (max-width: 720px) {
-  #styles {
-    gap: 6px;
-  }
-  #styles button {
-    padding: 10px 4px;
-    flex-direction: column;
-    gap: 8px;
-    text-align: center;
-  }
-  #styles b {
-    font-size: 14px;
-  }
-  #styles small {
-    font-size: 11px;
-  }
 }

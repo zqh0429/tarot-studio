@@ -10,7 +10,9 @@
     <link rel="stylesheet" href="./src/features/tarot/decks.css" />
     <link rel="stylesheet" href="./src/features/tarot/reading-ai.css" />
     <link rel="stylesheet" href="./src/features/answers/answers.css" />
-  <style>#dailyFan[hidden],#dailyView.picking>:not(#dailyFan),body:has(#dailyView.picking:not(.hidden)) :is(.hero,#styles,#styleNote){display:none!important}#dailyView.picking{max-width:none;width:100%;padding:0;border:0;overflow:hidden}</style><link rel="stylesheet" href="./src/styles/rose.css"></head>
+    <link rel="stylesheet" href="./src/styles/rose.css" />
+    <link rel="stylesheet" href="./src/styles/daily.css" />
+  </head>
   <body>
     <header>
       <div class="brand">
@@ -33,18 +35,6 @@
         <h1 id="heroTitle"></h1>
         <p id="heroSub"></p>
       </section>
-      <svg width="0" height="0" style="position: absolute" aria-hidden="true">
-        <filter id="midnightTint" color-interpolation-filters="sRGB">
-          <feColorMatrix type="saturate" values="0" />
-          <feComponentTransfer>
-            <feFuncR type="table" tableValues=".04 .12 .3 .85 1" />
-            <feFuncG type="table" tableValues=".06 .16 .33 .68 .9" />
-            <feFuncB type="table" tableValues=".16 .34 .48 .38 .67" />
-          </feComponentTransfer>
-        </filter>
-      </svg>
-      <div id="styles"></div>
-      <div id="styleNote"></div>
       <dialog id="aiDialog"></dialog>
       <dialog id="readingDialog" aria-labelledby="readingTitle">
         <div class="lunarBar">
@@ -365,13 +355,15 @@
           </section>
         </div>
       </section>
-      <section id="dailyView" class="panel dailybox hidden">
-        <div id="dailyFan" hidden></div><div class="step" id="dailyDate"></div>
-        <h2 id="dailyTitle"></h2>
-        <p class="sub" id="dailySub"></p>
-        <div id="dailyResult"></div>
-        <div class="actions"><button id="dailyDraw" class="primary"></button></div>
-        <div id="dailyToast" class="toast" role="status"></div>
+      <section id="dailyView" class="hidden">
+        <div id="dailyFan" hidden></div>
+        <article id="dailyResult"></article>
+        <dialog id="dailyPoster" aria-labelledby="posterTitle">
+          <header><h2 id="posterTitle"></h2><button class="ghost" id="posterClose" autofocus>×</button></header>
+          <div id="posterPreview"></div>
+          <p id="posterStatus" role="status"></p>
+          <div class="actions"><button class="ghost" id="posterSave"></button><button class="primary" id="posterSend"></button></div>
+        </dialog>
       </section>
       <section id="journalView" class="panel journal hidden">
         <div class="step" id="journalStep"></div>
@@ -398,34 +390,6 @@
           <div id="bookInfo"></div>
         </div>
       </section>
-      <div class="foot">
-        <a id="source" target="_blank" rel="noopener noreferrer"></a>
-        <details style="margin-top: 10px">
-          <summary style="cursor: pointer; font-size: 14px" id="config"></summary>
-          <p id="configText"></p>
-          <input
-            aria-label="GitHub raw JSON URL"
-            placeholder="https://raw.githubusercontent.com/owner/repo/main/cards.json"
-            id="remote"
-            type="url"
-            style="
-              width: 100%;
-              font-size: 16px;
-              padding: 10px;
-              border: 1px solid #6a587c;
-              border-radius: 10px;
-              background: #1b1724;
-            "
-          />
-          <div class="actions">
-            <button class="ghost" id="connect"></button>
-            <button class="ghost" id="aiSetup"></button>
-            <span id="aiSetupStatus" role="status"></span>
-            <a class="ghost" download="cards.json" href="./cards.json" id="download"></a>
-          </div>
-          <p id="cfgErr" role="status"></p>
-        </details>
-      </div>
       <p class="foot" id="footer"></p>
     </main>
     <script src="./vendor/astronomy.browser.min.js"></script>

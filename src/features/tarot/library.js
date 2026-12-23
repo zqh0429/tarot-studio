@@ -2,7 +2,7 @@ import { $, esc, set } from '../../core/dom.js';
 import { lang, t, tr } from '../../core/i18n.js';
 import { state } from '../../core/state.js';
 import { Cosmos } from '../astrology/cosmos.js';
-import { cards, keywords, name, noteBlock, notesSource } from './catalog.js';
+import { cards, keywords, name, noteBlock } from './catalog.js';
 import { diagramFor } from './controls.js';
 import { selectPlan } from './table.js';
 import { portrait } from './decks.js';
@@ -13,7 +13,7 @@ function showGuide() {
   const id = Number($('lookup').value) || 0;
   set('guideLabel', t().library.choose);
 
-  set('guideInfo', t().library.info + notesSource);
+  set('guideInfo', t().library.info);
   $('lookup').replaceChildren(...cards.map((c, i) => new Option(name(c), i)));
   $('lookup').value = id;
   $('guidePortrait').innerHTML = portrait({ id });

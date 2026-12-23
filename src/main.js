@@ -3,11 +3,9 @@ import { lang, t, toggleLanguage } from './core/i18n.js';
 import { state } from './core/state.js';
 import { AnswerBook } from './features/answers/book.js';
 import { Cosmos } from './features/astrology/cosmos.js';
-import { dailyDraw, renderDaily } from './features/daily.js';
+import { renderDaily } from './features/daily.js';
 import { renderJournal } from './features/journal.js';
 import { loadDeck, notes } from './features/tarot/catalog.js';
-import { initSettings, renderSettings } from './features/tarot/settings.js';
-import { drawStyles } from './features/tarot/decks.js';
 import { Weave } from './features/tarot/interactions.js';
 import { initLibrary, renderLibrary, showGuide } from './features/tarot/library.js';
 import { Reasoning } from './features/tarot/reasoning.js';
@@ -18,9 +16,7 @@ import { renderControls, begin, renderDeck, reset, reveal, save } from './featur
 const views = ['read', 'answers', 'guide', 'daily', 'journal', 'profile'];
 
 function renderLabels() {
-  drawStyles();
   if (notes.length) showGuide();
-  renderSettings();
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
   const a = t();
   const map = {
@@ -45,8 +41,6 @@ function renderLabels() {
     step3: 'step3',
     resultsTitle: 'results',
     copy: 'copy',
-    dailyTitle: 'dailyTitle',
-    dailySub: 'dailySub',
     journalStep: 'journalStep',
     journalTitle: 'journalTitle',
     journalSub: 'journalSub',
@@ -57,7 +51,6 @@ function renderLabels() {
   set('lang', lang === 'en' ? '中文' : 'EN');
   $('question').placeholder = a.qPlaceholder;
   set('prompt', t().settings.copyPrompt);
-  set('aiSetup', a.ai.setup);
   set('save', state.saved ? a.saved : a.save);
   renderControls();
   renderDeck();
@@ -67,10 +60,8 @@ function renderLabels() {
 }
 function heading() {
   const readingBook = state.view === 'answers';
-  document.querySelector('.hero').hidden = readingBook;
-  for (const id of ['styles', 'styleNote', 'source', 'footer'])
-    $(id).classList.toggle('hidden', readingBook);
-  $('source').parentElement.classList.toggle('hidden', readingBook);
+  document.querySelector('.hero').classList.toggle('hidden', readingBook || state.view === 'daily');
+  $('footer').classList.toggle('hidden', readingBook || state.view === 'daily');
   AnswerBook.render();
 
   const guide = state.view === 'guide';
@@ -100,7 +91,6 @@ function navigate(v) {
   if (v === 'daily') renderDaily();
   if (v === 'journal') renderJournal();
 }
-initSettings();
 initLibrary(navigate);
 $('lang').onclick = () => {
   toggleLanguage();
@@ -112,7 +102,6 @@ $('reveal').onclick = reveal;
 $('reset').onclick = reset;
 $('save').onclick = save;
 $('copy').onclick = copy;
-$('dailyDraw').onclick = dailyDraw;
 views.forEach((n) => ($(n + 'Nav').onclick = () => navigate(n)));
 renderLabels();
 $('shuffle').disabled = true;
@@ -120,7 +109,7 @@ $('dailyNav').disabled = true;
 $('journalNav').disabled = true;
 $('lang').disabled = true;
 AnswerBook.init(navigate);
-$('aiSetup').onclick = $('aiSettings').onclick = ArcanaAI.openSettings;
+$('aiSettings').onclick = ArcanaAI.openSettings;
 $('aiRead').onclick = () => ArcanaAI.interpret({ synthesis, renderDeck, renderResults, save });
 Cosmos.init({ navigate, renderResults, cancelReading: () => { ArcanaAI.cancel(); renderDeck(); } });
 Weave.load(renderResults);

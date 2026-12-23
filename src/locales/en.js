@@ -113,14 +113,6 @@ export default {
     chart: 'Natal chart',
   },
   settings: {
-    title: 'Deck settings',
-    help: 'Use a public GitHub raw JSON URL. Save your reading before reloading. Leave blank to reset.',
-    save: 'Save and reload',
-    download: 'Download bundled deck',
-    invalid: 'Check the GitHub JSON URL',
-    loading: 'Loading deck…',
-    count: '78 cards · ',
-    backup: 'GitHub unavailable · Snapshot 388698a',
     copyPrompt: 'Copy prompt for GPT',
   },
   library: {

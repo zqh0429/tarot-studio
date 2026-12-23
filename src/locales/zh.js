@@ -112,14 +112,6 @@ export default {
     chart: '本命星盘',
   },
   settings: {
-    title: '牌库设置',
-    help: '输入公开 GitHub 牌库的 Raw JSON 地址。保存会刷新网页，请先保存解读。留空恢复默认设置。',
-    save: '保存并刷新',
-    download: '下载站内牌库',
-    invalid: '请检查 GitHub JSON 链接',
-    loading: '正在读取牌库…',
-    count: '牌库 · 78 张 · ',
-    backup: 'GitHub 未连接，使用快照 388698a',
     copyPrompt: '复制给 GPT 解读',
   },
   library: {

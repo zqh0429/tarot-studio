@@ -82,7 +82,7 @@ function openCard(reading, index, trigger) {
       : `<section><h3>${tr('回答|Answer')}</h3><p>${esc(verdict(pick.id))}</p></section>`;
     const explanation = `${reference}<section><h3>${tr('牌位提示|Position prompt')}</h3><p>${esc(hint(key, i))}</p></section>`;
     content.innerHTML = `
-      <div class="aiCardArt">${faceArt(picks[i], undefined, true)}</div>
+      <div class="aiCardArt">${faceArt(picks[i], true)}</div>
       <article>
         <h2 id="aiCardTitle"><span>${esc(title)}</span>${row.headline ? ` <b>${esc(row.headline)}</b>` : ''}</h2>
         ${sections.filter(([, value]) => value).map(([label, value]) =>

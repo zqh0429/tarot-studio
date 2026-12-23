@@ -108,7 +108,7 @@ export const ArcanaAI=(()=>{
   if(d.open)return;
   let cfg;
   try{cfg=await api(null,AbortSignal.timeout(6000))}catch{
-   set(state.revealed?'aiStatus':'aiSetupStatus',message('SDK'));return
+   set('aiStatus',message('SDK'));return
   }
   if(d.open)return;
   d.returnValue='';

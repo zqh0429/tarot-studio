@@ -201,33 +201,65 @@ body:has(#dailyPoster[open]){overflow:hidden}
 }
 #archivePeriod {font:italic 15px Georgia;color:var(--gold);margin:10px 0 0}
 
-#cardAlbum {margin:0 0 20px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(125deg,var(--wash),transparent 90%)}
-#cardAlbum summary {display:flex;align-items:center;gap:14px;cursor:pointer;list-style:none;padding:16px;color:var(--gold);font:19px var(--reading)}
-#cardAlbum summary::-webkit-details-marker {display:none}
-#cardAlbum summary:after {content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg);margin:-4px 4px 0 0}
-#cardAlbum[open] summary:after {transform:rotate(225deg);margin-top:4px}
-#cardAlbum summary b {font:italic 18px Georgia;white-space:nowrap}
-#cardAlbum summary i {display:block;height:5px;border-radius:6px;flex:1;background:var(--line)}
-#cardAlbum #albumProgress {background:linear-gradient(90deg,var(--gold),#c7944d)}
-.albumSort {display:flex;justify-content:center;margin:4px auto 10px;gap:4px}
-#cardAlbum .albumSort button {padding:10px 14px;border-radius:26px}
-#cardAlbum button[aria-pressed=true] {color:var(--panel);background:var(--back-ink)}
-#albumGrid {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px 12px;margin:20px 14px}
-#albumGrid figure {margin:0;min-width:0;text-align:center}
-#albumGrid figure>div,#albumGrid .portrait {width:100%;display:block;aspect-ratio:18/31;border-radius:6%;padding:0}
+/* The calendar keeps its position when the collection opens. */
+#dailyCalendar #openAlbum {display:flex;align-items:center;width:100%;gap:14px;min-height:54px;margin:0 0 18px;padding:10px 16px;background:linear-gradient(120deg,var(--wash),transparent);border:1px solid var(--line);border-radius:12px;font:18px var(--reading)}
+#openAlbum b {font:italic 18px Georgia;white-space:nowrap}
+#openAlbum i {display:block;height:5px;border-radius:5px;background:var(--line);flex:1}
+#openAlbum #albumProgress {background:linear-gradient(90deg,var(--gold),#c7944d)}
+html:has(#cardAlbum[open]) {overflow:hidden;scrollbar-gutter:stable}
+#cardAlbum {width:min(94vw,832px);max-width:none;height:min(92vh,742px);height:min(92dvh,742px);max-height:none;overflow:hidden;margin:auto;padding:clamp(14px,3vw,28px);border:1px solid var(--line);border-radius:20px;background:radial-gradient(ellipse at top left,var(--bg),var(--panel) 65%);color:var(--text);box-shadow:0 18px 80px #230f1d55;overscroll-behavior:contain}
+#cardAlbum[open] {display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:15px}
+#cardAlbum::backdrop {background:#23121ec2;backdrop-filter:none}
+.albumHead,.albumTools,.albumPager,.albumSort {display:flex;align-items:center;gap:10px}
+.albumHead>div {margin-right:auto}
+#albumMonth {color:var(--muted);font:italic 15px var(--serif);letter-spacing:.06em}
+#albumTitle {font:normal clamp(24px,3vw,32px) var(--reading);margin:4px 0 0}
+#cardAlbum button {touch-action:manipulation}
+#cardAlbum #albumClose {width:42px;height:42px;padding:0;border:1px solid var(--line);border-radius:50%;font:26px Georgia;flex:none}
+#cardAlbum #albumCheck {padding:10px 12px;font-size:15px}
+.albumTools {justify-content:space-between;border-block:1px solid var(--line);padding:9px 0}
+.albumSort {gap:3px}
+#cardAlbum .albumSort button {padding:10px 15px;border-radius:22px}
+#cardAlbum .albumSort [aria-pressed=true] {background:var(--back-ink);color:var(--panel)}
+#albumLit {font:italic 18px Georgia;white-space:nowrap;color:var(--gold)}
+#albumGrid {display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:var(--gap);align-items:center;touch-action:pan-y pinch-zoom;user-select:none;min-height:0}
+#albumGrid figure {margin:0;text-align:center;min-width:0}
+#albumGrid figure>div,#albumGrid .portrait {display:block;width:var(--cw);margin:auto;aspect-ratio:18/31;border-radius:6%;padding:0;background:var(--wash)}
 #albumGrid img {width:100%;height:100%;object-fit:cover}
-#albumGrid .lit .portrait {box-shadow:0 0 0 2px #d3a15e,0 0 13px #dfa45088,0 5px 9px #4b331c25;transition:transform .2s}
-#albumGrid .unlit img {filter:grayscale(1);opacity:.39}
-#albumGrid figcaption {font:14px/1.4 var(--reading);margin-top:9px;overflow-wrap:anywhere}
-#albumGrid time {display:block;color:var(--muted);font-size:12px;margin-top:2px}
-#albumGrid .lit time {color:var(--gold);font-family:Georgia,serif}
-@media(hover:hover) and (prefers-reduced-motion:no-preference){#albumGrid .portrait:hover {transform:translateY(-4px)}}
-@media(max-width:560px){
-  #albumGrid {grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 10px;gap:15px 9px}
-  #albumGrid figcaption {font-size:12px}
-  #cardAlbum summary {padding:13px 10px;gap:9px;font-size:16px}
-  #cardAlbum small {padding:0 8px}
-  #cardAlbum .albumSort button {font-size:14px;padding:10px}
+#albumGrid .lit .portrait {box-shadow:0 0 0 2px #d3a15e,0 0 13px #dfa45088,0 5px 9px #4b331c25;transition:transform .18s}
+#albumGrid .unlit img {filter:grayscale(1);opacity:.44}
+#albumGrid figcaption {font:15px/19px var(--reading);margin-top:8px}
+#albumGrid figcaption span {display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#albumGrid time {display:block;color:var(--muted);font:12px/17px var(--serif)}
+#albumGrid .lit time {color:var(--gold)}
+.albumPager {justify-content:center;border-top:1px solid var(--line);padding-top:10px}
+#albumPage {min-width:84px;text-align:center;font:italic 18px Georgia}
+#cardAlbum .albumPager button {border-radius:24px;border:1px solid var(--line);width:62px;height:42px;padding:0;font:22px Georgia}
+#cardAlbum button:disabled {opacity:.32;cursor:default}
+@media(hover:hover){
+  #dailyCalendar #openAlbum:hover,#cardAlbum .albumPager button:enabled:hover,#albumClose:hover {background:var(--wash)}
 }
-
-#cardAlbum #albumClose {display:block;margin:0 auto 16px;padding:10px 18px;border:1px solid var(--line);border-radius:24px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){#albumGrid .portrait:hover {transform:translateY(-3px)}}
+@media(prefers-reduced-motion:no-preference){
+  #cardAlbum[open] {animation:albumIn .16s ease-out}
+  @keyframes albumIn {from{opacity:0;transform:translateY(6px)}}
+}
+@media(max-width:560px){
+  #dailyCalendar #openAlbum {font-size:16px;padding:10px;gap:8px}
+  #cardAlbum[open] {gap:10px;padding:14px}
+  #cardAlbum #albumCheck {padding:8px 2px;font-size:13px}
+  .albumHead,.albumTools {gap:5px}
+  #cardAlbum .albumSort button {padding:10px 8px;font-size:14px}
+  #albumLit {font-size:15px}
+  #albumGrid figcaption {font-size:12px}
+  #albumTitle {font-size:21px}
+  #albumMonth {font-size:13px}
+}
+@media(max-height:540px){
+  #cardAlbum[open] {gap:6px;padding:8px 14px;height:96dvh}
+  #albumMonth {font-size:12px}
+  #albumTitle {font-size:18px;margin:0}
+  .albumTools,.albumPager {padding:2px 0}
+  #cardAlbum .albumSort button {padding:7px 12px}
+  #cardAlbum .albumPager button {height:34px}
+}

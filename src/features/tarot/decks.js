@@ -71,13 +71,20 @@ $('styles').onclick = (e) => {
 document.addEventListener('click', (e) => {
   const button = e.target.closest('.portrait');
   if (!button) return;
-  const img = button.querySelector('img').cloneNode();
-  img.src = img.src.replace('/thumb/', '/');
-  $('largeArt').replaceChildren(img);
+  // Show the decoded thumbnail immediately, then swap in the full artwork.
+  const preview = button.querySelector('img').cloneNode();
+  preview.loading='eager';
+  const img = preview.cloneNode();
+  img.src = preview.src.replace('/thumb/', '/');
+  $('largeArt').replaceChildren(preview);
+  img.decode().then(()=>{
+    if (preview.isConnected && $('artDialog').open) preview.replaceWith(img);
+  }).catch(()=>{});
   $('artCaption').textContent = img.alt + ' · ' + tr(deckStyle.title) + ' ×';
   $('artDialog').showModal();
 });
 $('artDialog').onclick = () => $('artDialog').close();
+$('artDialog').onclose = () => { if (!$('artDialog').open) $('largeArt').replaceChildren(); };
 
 export { drawStyles, faceArt, portrait };
 

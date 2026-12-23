@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { groupReadings, topicStats, monthGrid, addToAlbum, monthlyAlbum, albumOrder } from '../src/features/archive-data.js';
+import { groupReadings, topicStats, monthGrid, addToAlbum, monthlyAlbum, albumOrder, albumLayout } from '../src/features/archive-data.js';
 
 const date='2026-12-24';
 const row={id:'first',topic:2,date:date+'T13:00:00',picks:[{id:2,rev:false},{id:7,rev:true},{id:5,rev:false}]};
@@ -48,4 +48,17 @@ test('daily cards with timestamps follow earlier spreads, and repeat appearances
   const album=monthlyAlbum([date],{[date]:{id:0}},new Map(),first);
   assert.deepEqual(albumOrder(album,'first').slice(0,3).map(c=>c.id),[12,3,0]);
   assert.equal(first[12].day,date);
+});
+
+test('album pages fit a phone or desktop and retain the current card after rotation',()=>{
+  for(const [width,height] of [[271,297],[337,516],[774,454],[763,214]]){
+    const {size,cols,rows,gap,cardWidth,page}=albumLayout(width,height,71);
+    assert.ok(size<=12 && size>=6);
+    assert.ok(cardWidth*cols+gap*(cols-1)<=width);
+    assert.ok((cardWidth*31/18+48)*rows+gap*(rows-1)<=height);
+    assert.ok(page*size<=71 && (page+1)*size>71);
+    const ids=Array.from({length:78},(_,i)=>i);
+    const pages=Array.from({length:Math.ceil(ids.length/size)},(_,i)=>ids.slice(i*size,(i+1)*size));
+    assert.deepEqual(pages.flat(),ids);
+  }
 });

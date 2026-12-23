@@ -41,9 +41,9 @@
   background: #080612df;
 }
 #artDialog img {
-  max-width: 78vw;
-  max-height: 75vh;
-  width: auto;
+  width: min(78vw,45vh);
+  height: min(136vw,75vh);
+  object-fit: contain;
   margin: auto;
 }
 #artCaption {

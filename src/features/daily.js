@@ -10,7 +10,7 @@ import { dateKey, history, renderCalendar } from './daily-calendar.js';
 import { collectCards } from './card-album.js';
 import { coverMessage } from './daily-reveal.js';
 
-let cleanup, renderedDate;
+let cleanup, renderedDate, dailyKey;
 // Original reflection prompts, indexed by stable card IDs. No questions or profile data.
 const prompts = [
   '给好奇心十分钟，试试一件从未做过的小事。|Give curiosity ten minutes. Try something new.',
@@ -99,12 +99,25 @@ export function dailyReading(p, date) {
     words, message:lead + words + tr('」。|. ') + tr(prompts[p.id]), language:lang};
 }
 export function renderArchive(){
+  // A new draw in another tab must not dismiss an open album or interrupt zoom.
+  const album=$('cardAlbum');
+  if(album?.open){
+    if(!album.dataset.refresh){
+      album.dataset.refresh='pending';
+      album.addEventListener('close',renderArchive,{once:true});
+    }
+    return;
+  }
   renderCalendar(dateKey(),history(),dailyReading);
 }
 function renderDaily(){
+  const date=dateKey(), records=history(), p=records[date];
+  // Keep a partially selected fan and its shuffle when switching between views.
+  const key=[date,lang,p?.id,p?.rev,get('dailyOpened','')].join('/');
+  if(key===dailyKey)return;
+  dailyKey=key;
   cleanup?.();
   cleanup=null;
-  const date=dateKey(), records=history(), p=records[date];
   renderedDate=date;
   const host=$('dailyFan'), result=$('dailyResult');
   host.hidden=!!p;
@@ -168,6 +181,7 @@ function renderDaily(){
     const reveal=coverMessage(result.querySelector('.messageBox'),
       tr('划开今日寄语|Brush to reveal'),()=>{
         put('dailyOpened',date);
+        dailyKey=[date,lang,p.id,p.rev,date].join('/');
         $('unseal').hidden=true;
       });
     cleanup=reveal.dispose;

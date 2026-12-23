@@ -80,3 +80,13 @@ export function albumOrder(album,order) {
     return Number(!!b.first)-Number(!!a.first)||a.id-b.id;
   });
 }
+
+// Preserve the first visible card when a phone rotates or the viewport changes.
+export function albumLayout(width,height,firstIndex=0) {
+  const cols=width>=650?6:width>=460?5:width>=260?4:3;
+  const rows=height>=495 && width<460?3:height>=285?2:1;
+  const gap=width<460?10:16;
+  const cardWidth=Math.min((width-gap*(cols-1))/cols,((height-gap*(rows-1))/rows-48)*.58);
+  const size=cols*rows;
+  return {cols,rows,gap,cardWidth:Math.max(28,Math.floor(cardWidth)),size,page:Math.floor(firstIndex/size)};
+}

@@ -167,7 +167,10 @@ const Cosmos = (() => {
           ),
     );
   }
+  let cityLanguage;
   function cities() {
+    if (cityLanguage === lang) return;
+    cityLanguage = lang;
     const current = val('birthCity');
     $('birthCity').replaceChildren(
       new Option(tr('请选择城市|Choose city'), ''),
@@ -287,8 +290,11 @@ const Cosmos = (() => {
     }
     fill();
     $('birthCity').onchange = cityChanged;
-    if (Intl.supportedValuesOf)
-      $('iana').replaceChildren(...Intl.supportedValuesOf('timeZone').map((z) => new Option(z, z)));
+    if (Intl.supportedValuesOf) {
+      $('birthZone').addEventListener('focus', () => {
+        $('iana').replaceChildren(...Intl.supportedValuesOf('timeZone').map((z) => new Option(z,z)));
+      }, {once:true});
+    }
     $('birthForm').onsubmit = (e) => {
       e.preventDefault();
       const c = birthCities[val('birthCity')];
@@ -368,7 +374,15 @@ const Cosmos = (() => {
         );
       }
     };
+    // Readers without a chart only need these sources on entering a birth
+    // profile or opening a card's reference, never to shuffle or browse an album.
+    $('birthPanel').addEventListener('focusin', loadSources, {once:true});
     render();
+  }
+  let sourcesStarted = false;
+  function loadSources() {
+    if (sourcesStarted) return;
+    sourcesStarted = true;
     const load = async (path) => {
       const res = await fetch('./data/' + path + '.json', { credentials: 'omit' });
       if (!res.ok) throw Error(path);
@@ -466,6 +480,7 @@ const Cosmos = (() => {
   }
   function render() {
     if (!ready) return;
+    if (profile) loadSources();
     document.querySelectorAll('[data-sky]').forEach((el) => (el.textContent = t().profile[el.dataset.sky]));
     cities();
     $('deleteSky').disabled = $('exportSky').disabled = !profile;
@@ -781,6 +796,8 @@ const Cosmos = (() => {
     return `<details id="classicNotes"><summary>${tr('历史对读与相位释义|Historic sources & aspects')}</summary>${comparison}${refs}<p class="fine">${tr('历史象征，不作吉凶预言。反思问题由 ARCANA 编写。|Historical symbolism, not predictions. Reflection prompts by ARCANA.')}</p>${aspectsHtml}</details>`;
   }
   function reference() {
+    if (state.view !== 'guide' || $('reference').hidden) return;
+    loadSources();
     if (failed)
       return set(
         'bookInfo',

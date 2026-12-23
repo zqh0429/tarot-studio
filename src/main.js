@@ -7,7 +7,7 @@ import { renderDaily, renderArchive } from './features/daily.js';
 import { renderJournal } from './features/journal.js';
 import { loadDeck, notes } from './features/tarot/catalog.js';
 import { Weave } from './features/tarot/interactions.js';
-import { initLibrary, renderLibrary, showGuide } from './features/tarot/library.js';
+import { initLibrary, renderLibrary } from './features/tarot/library.js';
 import { Reasoning } from './features/tarot/reasoning.js';
 import { ArcanaAI } from './features/tarot/reading-ai.js';
 import { copy, renderResults, synthesis } from './features/tarot/results.js';
@@ -22,7 +22,6 @@ initTour();
 function renderLabels() {
   drawStyles();
   labelPalette(lang === 'zh');
-  if (notes.length) showGuide();
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
   const a = t();
   const map = {
@@ -77,7 +76,7 @@ function heading() {
   set('skyNav', tr('星盘|Birth chart'));
   set('personalLabel', tr('个人信息|Personal details'));
   if (readingBook) return;
-  Cosmos.render();
+  if (['profile','sky','read'].includes(state.view)) Cosmos.render();
   if (state.view === 'profile') {
     renderArchive();
     set('eyebrow', 'MY PROFILE');

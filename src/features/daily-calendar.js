@@ -1,9 +1,10 @@
 import { $, esc } from '../core/dom.js';
 import { lang, tr, t } from '../core/i18n.js';
+import { albumMarkup, mountAlbum } from './album-dialog.js';
 import { get, put } from '../core/storage.js';
 import { faceArt } from './tarot/decks.js';
 
-import { dateKey, monthGrid, groupReadings, topicStats, monthlyAlbum, albumOrder } from './archive-data.js';
+import { dateKey, monthGrid, groupReadings, topicStats } from './archive-data.js';
 import { cards, name } from './tarot/catalog.js';
 import { orientation, verdict } from './tarot/rules.js';
 export { dateKey, monthGrid };
@@ -69,48 +70,6 @@ function charts(rows) {
   select(groups.findIndex(g=>g.sessions===max));
 }
 
-function mountAlbum(root) {
-  let album, order=get('albumOrder','first')==='deck'?'deck':'first';
-  const grid=$('albumGrid');
-  function paint(){
-    for(const button of root.querySelectorAll('[data-order]')){
-      button.setAttribute('aria-pressed',String(order===button.dataset.order));
-    }
-    grid.replaceChildren();
-    if(!root.open)return;
-    grid.innerHTML=albumOrder(album,order).map(({id,first})=>{
-      const label=esc(name(cards[id]));
-      const image=faceArt({id}).replace('<img ','<img loading="lazy" decoding="async" fetchpriority="low" ');
-      const when=first?first.day.slice(5).replace('-','/'):tr('未获得|Not drawn');
-      return `<figure class="${first?'lit':'unlit'}" data-id="${id}">
-        ${first?`<button class="portrait" aria-label="${tr('放大|Enlarge')} ${label}">${image}</button>`:`<div>${image}</div>`}
-        <figcaption>${label}<time>${first?'✦ ':''}${when}</time></figcaption>
-      </figure>`;
-    }).join('');
-  }
-  root.ontoggle=paint;
-  $('albumClose').onclick=()=>{
-    root.open=false;
-    root.querySelector('summary').focus({preventScroll:true});
-    root.scrollIntoView({block:'start'});
-  };
-  for(const button of root.querySelectorAll('[data-order]')){
-    button.onclick=()=>{
-      order=button.dataset.order;
-      put('albumOrder',order);
-      paint();
-    };
-  }
-  return (dates,daily,byDay)=>{
-    const key='album.'+dates[0].slice(0,7);
-    album=monthlyAlbum(dates,daily,byDay,get(key,{}));
-    const count=album.filter(card=>card.first).length;
-    $('albumCount').textContent=count+' / 78';
-    $('albumProgress').style.width=count/78*100+'%';
-    paint();
-  };
-}
-
 export function renderCalendar(today, records, reading) {
   const root=$('dailyCalendar');
   root.dataset.today=today;
@@ -126,13 +85,7 @@ export function renderCalendar(today, records, reading) {
     <div class="calMonth"><button id="calPrev" aria-label="${tr('上个月|Previous month')}">‹</button>
       <strong id="calDate" aria-live="polite"></strong><button id="calNext" aria-label="${tr('下个月|Next month')}">›</button></div>
     <div id="calStats"></div>
-    <details id="cardAlbum">
-      <summary><span>${tr('月度图鉴|Monthly collection')}</span><i><i id="albumProgress"></i></i><b id="albumCount"></b></summary>
-      <div class="albumSort"><button data-order="first">${tr('获得顺序|First drawn')}</button><button data-order="deck">${tr('塔罗牌顺序|Deck order')}</button></div>
-      <small>${tr('正逆位共用一格，日期为当月首次抽到的日子。|Both orientations share a slot. Dates show the first draw this month.')}</small>
-      <div id="albumGrid"></div>
-      <button id="albumClose">${tr('收起图鉴 ↑|Close collection ↑')}</button>
-    </details>
+    ${albumMarkup()}
     <div class="calGrid">${weekdays.map(d=>'<span>'+d+'</span>').join('')}</div>
     <div class="calGrid" id="calDays"></div>
     <small>${tr('日期下方的数字为抽牌次数，含每日一牌。每副牌阵计一次。|Counts include the daily card and one draw per completed spread.')}</small>
@@ -148,7 +101,7 @@ export function renderCalendar(today, records, reading) {
       <div id="insights"></div>
     </section>
     <small>${tr('记录仅保存在此浏览器。旧版未保存的抽牌无法补计。|Stored in this browser. Earlier unsaved readings cannot be counted.')}</small>`;
-  const updateAlbum=mountAlbum($('cardAlbum'));
+  const updateAlbum=mountAlbum(today);
   let selected;
   function scope(which){
     for(const id of ['day','month','all'])$(id+'Scope').setAttribute('aria-pressed',String(which===id));
@@ -172,12 +125,12 @@ export function renderCalendar(today, records, reading) {
     const first=new Date(year,month+delta,1,12);
     year=first.getFullYear();month=first.getMonth();
     const {offset,dates}=monthGrid(year,month);
-    updateAlbum(dates,records,byDay);
     monthRows=dates.flatMap(key=>byDay.get(key)?.saved||[]);
     const stats=[[tr('抽牌天数|Active days'),dates.filter(total).length],[tr('抽牌次数|Draws'),dates.reduce((n,key)=>n+total(key),0)],[tr('已存日记|Saved'),monthRows.length]];
     $('calStats').innerHTML=stats.map(([label,value])=>`<div><b>${value}</b>${label}</div>`).join('');
     $('calNext').disabled=dates[0].slice(0,7)>=today.slice(0,7);
     $('calDate').textContent=first.toLocaleDateString(locale,{month:'long',year:'numeric'});
+    updateAlbum(dates,records,byDay);
     $('calEntry').replaceChildren();
     $('dayScope').disabled=true;
     scope('month');

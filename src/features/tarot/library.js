@@ -69,7 +69,7 @@ function renderLibrary() {
   $('meaningTab').setAttribute('aria-pressed', String(meanings));
   $('atlas').hidden = meanings;
   $('reference').hidden = !meanings;
-  if (meanings) return;
+  if (meanings) return showGuide();
   const ids = guideTopic < 0 ? allSpreads : themes[guideTopic];
   const filters = $('filters');
   filters.replaceChildren();

@@ -302,7 +302,8 @@ function renderDeck() {
   );
 }
 async function begin() {
-  if (state.session || !cards.length) return;
+  if (!cards.length || (state.session && !state.revealed)) return;
+  if (state.revealed) clearRound();
   state.session = {
     plan: state.plan,
     id: Date.now() + '-' + rand(100000),
@@ -357,6 +358,10 @@ async function begin() {
 }
 function reset() {
   if (state.revealed && !state.saved && !confirm(t().resetConfirm)) return;
+  clearRound();
+  $('question').focus();
+}
+function clearRound() {
   clearTimeout(revealTimer);
   ArcanaAI.cancel();
   Cosmos.reset();
@@ -378,6 +383,7 @@ function reveal() {
   Weave.capture();
   Reasoning.capture();
   Cosmos.capture();
+  renderControls();
   renderDeck();
   renderResults();
   set('toast', '');

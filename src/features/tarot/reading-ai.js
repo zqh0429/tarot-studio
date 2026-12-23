@@ -188,6 +188,18 @@ export const ArcanaAI=(()=>{
   $('aiRead').disabled=false;set('aiStatus','');
  }
  $('readingClose').onclick=()=>dialog.close();
+ // Backdrop events target the dialog. Ignore clicks inside it and drags from the content.
+ function onBackdrop(event){
+  if(event.target!==dialog)return false;
+  const {left,right,top,bottom}=dialog.getBoundingClientRect();
+  return event.clientX<left||event.clientX>right||event.clientY<top||event.clientY>bottom;
+ }
+ let outside=false;
+ dialog.addEventListener('pointerdown',event=>{outside=onBackdrop(event)});
+ dialog.addEventListener('click',event=>{
+  if(outside&&onBackdrop(event))dialog.close();
+  outside=false;
+ });
  dialog.addEventListener('close',()=>{
   if(dialog.open)return;
   cancel();body.replaceChildren();actions.replaceChildren();

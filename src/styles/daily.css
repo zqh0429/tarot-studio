@@ -82,7 +82,7 @@ body:has(#dailyPoster[open]){overflow:hidden}
 #calDays [aria-current] {outline:1px solid var(--gold);outline-offset:-1px}
 #dailyCalendar #calDays button:is(:hover,[aria-pressed=true]) {color:var(--panel);background:var(--back-ink)}
 #calDays img {width:23px;border-radius:2px}
-#calEntry:not(:empty) {background:var(--panel);padding:18px;display:grid;grid-template-columns:68px 1fr;gap:18px;align-items:center;margin-bottom:15px;border-radius:9px}
+.dayCard {background:var(--panel);padding:18px;display:grid;grid-template-columns:68px 1fr;gap:18px;align-items:center;margin-bottom:15px;border-radius:9px}
 #calEntry h3 {font:21px var(--reading);margin:6px 0}
 #calEntry p {font:16px/1.55 var(--serif);margin:0}
 #dailyCalendar small,#calEntry time {color:var(--muted);font-size:13px}
@@ -106,11 +106,8 @@ body:has(#dailyPoster[open]){overflow:hidden}
   .dailyArt .portrait {transform:none}
 }
 
-#profileView {--reading:"Kaiti SC","STKaiti","Songti SC",serif;max-width:760px;margin:auto}
+#profileView {--reading:"Kaiti SC","STKaiti","Songti SC",serif;max-width:1200px;margin:auto;display:grid;grid-template-columns:minmax(310px,34%) minmax(0,1fr);gap:24px;align-items:start}
 #profileView [hidden] {display:none!important}
-.profileSwitch {display:flex;justify-content:center;gap:4px;width:fit-content;margin:8px auto 24px;padding:4px;border-radius:30px;border:1px solid var(--line);background:var(--panel)}
-.profileSwitch button {border:none;border-radius:24px;background:none;color:var(--muted);padding:11px clamp(16px,4vw,32px);font:16px var(--serif);cursor:pointer}
-.profileSwitch [aria-pressed=true] {color:var(--panel);background:var(--back-ink)}
 #profileView #dailyCalendar,#birthPanel {margin:0 auto 22px;width:100%;border:1px solid var(--line)}
 #birthPanel {max-width:560px}
 #skyView {max-width:960px;margin:auto}
@@ -126,12 +123,11 @@ body:has(#dailyPoster[open]){overflow:hidden}
   #profileView .calHeading h2 {font-size:21px}
   #dailyCalendar #calToday {font-size:13px;padding:8px}
   #calDays>span,#dailyCalendar #calDays button {min-height:48px}
-  #calEntry:not(:empty){grid-template-columns:54px 1fr;gap:12px;padding:12px}
+  .dayCard{grid-template-columns:54px 1fr;gap:12px;padding:12px}
   #birthPanel {padding:18px}
   main:has(#profileView:not(.hidden)) .hero {margin:0;padding:8px 0}
   main:has(#profileView:not(.hidden)) .hero :is(.eyebrow,p,.starline) {display:none}
   main:has(#profileView:not(.hidden)) .hero h1 {margin:0;font-size:24px}
-  #profileView .profileSwitch {margin:0 auto 12px}
   #profileView .calMonth {margin:6px 0}
   #calStats {padding:8px 0;margin-bottom:10px;font-size:12px}
   #calStats b {font-size:21px;margin:0}
@@ -141,3 +137,66 @@ body:has(#dailyPoster[open]){overflow:hidden}
   header .nav {display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between}
   header .nav button.ghost {min-height:38px}
 }
+#birthPanel,#dailyCalendar {min-width:0}
+#birthPanel summary {list-style:none;display:flex;justify-content:space-between;align-items:center;letter-spacing:.12em;font-size:15px;color:var(--gold)}
+#birthPanel summary::-webkit-details-marker {display:none}
+#birthPanel summary span+span {display:none}
+#birthPanel h2 {margin-top:12px}
+#birthPanel .dataTools {flex-wrap:wrap}
+#dailyCalendar #calDays button,#dailyCalendar #calDays>span {flex-direction:column;justify-content:start;min-height:62px;gap:3px;padding:6px 0;box-shadow:none;background:transparent}
+#dailyCalendar #calDays button:has(.dayCount) {background:var(--wash)}
+#dailyCalendar #calDays button:is(:hover,[aria-pressed=true]) {background:var(--back-ink);color:var(--panel)}
+.dayCount {display:flex;gap:5px;align-items:center;font:bold 13px Georgia}
+#dailyCalendar #calDays img {width:14px}
+#calEntry:not(:empty) {margin:16px 0;padding:14px;background:var(--wash);border-radius:10px}
+#calEntry .dayCard {margin:12px 0;background:var(--panel)}
+#calEntry details,#topicResult details {margin:10px 0;overflow-wrap:anywhere}
+#calEntry summary,#topicResult summary {cursor:pointer;color:var(--gold);font-size:15px}
+.archiveCharts {margin:24px 0;border-block:1px solid var(--line);padding:20px 0}
+.chartHead,.resultHead,.sideKey {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.chartHead h3 {margin:0;font:24px var(--reading)}
+#dailyCalendar .chartHead button {padding:8px 12px;border-radius:20px}
+#dailyCalendar .chartHead [aria-pressed=true] {background:var(--back-ink);color:var(--panel)}
+#dailyCalendar .archiveCharts small {text-align:left;margin:10px 0}
+.topicChart {display:grid;grid-template-columns:32% minmax(0,1fr);gap:5%;align-items:center;margin:22px 0}
+.topicRing,.topicRing div {display:grid;place-items:center;border-radius:50%;aspect-ratio:1}
+.topicRing {width:100%;max-width:176px;margin:auto}
+.topicRing div {width:72%;background:var(--panel);align-content:center;font-size:13px;color:var(--muted)}
+.topicRing b {font:italic 34px Georgia;color:var(--gold)}
+#dailyCalendar .topicBars button {width:100%;padding:9px 5px;display:grid;grid-template-columns:30% 1fr 28px 42px;align-items:center;gap:6px;text-align:left;color:var(--text);font:14px var(--serif);border-radius:6px}
+.topicBars button[aria-pressed=true] {background:var(--wash);box-shadow:inset 2px 0 var(--tint)}
+.topicBars i,.sideBar {display:block;height:9px;border-radius:6px;background:var(--line);overflow:hidden}
+.topicBars i i {background:var(--tint)}
+.topicBars b,.topicBars em {text-align:right;font:15px Georgia}
+.topicBars em,.resultHead,.sideKey,.noReadings {color:var(--muted);font-size:14px}
+.resultHead strong {color:var(--text);font:18px var(--reading)}
+.sideBar {display:flex;margin:12px 0 6px}
+.sideBar i:first-child,.sideKey span:first-child:before {background:#aa4f68}
+.sideBar i:nth-child(2),.sideKey span:nth-child(2):before {background:#bd9056}
+.sideBar i:last-child,.sideKey span:nth-child(3):before {background:#798994}
+.sideKey span:before {content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+#topicResult ul {padding:0;margin:12px 0}
+#topicResult li {display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding:8px 0;font:16px var(--reading)}
+#topicResult li img {width:26px;flex:none}
+#topicResult li b {margin-left:auto;white-space:nowrap;font:italic 17px Georgia;color:var(--gold)}
+@media(max-width:850px){
+  #profileView {display:flex;flex-direction:column;gap:12px}
+  #profileView #birthPanel {max-width:none;margin:0;padding:14px 18px}
+  #birthPanel summary {cursor:pointer}
+  #birthPanel summary span+span {display:block}
+  #birthPanel[open] summary span+span {transform:rotate(180deg)}
+  #dailyCalendar #calDays button,#dailyCalendar #calDays>span {min-height:58px}
+}
+@media(max-width:550px){
+  .topicChart {grid-template-columns:1fr;gap:14px}
+  .topicRing {max-width:136px}
+  .chartHead h3 {font-size:19px}
+  #dailyCalendar .chartHead button {padding:9px}
+  .dayCount {gap:2px;font-size:12px;flex-wrap:wrap;justify-content:center}
+  .resultHead strong {font-size:16px}
+}
+@media(min-width:851px) {
+  #birthPanel {position:sticky;top:16px;max-height:calc(100dvh - 32px);overflow:auto}
+  #birthPanel summary {cursor:default}
+}
+#archivePeriod {font:italic 15px Georgia;color:var(--gold);margin:10px 0 0}

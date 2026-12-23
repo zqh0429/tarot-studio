@@ -1,0 +1,51 @@
+export function dateKey(d = new Date()) {
+  return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
+}
+export function monthGrid(year, month) {
+  const start = new Date(year, month, 1, 12);
+  const count = new Date(year, month+1, 0).getDate();
+  return { offset:(start.getDay()+6)%7, dates:Array.from({length:count},(_,i)=>dateKey(new Date(year,month,i+1,12))) };
+}
+
+// Older entries predate the counter. New entries already contribute at reveal.
+export function groupReadings(journal, counts) {
+  const byDay = new Map(), seen = new Set();
+  function bucket(key) {
+    if (!byDay.has(key)) byDay.set(key, {saved:[], total:0, counted:0});
+    return byDay.get(key);
+  }
+  for (const [key,n] of Object.entries(counts || {})) {
+    if (Number.isSafeInteger(n) && n>0) bucket(key).total=n;
+  }
+  for (const r of Array.isArray(journal)?journal:[]) {
+    if (!r || r.type==='answer' || !Array.isArray(r.picks) || !r.picks.length ||
+        !Number.isInteger(r.topic) || r.topic<0 || r.topic>=5 ||
+        !r.picks.every(p=>Number.isInteger(p?.id) && p.id>=0 && p.id<78)) continue;
+    const key = r.drawDay || dateKey(new Date(r.date));
+    if (!/^\d{4}-\d\d-\d\d$/.test(key) || (r.id && seen.has(r.id))) continue;
+    if (r.id) seen.add(r.id);
+    const day=bucket(key);
+    day.saved.push(r);
+    if(r.drawDay) day.counted++;
+  }
+  for (const day of byDay.values()) {
+    day.total=Math.max(day.total,day.counted)+day.saved.length-day.counted;
+  }
+  return byDay;
+}
+
+export function topicStats(rows) {
+  const groups=Array.from({length:5},()=>({sessions:0,counts:[0,0,0],cards:new Map()}));
+  for(const row of rows) {
+    const group=groups[row.topic];
+    group.sessions++;
+    for(const pick of row.picks) {
+      const side=pick.rev==null?2:Number(pick.rev);
+      group.counts[side]++;
+      const key=pick.id+'-'+side;
+      if(!group.cards.has(key))group.cards.set(key,{...pick,n:0});
+      group.cards.get(key).n++;
+    }
+  }
+  return groups;
+}

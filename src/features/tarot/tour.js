@@ -13,7 +13,7 @@ const steps = [
   ['#dailyNav','每日一牌|Daily draw','给今天留一张牌，读完还可以制作分享海报。|Draw a card for today and create a poster to share.'],
   ['#skyNav','星盘|Birth chart','查看本命星盘，点选行星阅读解说。|Open your natal chart and select a planet to explore its meaning.'],
   ['#journalNav','回看你的日记|Your journal','这里能找到主动保存的解读。记录只保存在当前浏览器里。|Revisit readings you saved in this browser.'],
-  ['#profileNav','我的档案|My profile','在塔罗档案里按日期回看每日一牌，切到出生信息可填写或修改资料。|Revisit daily cards in your calendar or edit your birth details.'],
+  ['#profileNav','我的档案|My profile','在塔罗档案里按日期回看每日一牌，在个人信息里填写或修改出生资料。|Revisit daily cards in your calendar or edit your birth details.'],
 ];
 export function labelTour() {
   set('tourStart', tr('✧  新手指引|✧  Take a tour'));

@@ -183,7 +183,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay
 window.addEventListener('focus',refreshDay);
 $('dailyPoster').addEventListener('close',refreshDay);
 window.addEventListener('storage',e=>{
-  if(e.key==='arcana.dailyCards' && !$('profileView').classList.contains('hidden') && !$('dailyCalendar').hidden)renderArchive();
+  if(['arcana.dailyCards','arcana.journal','arcana.drawCounts'].includes(e.key) && !$('profileView').classList.contains('hidden') && !$('dailyCalendar').hidden)renderArchive();
   if(['arcana.dailyCards','arcana.dailyOpened'].includes(e.key) && !$('dailyView').classList.contains('hidden') && !$('dailyPoster').open)renderDaily();
 });
 setInterval(refreshDay,60000);

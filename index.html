@@ -325,16 +325,9 @@
         <div id="styleNote"></div>
       </section>
       <section id="profileView" class="hidden">
-        <div class="profileSwitch">
-          <button id="archiveTab" aria-controls="dailyCalendar" aria-pressed="true"></button>
-          <button id="birthTab" aria-controls="birthPanel" aria-pressed="false"></button>
-        </div>
-        <section id="dailyCalendar" class="panel" aria-labelledby="calTitle"></section>
-        <div class="panel skyForm" id="birthPanel" hidden>
-            <div class="step">
-              <span data-sky="local"></span>
-            </div>
-            <h2 data-sky="details"></h2>
+        <details class="panel skyForm" id="birthPanel" open>
+          <summary><span id="personalLabel"></span><span aria-hidden="true">⌄</span></summary>
+          <h2 data-sky="details"></h2>
             <form id="birthForm" autocomplete="off">
               <label>
                 <span data-sky="date"></span>
@@ -384,7 +377,8 @@
             </div>
             <input type="file" id="skyFile" accept=".json,application/json" hidden />
             <p class="fine" data-sky="privacy"></p>
-          </div>
+        </details>
+        <section id="dailyCalendar" class="panel" aria-labelledby="calTitle"></section>
       </section>
       <section id="skyView" class="hidden panel skyStage" aria-labelledby="skyNav">
         <div id="chartResult"></div>

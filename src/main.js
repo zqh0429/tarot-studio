@@ -75,12 +75,11 @@ function heading() {
   set('guideNav', t().guideNav);
   set('profileNav', t().profileNav);
   set('skyNav', tr('星盘|Birth chart'));
-  set('archiveTab', tr('塔罗档案|Tarot archive'));
-  set('birthTab', t().profile.details);
+  set('personalLabel', tr('个人信息|Personal details'));
   if (readingBook) return;
   Cosmos.render();
   if (state.view === 'profile') {
-    showSection(section);
+    renderArchive();
     set('eyebrow', 'MY PROFILE');
     set('heroTitle', t().profileTitle);
     set('heroSub', t().profileDescription);
@@ -97,20 +96,17 @@ function heading() {
   set('heroSub', guide ? t().libraryDescription : t().heroSub);
   if (guide) renderLibrary();
 }
-let section = 'archive';
-function showSection(next) {
-  section = next;
-  const birth = next === 'birth';
-  $('birthPanel').hidden = !birth;
-  $('dailyCalendar').hidden = birth;
-  $('archiveTab').setAttribute('aria-pressed', String(!birth));
-  $('birthTab').setAttribute('aria-pressed', String(birth));
-  if (!birth) renderArchive();
+const compactProfile = matchMedia('(max-width: 850px)');
+function arrangeProfile() {
+  $('birthPanel').open = !compactProfile.matches;
 }
-$('archiveTab').onclick = () => showSection('archive');
-$('birthTab').onclick = () => showSection('birth');
+arrangeProfile();
+compactProfile.addEventListener('change', arrangeProfile);
+$('birthPanel').querySelector('summary').onclick = event => {
+  if (!compactProfile.matches) event.preventDefault();
+};
 function navigate(v, next = 'archive') {
-  if (v === 'profile') section = next;
+  if (v === 'profile') $('birthPanel').open = next === 'birth' || !compactProfile.matches;
   state.view = v;
   heading();
   syncNavigation(v);

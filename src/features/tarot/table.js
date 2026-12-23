@@ -1,3 +1,4 @@
+import { dateKey } from '../archive-data.js';
 import { cardPath, nearestCard } from '../card-path.js';
 import { $, reduceMotion, set } from '../../core/dom.js';
 import { lang, t, tr } from '../../core/i18n.js';
@@ -438,6 +439,13 @@ function clearRound() {
 function reveal() {
   if (!state.session || state.revealed || state.selected.length !== state.spread) return;
   state.revealed = true;
+  // Only the completed spread increments the anonymous daily counter.
+  const now = new Date(), day = dateKey(now);
+  state.session.date = now.toISOString();
+  const counts = get('drawCounts', {}) || {};
+  counts[day] = (Number(counts[day]) || 0) + 1;
+  put('drawCounts', counts);
+  state.session.drawDay = day;
   Weave.capture();
   Reasoning.capture();
   Cosmos.capture();

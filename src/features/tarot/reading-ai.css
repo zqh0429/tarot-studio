@@ -1,0 +1,97 @@
+.demoView .hero { max-width: 760px; margin: 0 auto 20px; }
+.demoView .hero h1 { font: 600 clamp(1.15rem, 2.5vw, 1.6rem)/1.55 system-ui, sans-serif; letter-spacing: normal; text-wrap: balance; }
+.demoView .starline, .demoView #styles, .demoView #styleNote, #readView .layout.hidden { display: none; }
+.aiDemo { max-width: 840px; margin: 0 auto; }
+.aiSpread { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 3vw, 32px); max-width: 490px; margin: 4px auto 24px; }
+.aiSpread button { padding: 0; background: none; border: 0; border-radius: 6px; color: var(--text); }
+.aiSpread strong, .aiSpread span { display: block; }
+.aiSpread strong { margin: 12px 0 2px; color: var(--gold); font-size: 1rem; }
+.aiSpread span { font-size: clamp(.73rem, 2.8vw, .9rem); color: var(--muted); }
+.aiSpread img { width: 100%; aspect-ratio: .6; object-fit: contain; box-shadow: 0 6px 18px #0a061680; }
+.aiSpread button:is(:hover,:focus-visible) img { outline: 2px solid var(--gold); outline-offset: 3px; }
+.tarotReading{container-type:inline-size;max-width:46rem;margin:20px auto 26px;text-align:left;overflow-wrap:anywhere;color:var(--text);font-size:1rem;line-height:1.8}
+.tarotReading p{margin:10px 0 0;font:inherit;color:#e9e2ef;white-space:pre-line}
+.tarotReading h3{font:650 1.08rem/1.55 system-ui,sans-serif;margin:0;color:var(--text)}
+.readingConclusion{padding:17px 20px;border-radius:4px 14px 14px 4px;border-left:3px solid var(--gold);background:linear-gradient(105deg,#edbc701f,#edbc7009)}
+.readingConclusion strong{display:block;font-size:1.33rem;line-height:1.55;font-weight:750;color:#ffe2a9;text-wrap:pretty}
+.readingLabel,.readingPosition{color:var(--gold);font-size:.8rem;font-weight:600;letter-spacing:.08em;margin:0 0 4px}
+.tarotReading .readingOverview{margin:16px 0}
+.readingInsights{display:flex;flex-wrap:wrap;align-items:baseline;gap:7px 14px;margin-bottom:24px}
+.readingInsights h3,.readingFollow h3{font-size:.92rem;color:var(--purple)}
+.readingInsights ul{display:flex;flex-wrap:wrap;gap:6px 0;list-style:none;margin:0;padding:0;font-size:.93rem;color:#efdefe;line-height:1.5}
+.readingInsights li{padding:0 12px;border-left:1px solid #bd9ed45c}
+.readingInsights li:first-child{padding-left:0;border:0}
+.readingAdvice{border-top:1px solid #dac4ef26;padding:22px 0}
+.readingAdvice h3{color:var(--gold)}
+.readingFollow{padding:16px 18px;border:1px solid #b8a1f137;border-radius:12px;background:#b8a1f10d}
+.readingFollow p{font-weight:550;color:var(--text);margin-top:4px}
+.tarotReading small{display:block;margin-top:16px;font-size:.8rem;color:var(--muted)}
+.readingLocal summary{cursor:pointer;color:var(--gold);padding:10px 0}
+@container (max-width:540px){
+ .readingConclusion{padding:13px 15px}
+ .readingConclusion strong{font-size:1.18rem}
+ .readingInsights{display:block;margin-bottom:18px}
+ .readingInsights ul{display:grid;gap:4px;margin-top:6px;list-style:disc;padding-left:1.2em}
+ .readingInsights li{padding:0;border:none}
+ .readingInsights li::marker{color:var(--purple)}
+}
+
+#aiCardDialog {
+  width: min(880px, 94vw);
+  max-width: none;
+  max-height: min(90dvh, 940px);
+  margin: auto;
+  border: 1px solid #e4bd8759;
+  border-radius: 22px;
+  padding: 0;
+  color: var(--text);
+  background: linear-gradient(125deg, #33283f, #1c1827 60%);
+  box-shadow: 0 28px 100px #090411ad;
+  overflow: hidden;
+}
+#aiCardDialog[open] { display: flex; flex-direction: column; }
+#aiCardDialog::backdrop { background: #080710ce; backdrop-filter: blur(5px); }
+body:has(#aiCardDialog[open]) { overflow: hidden; }
+.aiCardBar, .aiCardNav:not([hidden]) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px clamp(16px, 3vw, 32px);
+  gap: 12px;
+  color: var(--gold);
+}
+.aiCardBar { border-bottom: 1px solid #e4bd872b; font-weight: 650; }
+.aiCardNav { border-top: 1px solid #e4bd872b; font-size: .9rem; }
+#aiCardDialog button { flex: none; min-height: 42px; color: var(--text); }
+#aiCardContent {
+  display: grid;
+  grid-template-columns: minmax(140px, 30%) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(22px, 4vw, 40px);
+  padding: clamp(20px, 4vw, 36px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.aiCardArt { position: sticky; top: 0; }
+.aiCardArt img { max-height: 57dvh; object-fit: contain; }
+#aiCardTitle { font: 650 1.34rem/1.5 system-ui, sans-serif; margin: 0 0 22px; }
+#aiCardTitle span { color: var(--gold); }
+#aiCardTitle b { font-weight: 600; }
+#aiCardTitle b::before { content: '│ '; color: #e4bd8766; }
+#aiCardContent section + section { margin-top: 18px; }
+#aiCardContent h3 { margin: 0 0 4px; color: var(--purple); font: 650 .92rem/1.6 system-ui, sans-serif; }
+#aiCardContent p { margin: 0; font-size: 1rem; line-height: 1.85; white-space: pre-line; }
+@media (max-width: 660px) {
+  #aiCardDialog { max-height: 94dvh; border-radius: 16px; }
+  #aiCardContent { display: block; padding: 18px; }
+  .aiCardArt { position: static; float: left; width: 74px; margin: 0 16px 14px 0; }
+  #aiCardTitle { font-size: 1.14rem; }
+  #aiCardTitle b { display: block; margin-top: 6px; }
+  #aiCardTitle b::before { content: none; }
+  #aiCardContent section { clear: both; }
+  .aiCardBar, .aiCardNav:not([hidden]) { padding: 9px 14px; }
+  #aiCardDialog button { padding-inline: 10px; }
+}

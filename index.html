@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="./src/styles/main.css" />
     <link rel="stylesheet" href="./src/features/astrology/cosmos.css" />
     <link rel="stylesheet" href="./src/features/tarot/decks.css" />
+    <link rel="stylesheet" href="./src/features/tarot/reading-ai.css" />
     <link rel="stylesheet" href="./src/features/answers/answers.css" />
   </head>
   <body>
@@ -45,6 +46,18 @@
       </svg>
       <div id="styles"></div>
       <div id="styleNote"></div>
+      <dialog id="aiCardDialog" aria-labelledby="aiCardTitle">
+        <div class="aiCardBar">
+          <span id="aiCardPosition"></span>
+          <button type="button" class="ghost" id="aiCardClose" autofocus></button>
+        </div>
+        <div id="aiCardContent" tabindex="0" aria-live="polite"></div>
+        <div class="aiCardNav" id="aiCardNav">
+          <button type="button" class="ghost" id="aiCardPrev"></button>
+          <span id="aiCardIndex"></span>
+          <button type="button" class="ghost" id="aiCardNext"></button>
+        </div>
+      </dialog>
       <dialog id="artDialog">
         <div id="largeArt"></div>
         <button id="artCaption"></button>
@@ -221,7 +234,12 @@
         <div id="pageStatus" role="status"></div>
       </section>
       <section id="readView">
-        <div class="layout">
+        <div class="panel aiDemo" lang="zh-CN">
+          <div id="demoCards"></div>
+          <div class="tarotReading" id="demoReport"></div>
+        </div>
+        <!-- 固定牌阵版：原选牌界面保留供其他模块初始化，恢复选牌时移除 hidden 类并启用 main.js 中的绑定。 -->
+        <div class="layout hidden">
           <aside class="panel">
             <div class="step" id="step1"></div>
             <h2 id="intentTitle"></h2>

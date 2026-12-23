@@ -11,8 +11,10 @@ import { drawStyles } from './features/tarot/decks.js';
 import { Weave } from './features/tarot/interactions.js';
 import { initLibrary, renderLibrary, showGuide } from './features/tarot/library.js';
 import { Reasoning } from './features/tarot/reasoning.js';
-import { copy, renderResults } from './features/tarot/results.js';
-import { renderControls, begin, renderDeck, reset, reveal, save } from './features/tarot/table.js';
+import { renderResults } from './features/tarot/results.js';
+import { reading, renderDemo } from './features/tarot/reading-demo.js';
+// import { copy } from './features/tarot/results.js';
+// import { renderControls, begin, renderDeck, reset, reveal, save } from './features/tarot/table.js';
 
 const views = ['read', 'answers', 'guide', 'daily', 'journal', 'profile'];
 
@@ -57,14 +59,16 @@ function renderLabels() {
   $('question').placeholder = a.qPlaceholder;
   set('prompt', t().settings.copyPrompt);
   set('save', state.saved ? a.saved : a.save);
-  renderControls();
-  renderDeck();
-  if (state.revealed) renderResults();
+  // renderControls();
+  // renderDeck();
+  // if (state.revealed) renderResults();
+  renderDemo();
   if (state.view === 'daily') renderDaily();
   if (state.view === 'journal') renderJournal();
 }
 function heading() {
   const readingBook = state.view === 'answers';
+  document.body.classList.toggle('demoView', state.view === 'read');
   document.querySelector('.hero').hidden = readingBook;
   for (const id of ['styles', 'styleNote', 'source', 'footer'])
     $(id).classList.toggle('hidden', readingBook);
@@ -76,6 +80,12 @@ function heading() {
   set('profileNav', t().profileNav);
   if (readingBook) return;
   Cosmos.render();
+  if (state.view === 'read') {
+    set('eyebrow', t().ai.demo);
+    set('heroTitle', reading.question);
+    set('heroSub', t().ai.hint);
+    return;
+  }
   if (state.view === 'profile') {
     set('eyebrow', 'MY COSMIC PROFILE');
     set('heroTitle', t().profileTitle);
@@ -105,11 +115,12 @@ $('lang').onclick = () => {
   set('toast', '');
   renderLabels();
 };
-$('shuffle').onclick = begin;
-$('reveal').onclick = reveal;
-$('reset').onclick = reset;
-$('save').onclick = save;
-$('copy').onclick = copy;
+// 固定演示版暂停交互抽牌，保留原有选牌和保存流程。
+// $('shuffle').onclick = begin;
+// $('reveal').onclick = reveal;
+// $('reset').onclick = reset;
+// $('save').onclick = save;
+// $('copy').onclick = copy;
 $('dailyDraw').onclick = dailyDraw;
 views.forEach((n) => ($(n + 'Nav').onclick = () => navigate(n)));
 renderLabels();

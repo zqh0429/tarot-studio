@@ -3,7 +3,7 @@ import { get, put } from './storage.js';
 import en from '../locales/en.js';
 import zh from '../locales/zh.js';
 const packs = { en, zh };
-const preferred = get('lang', 'en');
+const preferred = get('lang', 'zh');
 let lang = Object.hasOwn(packs, preferred) ? preferred : 'en';
 function toggleLanguage() {
   lang = lang === 'en' ? 'zh' : 'en';

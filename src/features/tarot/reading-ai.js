@@ -7,10 +7,15 @@ import { Weave } from './interactions.js';
 import { bindReading, spreadSlots } from './reading-slots.js';
 import { titleOf, verdict } from './rules.js';
 import { plans } from './spreads.js';
+import { systemPrompt } from './reading-prompts.js';
 
 export const ArcanaAI=(()=>{
  'use strict';
- const endpoint='/api/reading';
+ // Fill this only for temporary front-end testing; it is visible to every site visitor.
+ const FRONTEND_API_KEY='';
+ const endpoint='https://wochovy.cc/v1/chat/completions';
+ const model='deepseek-v4.1-flash-1214';
+ let frontendKey=FRONTEND_API_KEY;
  let active=null;
  const text=(zh, en)=>lang==='zh'?zh:en;
  const cleanJSON=value=>{
@@ -68,24 +73,35 @@ export const ArcanaAI=(()=>{
    }:{})
   };
  }
+ function messagesFor(data){
+  return [{role:'system',content:systemPrompt(data.route,data.language)},{role:'user',content:JSON.stringify(data)}];
+ }
  async function api(data,signal){
+  if(!frontendKey.trim())throw Error('KEY_REQUIRED');
   const response=await fetch(endpoint,{
-   cache:'no-store',redirect:'error',mode:'same-origin',signal,
-   ...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})
+   method:'POST',cache:'no-store',redirect:'error',signal,
+   headers:{'Content-Type':'application/json',Authorization:`Bearer ${frontendKey.trim()}`},
+   body:JSON.stringify({model,messages:messagesFor(data)})
   });
   if(!response.headers.get('content-type')?.includes('application/json'))throw Error('SDK');
   const body=await response.json();
-  if(!response.ok)throw Error(body.error||`HTTP ${response.status}`);
-  return body;
+  if(!response.ok){
+   const code=({401:'AUTH',403:'DENIED',404:'MODEL',429:'RATE'})[response.status];
+   throw Error(code||`HTTP ${response.status}`);
+  }
+  const choice=body.choices?.[0];
+  if(choice?.finish_reason==='length')throw Error('LENGTH');
+  if(!choice?.message?.content?.trim())throw Error('EMPTY_RESPONSE');
+  return choice.message.content;
  }
  async function request(data,signal){
-  const {content}=await api(data,signal);
+  const content=await api(data,signal);
   return validate(cleanJSON(content),data.cards,!!data.natal_chart);
  }
  function message(code){
   return ({
-   SDK:text('此站点未连接 AI 解读后台。','The AI reading service is unavailable on this site.'),
-   KEY_REQUIRED:text('后台尚未配置密钥。请在服务器设置 WOCHOVY_API_KEY。','Set WOCHOVY_API_KEY on the server to enable readings.'),
+   SDK:text('模型接口没有返回 JSON，请检查网络或接口地址。','The model endpoint did not return JSON. Check the network or endpoint.'),
+   KEY_REQUIRED:text('请先点击“AI 服务状态”填写 API Key。','Click “AI service status” and enter an API key first.'),
    BAD_INPUT:text('本次牌阵数据不完整，请重新抽牌。','The spread data is incomplete. Please draw again.'),
    EMPTY_RESPONSE:text('模型没有返回内容。','The model returned no content.'),
    INVALID_JSON:text('返回的 JSON 无法解析。','Invalid model JSON.'),
@@ -101,13 +117,16 @@ export const ArcanaAI=(()=>{
  }
  async function openSettings(){
   const d=$('aiDialog');
-  let cfg;
-  try{cfg=await api(null,AbortSignal.timeout(6000))}catch{set(state.revealed?'aiStatus':'aiSetupStatus',message('SDK'));return}
   if(d.open)return;
   d.innerHTML=`<form method="dialog" class="aiForm"><h2>${t().ai.settings}</h2>
-   <p>${esc(cfg.model)}</p>
-   <p class="sub">${cfg.configured?text('后台已配置密钥。查看状态不会调用模型。','Server key configured. Checking status does not call the model.'):message('KEY_REQUIRED')}</p>
-   <div class="actions"><button class="ghost">${text('关闭','Close')}</button></div></form>`;
+   <p>${esc(model)}</p>
+   <p class="sub">${text('密钥只保存在当前页面，刷新后会清空。','The key stays on this page and is cleared on refresh.')}</p>
+   <label>${text('API Key','API Key')}<input id="aiKey" type="password" autocomplete="off" placeholder="sk-..."></label>
+   <div class="actions"><button value="save" class="primary">${text('保存到本页','Use on this page')}</button><button value="cancel" class="ghost">${text('关闭','Close')}</button></div></form>`;
+  d.onclose=()=>{
+   if(d.returnValue==='save')frontendKey=$('aiKey')?.value.trim()||'';
+   d.replaceChildren();
+  };
   d.showModal();
  }
  function renderTarot(result){

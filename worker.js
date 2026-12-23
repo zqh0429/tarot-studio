@@ -1,4 +1,4 @@
-import { systemPrompt } from './src/features/tarot/reading-prompts.js';
+import { systemPrompt } from './server/reading-prompts.js';
 
 const model = 'deepseek-v4.1-flash-1214';
 const endpoint = 'https://wochovy.cc/v1/chat/completions';

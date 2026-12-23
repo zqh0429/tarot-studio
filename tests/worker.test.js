@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../worker.js';
-import { systemPrompt } from '../src/features/tarot/reading-prompts.js';
+import { systemPrompt } from '../server/reading-prompts.js';
 
 const origin = 'https://example.org';
 const url = origin + '/api/reading';

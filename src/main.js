@@ -17,6 +17,8 @@ const views = ['read', 'answers', 'guide', 'daily', 'journal', 'profile'];
 
 import { drawStyles } from './features/tarot/decks.js';
 import { labelPalette } from './theme.js';
+import { quickFooter, renderQuick, showAdvanced, initQuick } from './features/tarot/quick.js';
+initQuick();
 function renderLabels() {
   drawStyles();
   labelPalette(lang === 'zh');
@@ -52,6 +54,7 @@ function renderLabels() {
   };
   Object.entries(map).forEach(([id, key]) => set(id, a[key]));
   heading();
+  renderQuick();
   set('lang', lang === 'en' ? '中文' : 'EN');
   $('question').placeholder = a.qPlaceholder;
   set('prompt', t().settings.copyPrompt);
@@ -64,7 +67,7 @@ function renderLabels() {
 }
 function heading() {
   const readingBook = state.view === 'answers';
-  document.querySelector('.hero').classList.toggle('hidden', readingBook || state.view === 'daily');
+  document.querySelector('.hero').classList.toggle('hidden', readingBook || state.view === 'daily' || state.view === 'read');
   $('footer').classList.toggle('hidden', readingBook || state.view === 'daily');
   AnswerBook.render();
 
@@ -92,10 +95,16 @@ function navigate(v) {
     $(n + 'Nav').classList.toggle('active', n === v);
     $(n + 'Nav').setAttribute('aria-pressed', String(n === v));
   });
+  if (v === 'read') renderQuick();
+  else quickFooter();
   if (v === 'daily') renderDaily();
   if (v === 'journal') renderJournal();
 }
-initLibrary(navigate);
+function navigateFromTools(view) {
+  if (view === 'read') showAdvanced(true);
+  navigate(view);
+}
+initLibrary(navigateFromTools);
 $('lang').onclick = () => {
   toggleLanguage();
   set('toast', '');
@@ -115,7 +124,7 @@ $('lang').disabled = true;
 AnswerBook.init(navigate);
 $('aiSettings').onclick = ArcanaAI.openSettings;
 $('aiRead').onclick = () => ArcanaAI.interpret({ synthesis, renderDeck, renderResults, save });
-Cosmos.init({ navigate, renderResults, cancelReading: () => { ArcanaAI.cancel(); renderDeck(); } });
+Cosmos.init({ navigate: navigateFromTools, renderResults, cancelReading: () => { ArcanaAI.cancel(); renderDeck(); } });
 Weave.load(renderResults);
 Reasoning.load(renderResults);
 loadDeck()
@@ -125,4 +134,7 @@ loadDeck()
     for (const id of ['guideNav', 'dailyNav', 'journalNav', 'profileNav', 'lang'])
       $(id).disabled = false;
   })
-  .catch(() => set('status', 'Deck unavailable · 请刷新重试'));
+  .catch(() => {
+    $('quickCard').disabled = true;
+    for (const id of ['status', 'quickHint']) set(id, 'Deck unavailable · 请刷新重试');
+  });

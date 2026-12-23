@@ -149,3 +149,61 @@ main .panel:not(dialog) {box-shadow:none;border-color:var(--line)}
  main .hero {padding:12px 0}
  #readView aside.panel {background:none;border:none;padding:6px 0 12px;border-bottom:1px solid var(--line)}
 }
+
+/* The entire stack is a single draw target. */
+#quick {
+  text-align:center;
+  padding:clamp(16px,5svh,64px) 0 26px;
+  --card: min(42vw,25svh,196px);
+}
+#quickTitle {font:normal clamp(25px,3.2vw,40px)/1.35 var(--serif);margin:0 0 12px}
+#quick button,#backQuick {
+  background:none;border:0;color:var(--gold);font:16px var(--serif);
+  padding:12px 15px;min-height:44px;touch-action:manipulation;
+}
+#quick #quickCard {
+  position:relative;display:block;margin:auto;width:min(100%,490px);
+  padding:clamp(24px,5svh,52px) 0 12px;opacity:1;
+  -webkit-tap-highlight-color:transparent;
+}
+#quickCard:disabled {cursor:default}
+.quickStack {
+  position:relative;display:block;margin:auto;width:var(--card);aspect-ratio:18/31;
+  perspective:1000px;isolation:isolate;
+}
+.quickStack::after,.quickStack::before,.quickBack,#quickFace,.quickFlip {
+  display:block;position:absolute;inset:0;border-radius:5%;
+}
+.quickStack::after,.quickStack::before,.quickBack,#quickFace {
+  background:var(--back-art) center/100% 100%;
+  box-shadow:0 10px 24px #46132433,0 2px 5px #36132622;
+}
+.quickStack::after,.quickStack::before {
+  content:"";transform:translate(-36%,5%) rotate(-17deg) scale(.94);
+  transition:transform .42s,opacity .3s;z-index:-1;
+}
+.quickStack::after {transform:translate(36%,5%) rotate(17deg) scale(.94)}
+.quickFlip {transform-style:preserve-3d;transition:transform .56s ease}
+.quickBack,#quickFace {backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#quickFace {transform:rotateY(180deg);background:var(--panel);border-radius:5px;overflow:hidden}
+#quickFace img {height:100%;object-fit:contain}
+#quickHint {display:block;margin:calc(var(--card) * .24 + 20px) auto 0;letter-spacing:.07em}
+#quick [hidden] {display:none}
+#quick.flipped {padding-top:10px;--card:min(39vw,21svh,156px)}
+#quick.flipped #quickCard {padding-top:6px}
+.flipped .quickFlip {transform:rotateY(180deg)}
+.flipped .quickStack::before,.flipped .quickStack::after {transform:scale(.88);opacity:0}
+#quickInfo {max-width:490px;margin:0 auto}
+#quickWords {margin:4px auto;color:var(--gold);font-size:16px}
+#quickMeaning {margin:10px auto;line-height:1.7;font-size:16px;text-wrap:pretty}
+#quick #advancedLink {border-top:1px solid var(--line);margin-top:18px;font-size:15px;padding-top:18px}
+#quick.flipped #advancedLink {background:var(--back-ink);color:var(--panel);border-radius:30px;border:0;padding:12px 24px;margin-top:10px}
+#quick #quickSave {border-right:1px solid var(--line)}
+#backQuick {padding-left:0;margin-bottom:10px}
+@media(hover:hover) {
+  #quickCard:enabled:hover .quickFlip {transform:translateY(-9px)}
+  #advancedLink:hover,#backQuick:hover {text-decoration:underline}
+}
+@media(prefers-reduced-motion:reduce) {
+  .quickStack::before,.quickStack::after,.quickFlip {transition:none}
+}

@@ -253,6 +253,25 @@
         </filter>
       </svg>
       <section id="readView">
+        <section id="quick" aria-labelledby="quickTitle">
+          <h1 id="quickTitle"></h1>
+          <button type="button" id="quickCard" disabled>
+            <span class="quickStack" aria-hidden="true">
+              <span class="quickFlip"><span class="quickBack"></span><span id="quickFace"></span></span>
+            </span>
+            <span id="quickHint"></span>
+          </button>
+          <div id="quickInfo" aria-live="polite" hidden>
+            <h2 id="quickName"></h2>
+            <p id="quickWords"></p>
+            <p id="quickMeaning"></p>
+            <button id="quickSave"></button>
+            <button id="quickAgain"></button>
+          </div>
+          <button id="advancedLink" aria-controls="advanced"></button>
+        </section>
+        <div id="advanced" hidden>
+        <button id="backQuick"></button>
         <div id="styles"></div>
         <div id="styleNote"></div>
         <div class="layout">
@@ -302,6 +321,7 @@
               <div id="toast" class="toast" role="status"></div>
             </section>
           </div>
+        </div>
         </div>
       </section>
       <section id="profileView" class="hidden">

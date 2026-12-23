@@ -49,7 +49,8 @@ function renderControls(selectPlan) {
   Cosmos.tools();
   $('question').disabled = locked;
   $('shuffle').disabled = (locked && !state.revealed) || !cards.length;
-  set('shuffle', state.revealed ? tr('重新洗牌|Shuffle again') : t().shuffle);
+  $('shuffle').hidden = !!state.session && !state.revealed;
+  set('shuffle', tr('重新洗牌|Shuffle again'));
   set('reset', state.revealed ? tr('更换问题或牌阵|Change question or spread') : tr('取消本轮|Cancel draw'));
 }
 function diagramFor(id) {

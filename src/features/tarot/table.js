@@ -157,10 +157,16 @@ function target(e) {
   return available(nearest, nearest > leaves.length / 2 ? -1 : 1);
 }
 function choose(i) {
-  if (!state.session || mixing || state.revealed || i < 0) return;
+  if (!cards.length || mixing || state.revealed || i < 0) return;
+  if (!state.session) {
+    if (state.plan === 'triangle') return begin();
+    createSession();
+    renderControls();
+  }
   if (state.selected.includes(i)) state.selected = state.selected.filter((n) => n !== i);
   else if (state.selected.length < state.spread) state.selected.push(i);
   focusLeaf(-1);
+  if (state.spread === 1 && state.selected.length === 1) return reveal();
   renderDeck();
 }
 // One continuous hit area lets touch users scrub across narrow overlapping edges.
@@ -202,7 +208,7 @@ hit.onpointerup = (e) => {
   const rect = hit.getBoundingClientRect();
   if (hit.disabled || e.clientX < rect.left - 16 || e.clientX > rect.right + 16 ||
       e.clientY < rect.top - 16 || e.clientY > rect.bottom + 16) return focusLeaf(-1);
-  if (!press || (press.again && !press.moved)) return choose(hot);
+  if (!press || !press.moved || state.plan === 'triangle') return choose(hot);
   lastTouch = { index:hot, x:e.clientX-rect.left, y:e.clientY-rect.top };
   confirmTouch.textContent = lang === 'zh' ? `确认抽取第 ${hot+1} 张` : `Draw card #${hot+1}`;
   confirmTouch.hidden = false;
@@ -257,8 +263,8 @@ function renderDeck() {
   }
   activePointer = null;
   hit.disabled =
-    state.plan === 'triangle' ||
-    !state.session ||
+    !cards.length ||
+    (state.plan === 'triangle' && !!state.session) ||
     mixing ||
     state.revealed ||
     state.selected.length >= state.spread;
@@ -299,7 +305,9 @@ function renderDeck() {
   set(
     'drawSub',
     !state.session
-      ? t().drawSub
+      ? state.plan === 'triangle' ? tr('轻点牌组，自动抽取三张牌。|Tap the deck to deal three cards.')
+        : state.spread === 1 ? tr('轻点任意一张，直接翻牌。|Tap any card to reveal it.')
+        : tr('按顺序点选，抽齐后揭晓。|Pick cards in order, then reveal.')
       : mixing
         ? zh
           ? '正在洗牌…'
@@ -307,7 +315,7 @@ function renderDeck() {
         : state.revealed
           ? t().revealed
           : matchMedia('(any-pointer: coarse)').matches
-            ? tr('轻点或滑动预选，再点一次确认 · 点已抽的牌放回|Tap or slide to preview, then tap again to draw. Tap drawn cards to return them.')
+            ? tr('轻点抽取，滑动预选后确认 · 点已抽的牌放回|Tap to draw or slide to preview and confirm. Tap drawn cards to return them.')
             : zh
             ? '轻点抽牌，或滑动选牌后松手 · 点下方的牌放回'
             : 'Tap to draw or slide and release. Tap a drawn card to return it.',
@@ -341,15 +349,13 @@ function renderDeck() {
   set(
     'status',
     !state.session
-      ? t().initial
+      ? tr('可直接抽牌，也可以先选主题和牌阵。|Draw now or choose a topic and spread first.')
       : state.revealed
         ? t().ai.hint
         : t().ready.replace('{n}', state.selected.length).replace('{total}', state.spread),
   );
 }
-async function begin() {
-  if (!cards.length || (state.session && !state.revealed)) return;
-  if (state.revealed) clearRound();
+function createSession() {
   state.session = {
     plan: state.plan,
     id: Date.now() + '-' + rand(100000),
@@ -360,10 +366,15 @@ async function begin() {
     offered: shuffled().map((id) => ({ id, rev: state.plan === 'yn' ? null : rand(2) === 1 })),
   };
   Cosmos.start();
-  const current = state.session;
   state.selected = [];
   state.revealed = false;
   state.saved = false;
+}
+async function begin() {
+  if (!cards.length || (state.session && !state.revealed)) return;
+  if (state.revealed) clearRound();
+  createSession();
+  const current = state.session;
   mixing = true;
   table.classList.add('mixing');
   renderControls();
@@ -405,7 +416,8 @@ async function begin() {
 function reset() {
   if (state.revealed && !state.saved && !confirm(t().resetConfirm)) return;
   clearRound();
-  $('question').focus();
+  if (window.innerWidth > 850) $('question').focus();
+  else $('drawTitle').scrollIntoView({block:'start'});
 }
 function clearRound() {
   clearTimeout(revealTimer);
@@ -435,7 +447,7 @@ function reveal() {
   set('toast', '');
   revealTimer = setTimeout(
     () => {
-      if (state.view === 'read' && !$('readingDialog').open && !$('aiCardDialog').open)
+      if (state.view === 'read' && !$('tour').open && !$('readingDialog').open && !$('aiCardDialog').open)
         $('results').scrollIntoView({
           behavior: reduceMotion.matches ? 'instant' : 'smooth',
           block: 'nearest',

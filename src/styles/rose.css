@@ -150,60 +150,67 @@ main .panel:not(dialog) {box-shadow:none;border-color:var(--line)}
  #readView aside.panel {background:none;border:none;padding:6px 0 12px;border-bottom:1px solid var(--line)}
 }
 
-/* The entire stack is a single draw target. */
-#quick {
-  text-align:center;
-  padding:clamp(16px,5svh,64px) 0 26px;
-  --card: min(42vw,25svh,196px);
+.tableTools {display:flex;justify-content:flex-end;align-items:center;gap:8px}
+.tableTools button,#toTable {
+  background:none;color:var(--gold);font:15px var(--serif);padding:9px 14px;border:0;min-height:42px;
 }
-#quickTitle {font:normal clamp(25px,3.2vw,40px)/1.35 var(--serif);margin:0 0 12px}
-#quick button,#backQuick {
-  background:none;border:0;color:var(--gold);font:16px var(--serif);
-  padding:12px 15px;min-height:44px;touch-action:manipulation;
+#tourStart {border:1px solid var(--line);border-radius:30px;background:var(--panel)}
+#toIntent,#toTable,#shuffle[hidden] {display:none}
+#readView #styles {margin-top:36px}
+#readView .layout {margin-top:10px}
+#readView #intent {scroll-margin-top:14px}
+@media(max-width:850px){
+  .tableTools {justify-content:space-between}
+  #toIntent,#toTable {display:block}
+  #toTable {margin:auto}
+  #readView .layout {display:flex;flex-direction:column;align-items:stretch}
+  #intent {order:2}
+  #readView .tabletop {min-height:0;padding-top:6px}
+  #readView .layout > div {width:100%}
+  #readView #drawTitle {scroll-margin-top:12px}
 }
-#quick #quickCard {
-  position:relative;display:block;margin:auto;width:min(100%,490px);
-  padding:clamp(24px,5svh,52px) 0 12px;opacity:1;
-  -webkit-tap-highlight-color:transparent;
+#cover {
+  position:fixed;inset:0;z-index:900;display:grid;place-content:center;justify-items:center;gap:42px;
+  background:radial-gradient(ellipse,var(--panel),var(--bg) 78%);
+  animation:coverOut .42s ease-in .94s both;
 }
-#quickCard:disabled {cursor:default}
-.quickStack {
-  position:relative;display:block;margin:auto;width:var(--card);aspect-ratio:18/31;
-  perspective:1000px;isolation:isolate;
+.coverCards {width:min(34vw,18svh,156px);aspect-ratio:18/31;position:relative}
+.coverCards i {
+  position:absolute;inset:0;border-radius:5%;background:var(--back-art) center/100% 100%;
+  box-shadow:0 8px 24px #35152442;animation:unfold .78s cubic-bezier(.2,.7,.2,1) both;
 }
-.quickStack::after,.quickStack::before,.quickBack,#quickFace,.quickFlip {
-  display:block;position:absolute;inset:0;border-radius:5%;
+.coverCards i:first-child {--turn:-19deg;--shift:-40%}
+.coverCards i:nth-child(2) {--turn:19deg;--shift:40%}
+.coverCards i:last-child {--turn:0deg;--shift:0%;top:-5%;bottom:5%}
+#cover em {font:italic clamp(40px,8vw,68px) Georgia,serif;letter-spacing:-.055em;color:var(--text)}
+@keyframes unfold {from{transform:translateY(24px) scale(.86);opacity:0}to{transform:translateX(var(--shift)) rotate(var(--turn))}}
+@keyframes coverOut {to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#cover {display:none}}
+html:has(#tour[open]) {overflow:hidden;scroll-behavior:auto}
+#tour[open] {
+  position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;
+  padding:0;overflow:hidden;background:transparent;border:0;box-shadow:none;border-radius:0;
 }
-.quickStack::after,.quickStack::before,.quickBack,#quickFace {
-  background:var(--back-art) center/100% 100%;
-  box-shadow:0 10px 24px #46132433,0 2px 5px #36132622;
+#tour::backdrop {background:transparent;backdrop-filter:none}
+#halo {
+  position:absolute;border-radius:16px;border:2px solid #fff2b9;pointer-events:none;
+  box-shadow:0 0 0 100vmax #180d21b8,0 0 22px 4px #ffce74aa,inset 0 0 15px #ffd69766;
 }
-.quickStack::after,.quickStack::before {
-  content:"";transform:translate(-36%,5%) rotate(-17deg) scale(.94);
-  transition:transform .42s,opacity .3s;z-index:-1;
+#tip {
+  position:absolute;width:min(342px,calc(100% - 28px));max-height:calc(100% - 24px);overflow:auto;
+  border-radius:18px;border:1px solid #e3ba83;background:var(--panel);color:var(--text);
+  padding:14px 22px 20px;text-align:left;box-shadow:0 16px 48px #19031545;
+  font-family:"Songti SC","STSong","Noto Serif CJK SC",Georgia,serif;
 }
-.quickStack::after {transform:translate(36%,5%) rotate(17deg) scale(.94)}
-.quickFlip {transform-style:preserve-3d;transition:transform .56s ease}
-.quickBack,#quickFace {backface-visibility:hidden;-webkit-backface-visibility:hidden}
-#quickFace {transform:rotateY(180deg);background:var(--panel);border-radius:5px;overflow:hidden}
-#quickFace img {height:100%;object-fit:contain}
-#quickHint {display:block;margin:calc(var(--card) * .24 + 20px) auto 0;letter-spacing:.07em}
-#quick [hidden] {display:none}
-#quick.flipped {padding-top:10px;--card:min(39vw,21svh,156px)}
-#quick.flipped #quickCard {padding-top:6px}
-.flipped .quickFlip {transform:rotateY(180deg)}
-.flipped .quickStack::before,.flipped .quickStack::after {transform:scale(.88);opacity:0}
-#quickInfo {max-width:490px;margin:0 auto}
-#quickWords {margin:4px auto;color:var(--gold);font-size:16px}
-#quickMeaning {margin:10px auto;line-height:1.7;font-size:16px;text-wrap:pretty}
-#quick #advancedLink {border-top:1px solid var(--line);margin-top:18px;font-size:15px;padding-top:18px}
-#quick.flipped #advancedLink {background:var(--back-ink);color:var(--panel);border-radius:30px;border:0;padding:12px 24px;margin-top:10px}
-#quick #quickSave {border-right:1px solid var(--line)}
-#backQuick {padding-left:0;margin-bottom:10px}
-@media(hover:hover) {
-  #quickCard:enabled:hover .quickFlip {transform:translateY(-9px)}
-  #advancedLink:hover,#backQuick:hover {text-decoration:underline}
-}
-@media(prefers-reduced-motion:reduce) {
-  .quickStack::before,.quickStack::after,.quickFlip {transition:none}
+#tip h2 {font-weight:500;line-height:1.35;font-family:inherit;font-size:24px;margin:5px 0;letter-spacing:.03em}
+#tip p {margin:8px 0 14px;font-family:inherit;line-height:1.65;font-size:16px;color:var(--muted)}
+.tipTop,.tipBottom {display:flex;align-items:center;justify-content:space-between}
+#progress {font:italic 16px Georgia;color:var(--gold);letter-spacing:.12em}
+#tour button {border:0;background:none;color:var(--gold);font:inherit;min-height:42px;padding:6px 0}
+#tour #tourNext {padding:9px 20px;border-radius:30px;background:var(--back-ink);color:var(--panel)}
+#tour #tourExit {font-size:14px}
+@media(max-height:520px){
+  #tip {padding:6px 16px}
+  #tip h2 {font-size:19px;margin:0}
+  #tip p {font-size:14px;margin:4px 0}
 }

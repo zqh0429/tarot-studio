@@ -14,6 +14,18 @@
     <link rel="stylesheet" href="./src/styles/daily.css" />
   </head>
   <body>
+    <div id="cover" aria-hidden="true">
+      <div class="coverCards"><i></i><i></i><i></i></div>
+      <em>Arcana</em>
+    </div>
+    <dialog id="tour" aria-labelledby="tourTitle" aria-describedby="tourText">
+      <div id="halo"></div>
+      <section id="tip">
+        <div class="tipTop"><span id="progress"></span><button id="tourExit"></button></div>
+        <div aria-live="polite"><h2 id="tourTitle"></h2><p id="tourText"></p></div>
+        <div class="tipBottom"><button id="tourPrev"></button><button id="tourNext"></button></div>
+      </section>
+    </dialog>
     <header>
       <div class="brand">
         Arcana
@@ -253,29 +265,12 @@
         </filter>
       </svg>
       <section id="readView">
-        <section id="quick" aria-labelledby="quickTitle">
-          <h1 id="quickTitle"></h1>
-          <button type="button" id="quickCard" disabled>
-            <span class="quickStack" aria-hidden="true">
-              <span class="quickFlip"><span class="quickBack"></span><span id="quickFace"></span></span>
-            </span>
-            <span id="quickHint"></span>
-          </button>
-          <div id="quickInfo" aria-live="polite" hidden>
-            <h2 id="quickName"></h2>
-            <p id="quickWords"></p>
-            <p id="quickMeaning"></p>
-            <button id="quickSave"></button>
-            <button id="quickAgain"></button>
-          </div>
-          <button id="advancedLink" aria-controls="advanced"></button>
-        </section>
-        <div id="advanced" hidden>
-        <button id="backQuick"></button>
-        <div id="styles"></div>
-        <div id="styleNote"></div>
+        <div class="tableTools">
+          <button id="toIntent"></button>
+          <button id="tourStart" disabled aria-haspopup="dialog"></button>
+        </div>
         <div class="layout">
-          <aside class="panel">
+          <aside class="panel" id="intent">
             <div class="step" id="step1"></div>
             <h2 id="intentTitle"></h2>
             <p class="sub" id="intentSub"></p>
@@ -287,6 +282,7 @@
             <button id="browse"></button>
             <div id="jointTools"></div>
             <button class="primary full" id="shuffle"></button>
+            <button id="toTable"></button>
             <div class="notice" id="privateNote"></div>
           </aside>
           <div>
@@ -322,7 +318,8 @@
             </section>
           </div>
         </div>
-        </div>
+        <div id="styles"></div>
+        <div id="styleNote"></div>
       </section>
       <section id="profileView" class="hidden">
         <div class="skyGrid">

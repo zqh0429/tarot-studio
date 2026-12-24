@@ -20,4 +20,4 @@ export const questions = {
 export const positions = plan => plans[plan].slice(3);
 export const spreadTitle = plan => plans[plan][0];
 export const spreadHint = plan => plans[plan][1];
-export const triangleDeal = [6, 13, 20];
+export { triangleDeal } from '../tarot/spreads.js';

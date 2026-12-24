@@ -56,23 +56,23 @@ a{color:var(--gold)}
   content:"";width:16px;height:16px;border-radius:50%;background:var(--sample)
 }
 #palette [aria-pressed=true]::before {outline:1px solid var(--text);outline-offset:4px}
-#deck .leaf .back {
+.deck .leaf .back {
   background:var(--back-art,linear-gradient(var(--back-ink),var(--back-ink))) center/100% 100%;border:0;
   box-shadow:-1px 1px 3px #24162d55
 }
-#deck .back::before,#deck .back::after {display:none}
-#deck .arc-hit:enabled {touch-action:none;-webkit-touch-callout:none}
-#deck .leaf.hot {
+.deck .back::before,.deck .back::after {display:none}
+.deck .arc-hit:enabled {touch-action:none;-webkit-touch-callout:none}
+.deck .leaf.hot {
   z-index:85;
   transform:var(--pose) translateY(-33%);
   transition-duration:150ms;
 }
-#deck .fanNumber {
+.deck .fanNumber {
   position:absolute;left:50%;top:0;z-index:91;pointer-events:none;
   width:var(--w);height:var(--h);margin-left:calc(var(--w) / -2);
   transform:var(--pose) translateY(-33%);
 }
-#deck .fanNumber::before {
+.deck .fanNumber::before {
   content:attr(data-number);position:absolute;left:8%;top:0;
   transform:translate(-25%,-95%);font:italic 17px Georgia;
   color:var(--text);background:var(--panel);border-radius:12px;padding:2px 6px;
@@ -85,12 +85,12 @@ main .hero .starline {display:none}
 main .panel:not(dialog) {box-shadow:none;border-color:var(--line)}
 #readView .layout {align-items:start;gap:clamp(18px,3vw,44px)}
 #readView aside.panel {padding:18px 20px;background:color-mix(in srgb,var(--panel) 58%,transparent)}
-#readView .tabletop,#guideView .guide {border:0;background:none;padding:16px 0}
+:is(#readView,#pairView) .tabletop,#guideView .guide {border:0;background:none;padding:16px 0}
 #readView h2 {font-size:clamp(20px,2vw,27px);margin:8px 0}
-#readView .sub {font-size:14px;line-height:1.5;margin:6px 0 14px}
+:is(#readView,#pairView) .sub {font-size:14px;line-height:1.5;margin:6px 0 14px}
 #readView .field {font-size:14px;margin-top:14px}
 #readView #question {min-height:64px;height:72px}
-#readView .touchConfirm:not([hidden]) {
+:is(#readView,#pairView) .touchConfirm:not([hidden]) {
  display:block;margin:0 auto 8px;padding:10px 18px;min-height:44px;
  font-size:14px;color:var(--panel);background:var(--back-ink);border:0;border-radius:24px
 }
@@ -130,8 +130,8 @@ main .panel:not(dialog) {box-shadow:none;border-color:var(--line)}
 }
 .choiceRow {display:grid;place-items:center;min-height:46px}
 .choiceRow > * {grid-area:1/1}
-.choiceRow:has(.touchConfirm:not([hidden])) #spreadName {visibility:hidden}
-#readView .choiceRow .touchConfirm:not([hidden]) {margin:0}
+.choiceRow:has(.touchConfirm:not([hidden])) .spreadName {visibility:hidden}
+:is(#readView,#pairView) .choiceRow .touchConfirm:not([hidden]) {margin:0}
 @media(max-width:740px){
  header {position:relative;justify-content:flex-start;gap:5px}
  header .nav #palette {position:absolute;right:54px;top:17px}
@@ -157,7 +157,7 @@ main .panel:not(dialog) {box-shadow:none;border-color:var(--line)}
   #toTable {margin:auto}
   #readView .layout {display:flex;flex-direction:column;align-items:stretch}
   #intent {order:2}
-  #readView .tabletop {min-height:0;padding-top:6px}
+  :is(#readView,#pairView) .tabletop {min-height:0;padding-top:6px}
   #readView .layout > div {width:100%}
   #readView #drawTitle {scroll-margin-top:12px}
 }
@@ -209,7 +209,7 @@ html:has(#tour[open]) {overflow:hidden;scroll-behavior:auto}
 
 /* The intention column shares the paper and type of the reading table. */
 :root:lang(zh) {--serif:Baskerville,"Times New Roman","Songti SC",STSong,"Noto Serif CJK SC","Source Han Serif SC",SimSun,serif}
-:lang(zh) #readView :is(.step,.sub,.field,.notice,.chip,button,select,option,textarea,#plan,#spreadName,.status,.legend),
+:lang(zh) #readView :is(.step,.sub,.field,.notice,.chip,button,select,option,textarea,#plan,.spreadName,.status,.legend),
 :lang(zh) #readView {font-family:var(--serif)}
 #readView #intent {
   border:0;border-radius:0;background:none;box-shadow:none;padding:16px 0 22px;
@@ -260,10 +260,10 @@ body>header {justify-content:flex-start;gap:12px;padding-block:10px}
 #siteMenu {width:100%;position:relative}
 body>header #siteMenu :is(#palette,#lang){position:static}
 .roundTools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px auto 6px;max-width:520px}
-#readView .roundTools button{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;font:600 16px var(--serif);margin:0;padding:8px 5px;gap:10px}
-#readView #shuffle{background:var(--back-ink);color:var(--panel)}
-#readView #shuffle:before{content:"";width:17px;height:28px;border-radius:2px;background:var(--back-art) center/cover;box-shadow:2px 1px var(--foil),4px 2px var(--back-ink),5px 3px var(--foil);transform:rotate(-10deg)}
-#readView #reset{border:1px solid var(--gold);background:var(--panel);color:var(--gold)}
+:is(#readView,#pairView) .roundTools button{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;font:600 16px var(--serif);margin:0;padding:8px 5px;gap:10px}
+:is(#readView,#pairView) .shuffle{background:var(--back-ink);color:var(--panel)}
+:is(#readView,#pairView) .shuffle:before{content:"";width:17px;height:28px;border-radius:2px;background:var(--back-art) center/cover;box-shadow:2px 1px var(--foil),4px 2px var(--back-ink),5px 3px var(--foil);transform:rotate(-10deg)}
+:is(#readView,#pairView) .reset{border:1px solid var(--gold);background:var(--panel);color:var(--gold)}
 @media(max-width:850px){
  #readView #intent{order:-1}
  #readView :is(#toIntent,#toTable,#intentSub,#privateNote,#step1,#step2,#drawTitle){display:none}
@@ -274,15 +274,15 @@ body>header #siteMenu :is(#palette,#lang){position:static}
  #readView .field{margin:6px 0}
  #readView #topics{gap:5px}
  #topics button.chip{font-size:14px;padding:6px 8px}
- #readView .roundTools button{font-size:14px}
+ :is(#readView,#pairView) .roundTools button{font-size:14px}
  #readView #plan{margin:4px 0}
  #readView #jointTools{margin:4px 0}
  #readView #browse{margin:4px 0}
  #readView .layout{margin-top:0}
 }
-#deck .miniPile {position:absolute;z-index:96;left:50%;transform:translateX(-50%);width:64px;height:46px;padding:0;border:none;background:none}
-#deck .miniPile:before {content:'';display:block;margin:auto;width:46px;height:27px;background:var(--back-art) center/100% 100%;box-shadow:0 2px var(--foil),0 4px var(--back-ink),0 6px var(--foil),0 8px var(--back-ink);border-radius:3px}
-#deck .miniPile:hover:before{transform:translateY(-3px)}
+.deck .miniPile {position:absolute;z-index:96;left:50%;transform:translateX(-50%);width:64px;height:46px;padding:0;border:none;background:none}
+.deck .miniPile:before {content:'';display:block;margin:auto;width:46px;height:27px;background:var(--back-art) center/100% 100%;box-shadow:0 2px var(--foil),0 4px var(--back-ink),0 6px var(--foil),0 8px var(--back-ink);border-radius:3px}
+.deck .miniPile:hover:before{transform:translateY(-3px)}
 @media(max-width:850px){
  #readView .tableTools{height:0;position:relative;z-index:2}
  #readView #tourStart{position:absolute;right:0;top:0;min-height:32px;padding:6px 10px;font-size:13px}
@@ -294,9 +294,9 @@ body>header #siteMenu :is(#palette,#lang){position:static}
  #readView #intent #jointTools{margin:0;border:0;padding:0;display:flex;justify-content:flex-end}
  #readView #intent #jointTools button.ghost{font-size:13px}
  #readView .layout{gap:4px}
- #readView #drawSub {margin:2px 0}
- #readView .choiceRow{min-height:32px}
- #readView #deck {margin:0 auto}
+ :is(#readView,#pairView) .drawSub {margin:2px 0}
+ :is(#readView,#pairView) .choiceRow{min-height:32px}
+ :is(#readView,#pairView) .deck {margin:0 auto}
  #readView #intent{display:flow-root}
 }
 #menuToggle{user-select:none;-webkit-user-select:none;touch-action:manipulation}

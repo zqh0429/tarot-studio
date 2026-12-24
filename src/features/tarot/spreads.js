@@ -1,5 +1,6 @@
 // Positions use horizontal offsets from centre and vertical rows from the top.
 const line = (n) => Array.from({ length: n }, (_, i) => [i - (n - 1) / 2, 0]);
+export const triangleDeal = [6, 13, 20];
 const plans = {
   one: ['单张指引|One card', '聚焦眼前的一件事|Focus on one question', line(1), '指引|Guidance'],
   three: [

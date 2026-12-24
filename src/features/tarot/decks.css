@@ -7,12 +7,12 @@
 .faceArt.inverted {
   transform: rotate(180deg);
 }
-#deck .front {
+.deck .front {
   padding: 0;
   background: var(--panel);
   overflow: hidden;
 }
-#deck .front img {
+.deck .front img {
   height: 100%;
   object-fit: contain;
 }

@@ -307,10 +307,10 @@ body:has(#wideDraw[open]) {overflow:hidden}
 .tiltIcon em{animation:turnArrow 2.6s ease-in-out infinite}
 @keyframes turnPhone{0%,15%,100%{transform:rotate(0)}55%,80%{transform:rotate(90deg)}}
 @keyframes turnArrow{0%,100%{opacity:.45;transform:rotate(-40deg)}55%,80%{opacity:1;transform:rotate(50deg)}}
-#wideDraw i.raised,#deck .leaf.hot{animation:arcHover 1.6s ease-in-out infinite alternate}
+#wideDraw i.raised,.deck .leaf.hot{animation:arcHover 1.6s ease-in-out infinite alternate}
 @keyframes arcHover{to{translate:0 -4px}}
 }
-#deck .hot .back{box-shadow:0 0 15px #efb353ab,0 10px 16px #38132350}
+.deck .hot .back{box-shadow:0 0 15px #efb353ab,0 10px 16px #38132350}
 
 .readingActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0 12px}
 .readingActions :is(#shareSpread,#save){margin:0;min-width:0;padding:11px 5px;line-height:1.35;font-size:clamp(14px,3.8vw,17px)}

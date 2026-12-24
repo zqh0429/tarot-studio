@@ -14,7 +14,9 @@ import { ArcanaAI } from './features/tarot/reading-ai.js';
 import { renderResults, synthesis } from './features/tarot/results.js';
 import { renderControls, begin, renderDeck, reset, reveal, save } from './features/tarot/table.js';
 
-const views = ['read', 'answers', 'guide', 'daily', 'sky', 'journal', 'profile'];
+import { Pair } from './features/pair/pair.js';
+
+const views = ['read', 'pair', 'answers', 'guide', 'daily', 'sky', 'journal', 'profile'];
 
 import { drawStyles } from './features/tarot/decks.js';
 import { labelPalette } from './theme.js';
@@ -93,10 +95,12 @@ function renderLabels() {
   if (state.view === 'journal') renderJournal();
 }
 function heading() {
-  const readingBook = state.view === 'answers';
+  const readingBook = state.view === 'answers' || state.view === 'pair';
+  set('pairNav', tr('双人合盘|Paired tarot'));
+  if (state.view === 'pair') Pair.render();
   document.querySelector('.hero').classList.toggle('hidden', readingBook || state.view === 'daily' || state.view === 'read');
   $('footer').classList.toggle('hidden', readingBook || state.view === 'daily');
-  if (readingBook) AnswerBook.load();
+  if (state.view === 'answers') AnswerBook.load();
   AnswerBook.render();
 
   const guide = state.view === 'guide';
@@ -136,7 +140,9 @@ $('birthPanel').querySelector('summary').onclick = event => {
 function navigate(v, next = 'archive') {
   if (v === 'profile') $('birthPanel').open = next === 'birth' || !compactProfile.matches;
   menu(false);
+  if (state.view === 'pair' && v !== 'pair') Pair.leave();
   state.view = v;
+  if (v === 'pair') Pair.open(next === 'link' ? location.hash.slice(6) : '');
   heading();
   syncNavigation(v);
   if (v === 'daily') renderDaily();
@@ -175,7 +181,14 @@ Cosmos.init({ navigate, renderResults, cancelReading: () => { ArcanaAI.cancel();
 loadDeck()
   .then(() => {
     renderLabels();
-    suggestRotation(lang==="en");
+    $('pairNav').disabled = false;
+    const route = () => {
+      if (/^#pair(?:\/|$)/.test(location.hash)) navigate('pair', 'link');
+      else if (state.view === 'pair') navigate('read');
+    };
+    window.addEventListener('hashchange', route);
+    route();
+    if (state.view !== 'pair') suggestRotation(lang==="en");
     Weave.load(renderResults);
     Reasoning.load(renderResults);
     for (const id of ['guideNav', 'dailyNav', 'journalNav', 'skyNav', 'profileNav', 'lang', 'tourStart'])

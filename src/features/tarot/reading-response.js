@@ -21,7 +21,7 @@ function repairJSON(source) {
   return output;
 }
 
-function parseJSON(content) {
+export function parseJSON(content) {
   if (typeof content !== 'string' || !content.trim()) throw Error('EMPTY_RESPONSE');
   try {
     return JSON.parse(content);

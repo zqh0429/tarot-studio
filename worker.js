@@ -1,5 +1,8 @@
 import { batchMessages, readingBatches } from './server/reading-batches.js';
 import { parseReading } from './src/features/tarot/reading-response.js';
+import { handlePair } from './server/pair-api.js';
+import { pairMessages, parsePair } from './server/pair-reading.js';
+export { PairRoom } from './server/pair-room.js';
 
 const model = 'deepseek-v4.1-flash-1214';
 const endpoint = 'https://wochovy.cc/v1/chat/completions';
@@ -29,11 +32,11 @@ function valid(data) {
       nonempty(c.card) && nonempty(c.orientation));
 }
 
-async function readInput(request) {
+async function readInput(request, limit = 98304) {
   if (request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json' ||
       !request.body) return null;
   const reader = request.body.getReader();
-  const bytes = new Uint8Array(98304);
+  const bytes = new Uint8Array(limit);
   let size = 0;
   for (;;) {
     const { value, done } = await reader.read();
@@ -45,8 +48,7 @@ async function readInput(request) {
     bytes.set(value, size);
     size += value.length;
   }
-  const data = JSON.parse(new TextDecoder().decode(bytes.subarray(0, size)));
-  return valid(data) ? data : null;
+  return JSON.parse(new TextDecoder().decode(bytes.subarray(0, size)));
 }
 
 async function rejectsJSONMode(response) {
@@ -55,7 +57,7 @@ async function rejectsJSONMode(response) {
   return /response[_ -]?format|json[_ -]?(?:mode|object)/i.test(detail);
 }
 
-async function complete(data, key, clientSignal) {
+async function complete(data, key, clientSignal, pair = false) {
   const started = Date.now();
   const controller = new AbortController();
   const { signal } = controller;
@@ -80,7 +82,7 @@ async function complete(data, key, clientSignal) {
     for (let index = 0; index < batches.length;) {
       if (clientSignal?.aborted || signal.aborted) return fail(504, 'TIMEOUT');
       const batch = batches[index];
-      payload.messages = batchMessages(data, batch, summary);
+      payload.messages = pair ? pairMessages(data) : batchMessages(data, batch, summary);
       stage = 'fetch';
       const response = await fetch(endpoint, {
         method: 'POST', redirect: 'manual', signal, headers, body: JSON.stringify(payload)
@@ -101,7 +103,7 @@ async function complete(data, key, clientSignal) {
       try {
         const choice = (await response.json())?.choices?.[0];
         if (choice?.finish_reason === 'length') {
-          if (!retryAvailable || batches.length > 1 || data.cards.length < 2) return diagnostic('LENGTH', 502);
+          if (pair || !retryAvailable || batches.length > 1 || data.cards.length < 2) return diagnostic('LENGTH', 502);
           retryAvailable = false;
           batches = readingBatches(data.cards.length, true);
           clearTimeout(timer);
@@ -109,6 +111,7 @@ async function complete(data, key, clientSignal) {
           continue;
         }
         stage = 'validate';
+        if (pair) return reply(200, parsePair(choice?.message?.content, data));
         const cards = data.cards.slice(batch.start, batch.end);
         const { card_readings, ...overview } = parseReading(choice?.message?.content,
           { ...data, cards }, { detailsOnly: index > 0 });
@@ -143,6 +146,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+    if (url.pathname.startsWith('/api/pair/')) return handlePair(request, env, readInput, complete);
     if (url.pathname !== '/api/reading') return fail(404, 'NOT_FOUND');
     const key = env.WOCHOVY_API_KEY?.trim();
     const access = env.READING_ACCESS_CODE?.trim();
@@ -155,7 +159,7 @@ export default {
     if (!result.success) return fail(429, 'RATE');
     if (access && request.headers.get('X-Reading-Code') !== access) return fail(403, 'ACCESS_REQUIRED');
     const data = await readInput(request).catch(() => null);
-    if (!data) return fail(400, 'BAD_INPUT');
+    if (!valid(data)) return fail(400, 'BAD_INPUT');
     return complete(data, key, request.signal);
   }
 };

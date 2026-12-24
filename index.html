@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="./src/features/answers/answers.css" />
     <link rel="stylesheet" href="./src/styles/rose.css" />
     <link rel="stylesheet" href="./src/styles/daily.css" />
+    <link rel="stylesheet" href="./src/features/pair/pair.css" />
   </head>
   <body>
     <div id="cover" aria-hidden="true">
@@ -32,6 +33,7 @@
       <button class="brand" id="menuToggle" aria-expanded="false" aria-controls="siteMenu">Arcana <span aria-hidden="true">☰</span></button>
       <nav id="siteMenu" hidden class="nav" aria-label="Navigation">
         <button class="ghost active" id="readNav"></button>
+        <button class="ghost" id="pairNav" disabled></button>
         <button class="ghost" id="answersNav">Book of Answers</button>
         <button class="ghost" id="guideNav" disabled>Tarot guide</button>
         <button class="ghost" id="dailyNav"></button>
@@ -84,6 +86,7 @@
         <div id="largeArt"></div>
         <button id="artCaption"></button>
       </dialog>
+      <section id="pairView" class="hidden" aria-labelledby="pairNav"></section>
       <section id="answersView" class="hidden" aria-labelledby="answersNav">
         <div class="bookbar">
           <button id="bookHome">

@@ -1,0 +1,32 @@
+#pairView { max-width: 780px; margin: 24px auto 60px; text-align: center; overflow-wrap: anywhere; }
+#pairView .panel { padding: clamp(16px, 4vw, 42px); }
+#pairView h2, #pairView h3, #pairView h4 { font-family: var(--serif); color: var(--gold); line-height: 1.55; margin: 18px 0 12px; }
+#pairView h3 { font-size: clamp(19px, 3vw, 25px); }
+#pairView h4 { font-size: 18px; }
+#pairView p { color: var(--text); line-height: 1.85; margin: 14px 0; }
+#pairView .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 20px 0; }
+#pairView .pairFields, .pairFaces { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; margin: 20px auto; }
+#pairView label { text-align: left; color: var(--muted); }
+#pairView select, #pairView input { display: block; width: 100%; min-width: 0; margin: 8px 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); font: inherit; }
+#pairView summary { cursor: pointer; margin: 18px auto; color: var(--muted); }
+#pairView .pairNotice { padding: 16px; border-radius: 14px; background: var(--wash); border: 1px solid var(--line); }
+#pairView .pairHistory { display: block; width: 100%; white-space: normal; margin: 8px 0; line-height: 1.6; }
+.pairSlots, .pairDeck { display: flex; justify-content: center; gap: 12px; margin: 24px auto; color: var(--gold); }
+.pairSlots > div { flex: 0 1 100px; }
+#pairView .pairBack { display: grid; place-items: center; width: 100%; aspect-ratio: 3/5; margin: 0 auto 10px; border: 1px dashed var(--line); border-radius: 9px; color: var(--gold); font: 24px var(--serif); }
+#pairView .pairBack.picked, #pairView button.pairBack { border: 4px double var(--gold); background: radial-gradient(ellipse at center, var(--wash), transparent 66%),var(--panel); color: var(--gold); }
+#pairView .pairDeck { overflow-x: auto; justify-content: flex-start; gap: 0; padding: 10px 4px; }
+#pairView button.pairBack { flex: 0 0 65px; margin: 0 -24px 0 0; padding: 0 21px 0 0; cursor: pointer; }
+#pairView button.pairBack:last-of-type { margin-right: 0; }
+#pairView button.pairBack[hidden] { display: none; }
+#pairView button.pairBack:not(:disabled):hover { transform: translateY(-8px); }
+#pairView article { border-top: 1px solid var(--line); margin-top: 18px; }
+#pairView article p, #pairView h4 + p { text-align: start; }
+.pairFaces img { max-width: 138px; margin: 0 auto 10px; }
+#pairView .pairPoster { width: min(100%, 330px); display: block; margin: 20px auto; border-radius: 12px; }
+#pairView [role=status] { position: sticky; bottom: 8px; background: var(--panel); border-radius: 12px; color: var(--gold); }
+#pairView [role=status]:not(:empty) { padding: 12px; border: 1px solid var(--line); }
+@media (max-width: 580px) {
+  #pairView .pairFields { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  #pairView .pairSlots { font-size: 14px; }
+}

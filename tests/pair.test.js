@@ -1,0 +1,174 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import worker, { PairRoom } from '../worker.js';
+import { questions, spreads, positions } from '../src/features/pair/catalog.js';
+
+const origin = 'https://example.org';
+const form = {mode:'private',question:'needs',plan:'three',language:'zh',selected:[7,11,53]};
+const limiter = {limit:async () => ({success:true})};
+function platform() {
+  const rooms = new Map();
+  function get(name) {
+    if (rooms.has(name)) return rooms.get(name);
+    const db = new Map();
+    const storage = {
+      get:key => structuredClone(db.get(key)),
+      put:(key,value) => {
+        for (const [k,v] of Object.entries(typeof key === 'string' ? {[key]:value} : key)) db.set(k,structuredClone(v));
+      },
+      delete:keys => keys.forEach(k => db.delete(k)), deleteAll:() => db.clear(), setAlarm:() => {},
+    };
+    let queue = Promise.resolve();
+    const room = new PairRoom({storage,blockConcurrencyWhile:fn => queue = queue.then(fn)},env);
+    const stub = {fetch:(url,options) => room.fetch(new Request(url,options)),alarm:() => room.alarm()};
+    rooms.set(name,stub);
+    return stub;
+  }
+  const env = {PAIR_ROOMS:{get,idFromName:id => id},PAIR_LIMIT:limiter,READING_LIMIT:limiter,WOCHOVY_API_KEY:'test-only'};
+  async function client() {
+    let cookie = '';
+    async function call(action,data={},expected=200,headers={}) {
+      const request = new Request(`${origin}/api/pair/${action}`,{
+        method:'POST',headers:{'Content-Type':'application/json',Origin:origin,Cookie:cookie,...headers},body:JSON.stringify(data),
+      });
+      const res = await worker.fetch(request,env);
+      assert.equal(res.status,expected,action);
+      assert.equal(res.headers.get('cache-control'),'no-store');
+      const next = res.headers.get('Set-Cookie');
+      if (next) {
+        assert.match(next,/HttpOnly; SameSite=Lax; Path=\/api\/pair; .*Secure/);
+        cookie = next.split(';')[0];
+      }
+      return res.json();
+    }
+    await call('session');
+    return call;
+  }
+  return {client,env,get};
+}
+
+test('pairs require a registered host, allow only presets, validate every draw and preserve the host across devices',async () => {
+  const {client} = platform(), a = await client(), b = await client();
+  await a('create',form,403);
+  await a('register',{},403,{Origin:'https://other.example.org'});
+  const {code} = await a('register');
+  for (const invalid of [{question:'custom'},{plan:'yn'},{selected:[3,3,5]},{selected:[0,3,78]},{plan:'triangle'}]) {
+    await a('create',{...form,...invalid},400);
+  }
+  for (const [,plan] of Object.values(questions)) assert.ok(spreads.includes(plan));
+  for (const plan of spreads) {
+    const selected = plan === 'triangle' ? [6,13,20] : form.selected.slice(0,positions(plan).length);
+    const {id,results} = await a('create',{...form,plan,selected});
+    assert.deepEqual(results,[]);
+    await a('join',{id,selected},403);
+    const pair = (await b('join',{id,selected,plan:'yn',question:'override'})).results[0];
+    for (const cards of [pair.a,pair.b]) {
+      assert.equal(new Set(cards.map(c => c.id)).size,selected.length);
+      assert.ok(cards.every(c => c.id < (plan === 'triangle' ? 22 : 78)));
+    }
+  }
+  const device = await client();
+  await device('login',{code:'bad'},403);
+  const session = await device('login',{code});
+  assert.equal(session.history.length,5);
+  assert.equal(session.code,undefined);
+  assert.equal((await device('room',{id:session.history[0].id})).owner,true);
+  await device('logout');
+  await device('create',form,403);
+});
+
+test('preview never consumes an exclusive link, concurrent confirmations only reveal to one guest',async () => {
+  const {client} = platform(), [a,b,c] = await Promise.all([client(),client(),client()]);
+  await a('register');
+  const {id} = await a('create',form);
+  const preview = await b('room',{id});
+  assert.deepEqual(preview.results,[]);
+  assert.equal(preview.closed,false);
+  assert.equal(preview.a,undefined);
+  assert.match((await a('poster',{id})).qr,/^data:image\/gif;base64,/);
+  const join = {id,selected:form.selected};
+  await b('join',{id,selected:[0]},400);
+  const joined = await Promise.all([b('join',join),c('join',join,409)]);
+  assert.deepEqual((await a('room',{id})).results,joined[0].results);
+  assert.deepEqual(await b('join',join),joined[0]);
+  assert.deepEqual((await c('room',{id})).results,[]);
+  await a('cancel',{id},409);
+});
+
+test('open pairs stay isolated until guests share; upgrading a guest preserves their result',async () => {
+  const {client} = platform(), a = await client(), b = await client(), c = await client();
+  await a('register');
+  const {id} = await a('create',{...form,mode:'open'});
+  const join = {id,selected:form.selected};
+  const one = (await b('join',join)).results[0], two = (await c('join',join)).results[0];
+  assert.deepEqual(one.a,two.a);
+  const host = await a('room',{id});
+  assert.equal(host.count,2);
+  assert.deepEqual(host.results,[]);
+  const data = {id,result:one.id};
+  await a('read',data,404);
+  await c('share',data,404);
+  await c('read',data,404);
+  await c('finish',data,404);
+  await b('register');
+  const shared = await b('share',data);
+  assert.deepEqual((await a('room',{id})).results,shared.results);
+  assert.deepEqual((await c('room',{id})).results,[two]);
+});
+
+test('AI uses paired positions, releases a failed claim, deduplicates simultaneous requests and caches one answer',async t => {
+  const {client,env} = platform(), a = await client(), b = await client();
+  await a('register');
+  const {id} = await a('create',form);
+  const data = {id,result:(await b('join',{id,selected:form.selected})).results[0].id};
+  env.READING_ACCESS_CODE = 'required';
+  await b('read',data,403);
+  delete env.READING_ACCESS_CODE;
+  const started = Promise.withResolvers(), allow = Promise.withResolvers();
+  let calls = 0;
+  const spy = t.mock.method(globalThis,'fetch',async (_,options) => {
+    calls++;
+    const messages = JSON.parse(options.body).messages;
+    const input = JSON.parse(messages[1].content);
+    const content = {conclusion:'结论',overview:'概述',blind_spot:'盲点',advice:'建议',discussion:'问题',
+      comparisons:input.cards.map(({position}) => ({position,comparison:'对照'}))};
+    if (calls <= 2) content.comparisons.reverse();
+    else { started.resolve(input); await allow.promise; }
+    return Response.json({choices:[{message:{content:JSON.stringify(content)}}]});
+  });
+  await a('read',data,502);
+  const result = b('read',data);
+  const input = await started.promise;
+  assert.equal(input.question,'我们各自最希望对方理解什么？');
+  assert.ok(input.cards.every(row => row.A.card && row.B.card && row.position));
+  assert.equal(JSON.stringify(input).includes(id),false);
+  assert.equal((await a('read',data)).results[0].busy,true);
+  allow.resolve();
+  const reading = (await result).results[0].reading;
+  assert.equal(reading.comparisons[0].position,'现状');
+  assert.deepEqual((await a('read',data)).results[0].reading,reading);
+  assert.equal(spy.mock.callCount(),3);
+});
+
+test('cancelled, expired and completed invitations have separate lifetimes',async t => {
+  const {client,get} = platform(), a = await client(), b = await client();
+  await a('register');
+  const cancelled = await a('create',form);
+  await b('cancel',{id:cancelled.id},409);
+  await a('cancel',{id:cancelled.id});
+  assert.deepEqual((await a('session')).history,[]);
+  const {id} = await a('create',{...form,mode:'open'});
+  const pending = await a('create',form);
+  const {results} = await b('join',{id,selected:form.selected});
+  const now = Date.now();
+  const clock = t.mock.method(Date,'now',() => now+4*86400000);
+  await b('room',{id:pending.id},404);
+  await get('room:'+pending.id).alarm();
+  assert.deepEqual((await a('session')).history.map(r => r.id),[id]);
+  assert.deepEqual((await b('room',{id})).results,results);
+  const other = await client();
+  await other('join',{id,selected:form.selected},409);
+  clock.mock.mockImplementation(() => now+8*86400000);
+  await get('room:'+id).alarm();
+  await b('room',{id},404);
+});

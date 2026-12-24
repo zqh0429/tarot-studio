@@ -28,6 +28,7 @@ const decks = [
   },
 ];
 let deckStyle = decks.find((d) => d.id === get('deckStyle', 'classic')) || decks[0];
+let stylesRenderedKey = '';
 function faceArt(p, full = false, style = deckStyle, sample = false) {
   const c = cards[p.id];
   const path = sample ? 'art/sample-' : full ? 'art/' : 'art/thumb/';
@@ -39,6 +40,9 @@ function portrait(p) {
 function drawStyles() {
   if (!cards.length) return;
   document.body.dataset.deck = deckStyle.id;
+  const key = `${tr('zh|en')}/${deckStyle.id}`;
+  if (stylesRenderedKey === key) return;
+  stylesRenderedKey = key;
   $('styles').innerHTML = decks
     .map(
       (d) =>

@@ -1,0 +1,462 @@
+/* Alphonse Mucha Art Nouveau × Medieval Illuminated Manuscript styling.
+ * Pure CSS + tiny inline SVG geometry so every ornament costs zero extra requests
+ * and stays GPU-composited at 60fps across all three themes (Rose / Blue / Sand). */
+
+:root {
+  --gilt: #b4854c;
+  --gilt-soft: #b4854c66;
+  --gilt-glow: #e8c78a44;
+  --vellum-edge: #6f354814;
+  --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+}
+:root[data-tone="blue"] {
+  --gilt: #9c8656;
+  --gilt-soft: #8d7c5866;
+  --gilt-glow: #c8ddef48;
+  --vellum-edge: #1c355314;
+}
+:root[data-tone="sand"] {
+  --gilt: #a97631;
+  --gilt-soft: #a976316e;
+  --gilt-glow: #f5ce8a52;
+  --vellum-edge: #5c331818;
+}
+
+/* Warm parchment atmospheric backdrop + subtle Mucha aureole crown */
+body {
+  background:
+    radial-gradient(ellipse 76% 42% at 50% -6%, color-mix(in srgb, var(--panel) 84%, transparent), transparent 72%),
+    radial-gradient(ellipse 68% 55% at 14% 12%, color-mix(in srgb, var(--gilt-glow) 60%, transparent), transparent 64%),
+    radial-gradient(ellipse 95% 95% at 50% 50%, transparent 56%, var(--vellum-edge) 100%),
+    var(--bg);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Smooth, GPU-only micro-transitions across interactive controls */
+button,
+.ghost,
+.chip,
+.primary,
+.nav button.ghost {
+  transition:
+    transform 0.2s var(--ease-silk),
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+/* Classical double-hairline header with subtle centered diamond filigree */
+body > header {
+  position: relative;
+  border-bottom: 1px solid var(--gilt-soft);
+}
+body > header::after {
+  content: "";
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: -4px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line) 20%, var(--gilt-soft) 50%, var(--line) 80%, transparent);
+  pointer-events: none;
+}
+.brand {
+  letter-spacing: -0.04em;
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--panel) 90%, transparent);
+}
+.nav button.ghost {
+  position: relative;
+  letter-spacing: 0.08em;
+}
+.nav button.ghost.active::after {
+  content: "✦";
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  transform: translateX(-50%);
+  font-size: 8px;
+  line-height: 1;
+  color: var(--gilt);
+  pointer-events: none;
+}
+
+/* Opening cover: Mucha celestial halo framing the unfolding cards */
+#cover {
+  background:
+    radial-gradient(circle 220px at 50% 45%, color-mix(in srgb, var(--gilt-glow) 75%, transparent), transparent 72%),
+    radial-gradient(ellipse, var(--panel), var(--bg) 78%);
+  animation: coverOut 0.24s ease-in 0.34s both;
+}
+#cover::before,
+#cover::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+#cover::before {
+  width: min(74vw, 310px);
+  aspect-ratio: 1;
+  border: 1px solid var(--gilt-soft);
+  box-shadow: 0 0 0 10px color-mix(in srgb, var(--gilt) 8%, transparent);
+}
+#cover::after {
+  width: min(64vw, 266px);
+  aspect-ratio: 1;
+  border: 1px dashed var(--gilt-soft);
+  opacity: 0.72;
+}
+#cover em {
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 16px color-mix(in srgb, var(--gilt) 24%, transparent);
+}
+#cover.gone {
+  display: none;
+}
+
+/* Illuminated section hero with delicate filigree divider */
+main .hero {
+  position: relative;
+}
+main .hero .starline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 8px auto 10px;
+  max-width: 240px;
+  font-size: 12px;
+  letter-spacing: 0.35em;
+  color: var(--gilt);
+}
+main .hero .starline::before,
+main .hero .starline::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gilt-soft), transparent);
+}
+.eyebrow {
+  color: var(--gilt);
+  letter-spacing: 0.26em;
+}
+
+/* Gentle folio page-turn entrance on view reveal */
+@media (prefers-reduced-motion: no-preference) {
+  main > section:not(.hidden) {
+    animation: folioIn 0.24s var(--ease-silk) both;
+  }
+  @keyframes folioIn {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* Mucha aureole & illuminated manuscript border on major panels */
+#results,
+#journalView,
+#skyView,
+#pairView .panel,
+#dailyResult,
+#guideView .guide {
+  position: relative;
+  border: 1px solid var(--gilt-soft);
+  outline: 1px solid color-mix(in srgb, var(--gilt) 24%, transparent);
+  outline-offset: -7px;
+  border-radius: 12px;
+  box-shadow:
+    0 14px 36px var(--vellum-edge),
+    inset 0 1px 0 color-mix(in srgb, var(--panel) 95%, transparent);
+}
+
+/* Subtle Art Nouveau botanical corner filigree (inline SVG, zero network requests) */
+#results::before,
+#results::after,
+#skyView::before,
+#skyView::after,
+#pairView .panel::before,
+#pairView .panel::after,
+#journalView::before,
+#journalView::after {
+  content: "";
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  pointer-events: none;
+  opacity: 0.52;
+  background: center / contain no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none'%3E%3Cpath d='M3 33V13C3 7.5 7.5 3 13 3h20' stroke='%23b4854c' stroke-width='1.1'/%3E%3Cpath d='M8 28V15c0-3.9 3.1-7 7-7h13' stroke='%23b4854c' stroke-width='.7' stroke-opacity='.7'/%3E%3Cpath d='M10 10c1 2.2 2.2 3.4 4.4 4.4-2.2 1-3.4 2.2-4.4 4.4-1-2.2-2.2-3.4-4.4-4.4 2.2-1 3.4-2.2 4.4-4.4Z' fill='%23b4854c' fill-opacity='.75'/%3E%3C/svg%3E");
+}
+#results::before,
+#skyView::before,
+#pairView .panel::before,
+#journalView::before {
+  top: 10px;
+  left: 10px;
+}
+#results::after,
+#skyView::after,
+#pairView .panel::after,
+#journalView::after {
+  top: 10px;
+  right: 10px;
+  transform: scaleX(-1);
+}
+
+/* Tarot table: Mucha double-ring celestial aureole behind the card fan */
+:is(#readView, #pairView) .tabletop {
+  contain: layout style;
+}
+:is(#readView, #pairView) .tabletop::before {
+  width: min(82vw, 372px);
+  height: min(82vw, 372px);
+  border: 1px solid var(--gilt-soft);
+  box-shadow:
+    0 0 0 10px color-mix(in srgb, var(--gilt) 6%, transparent),
+    0 0 0 26px color-mix(in srgb, var(--gilt) 4%, transparent),
+    inset 0 0 0 12px color-mix(in srgb, var(--panel) 45%, transparent),
+    inset 0 0 0 13px color-mix(in srgb, var(--gilt) 28%, transparent);
+  background: radial-gradient(circle, color-mix(in srgb, var(--panel) 62%, transparent), transparent 68%);
+}
+:is(#readView, #pairView) .tabletop::after {
+  opacity: 0.24;
+}
+.deck {
+  contain: layout style;
+}
+.deck .place {
+  border: 1px dashed var(--gilt-soft);
+  background: color-mix(in srgb, var(--panel) 72%, transparent);
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--gilt) 10%, transparent);
+}
+
+/* Gilded seal primary buttons & classical filigree secondary buttons */
+button.primary,
+#answersView #bookSave,
+:is(#readView, #pairView) .roundTools .shuffle {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--back-ink) 88%, var(--gilt)),
+    var(--back-ink)
+  );
+  color: #fff7ed;
+  border: 1px solid color-mix(in srgb, var(--foil) 46%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--foil) 50%, transparent),
+    0 4px 12px var(--vellum-edge);
+  letter-spacing: 0.04em;
+}
+button.primary:hover:not(:disabled),
+#answersView #bookSave:hover:not(:disabled),
+:is(#readView, #pairView) .roundTools .shuffle:hover:not(:disabled) {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--back-ink) 78%, var(--gilt)),
+    color-mix(in srgb, var(--back-ink) 94%, black)
+  );
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--foil) 62%, transparent),
+    0 6px 16px var(--vellum-edge);
+}
+:is(#readView, #pairView) .roundTools .reset {
+  border: 1px solid var(--gilt-soft);
+  background: linear-gradient(180deg, var(--panel), color-mix(in srgb, var(--panel) 75%, var(--wash)));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--panel) 95%, transparent);
+}
+:is(#readView, #pairView) .roundTools .reset:hover:not(:disabled) {
+  border-color: var(--gold);
+  transform: translateY(-1px);
+}
+
+/* Spread Gallery: Mucha arched lithograph niches */
+#gallery {
+  content-visibility: auto;
+  contain-intrinsic-size: 900px;
+}
+#gallery .tileArt {
+  height: 220px;
+  border-radius: 50% 50% 8px 8px / 34% 34% 8px 8px;
+  border: 1px solid var(--gilt-soft);
+  outline: 1px solid color-mix(in srgb, var(--gilt) 25%, transparent);
+  outline-offset: -6px;
+  background:
+    radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--gilt-glow) 75%, transparent), transparent 66%),
+    linear-gradient(180deg, var(--panel), color-mix(in srgb, var(--bg) 72%, var(--panel)));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--panel) 92%, transparent);
+  transition: transform 0.24s var(--ease-silk), border-color 0.24s ease;
+}
+#gallery .spreadTile:hover .tileArt {
+  border-color: var(--gilt);
+  transform: translateY(-3px);
+}
+#gallery .tileArt::before {
+  inset: 14% 12% 10%;
+  border: 1px dashed var(--gilt-soft);
+  border-radius: 50%;
+  transform: none;
+  opacity: 0.65;
+}
+#gallery .tileArt::after {
+  content: "✦";
+  top: 9px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  color: var(--gilt);
+  font-size: 13px;
+}
+#gallery .tileBody {
+  border-top: 0;
+  padding: 14px 6px 2px;
+}
+.guideTabs {
+  border-color: var(--gilt-soft);
+  box-shadow: 0 4px 14px var(--vellum-edge);
+}
+.guideTabs button[aria-pressed="true"] {
+  background: var(--back-ink);
+  color: #fff7ed;
+}
+
+/* Daily Tarot: Mucha lithograph poster frame & illuminated aura */
+#dailyResult {
+  contain: layout style;
+  border-color: var(--gilt-soft);
+  outline-color: color-mix(in srgb, var(--gilt) 36%, transparent);
+  outline-offset: -11px;
+  background:
+    radial-gradient(circle 260px at 26% 46%, color-mix(in srgb, var(--gilt-glow) 62%, transparent), transparent 72%),
+    radial-gradient(ellipse at 30% 35%, var(--panel), var(--bg) 58%, var(--wash));
+}
+#dailyResult::before,
+#dailyResult::after {
+  color: var(--gilt);
+}
+.dailyCopy h2 span {
+  border-color: var(--gilt-soft);
+  background: color-mix(in srgb, var(--panel) 72%, transparent);
+}
+.dailyArt .portrait {
+  box-shadow:
+    0 0 0 3px #fffcf2,
+    0 0 0 5px var(--gilt),
+    3px 6px 0 5px color-mix(in srgb, var(--gilt) 75%, #6e4a2a),
+    6px 18px 34px #3811233d;
+}
+
+/* Illuminated results, journal entries & dialogs */
+.synthesis {
+  border-left: 3px solid var(--gilt);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--gilt) 10%, var(--panel)), transparent 92%);
+  border-radius: 4px 12px 12px 4px;
+}
+.entry {
+  border-color: var(--gilt-soft);
+  background: linear-gradient(145deg, var(--panel), color-mix(in srgb, var(--panel) 84%, var(--bg)));
+  box-shadow: 0 4px 14px var(--vellum-edge);
+}
+#entries,
+#dailyCalendar {
+  content-visibility: auto;
+  contain-intrinsic-size: 640px;
+}
+#spreadNotes,
+#readingDialog,
+#aiCardDialog .cardPanel,
+#dailyPoster,
+#cardAlbum {
+  border-color: var(--gilt-soft);
+  box-shadow: 0 24px 70px #1e0b1644;
+}
+#spreadNotes .lunarBar,
+#readingDialog .lunarBar,
+.aiCardBar,
+.aiCardNav {
+  border-color: var(--gilt-soft);
+}
+.readingConclusion {
+  border-left-color: var(--gilt);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--gilt) 13%, var(--panel)), var(--panel));
+}
+
+/* Paired Tarot classical framing */
+#pairView .pairNotice {
+  border-color: var(--gilt-soft);
+  background: linear-gradient(135deg, var(--panel), var(--wash));
+}
+#pairView .pairHistory {
+  border-color: var(--gilt-soft);
+  background: color-mix(in srgb, var(--panel) 78%, transparent);
+  text-align: left;
+  padding: 11px 14px;
+  border-radius: 10px;
+}
+#pairView .pairHistory:hover {
+  border-color: var(--gilt);
+  background: var(--panel);
+}
+
+/* Profile & Sky Chart refinements */
+#profileView #birthPanel summary {
+  border-bottom: 1px solid var(--gilt-soft);
+  padding-bottom: 8px;
+}
+.bigThree button {
+  border-color: var(--gilt-soft);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--panel) 95%, transparent);
+}
+.bigThree button[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: linear-gradient(160deg, var(--panel), var(--wash));
+}
+#skyDetail {
+  border-color: var(--gilt-soft);
+}
+
+/* Reduced motion & mobile polish */
+@media (max-width: 740px) {
+  #results::before,
+  #results::after,
+  #skyView::before,
+  #skyView::after,
+  #pairView .panel::before,
+  #pairView .panel::after,
+  #journalView::before,
+  #journalView::after {
+    width: 24px;
+    height: 24px;
+    top: 7px;
+  }
+  #results::before,
+  #skyView::before,
+  #pairView .panel::before,
+  #journalView::before {
+    left: 7px;
+  }
+  #results::after,
+  #skyView::after,
+  #pairView .panel::after,
+  #journalView::after {
+    right: 7px;
+  }
+  .nav button.ghost.active::after {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  main > section:not(.hidden) {
+    animation: none;
+  }
+}

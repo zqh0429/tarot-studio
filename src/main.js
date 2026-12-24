@@ -104,8 +104,11 @@ function heading(openingPair=false) {
   if (state.view === 'pair' && !openingPair) Pair.render();
   document.querySelector('.hero').classList.toggle('hidden', readingBook || state.view === 'daily' || state.view === 'read');
   $('footer').classList.toggle('hidden', readingBook || state.view === 'daily');
-  if (state.view === 'answers') AnswerBook.load();
-  AnswerBook.render();
+  set('answersNav', t().answers.title);
+  if (state.view === 'answers') {
+    AnswerBook.load();
+    AnswerBook.render();
+  }
 
   const guide = state.view === 'guide';
   set('guideNav', t().guideNav);
@@ -180,9 +183,16 @@ $('lang').disabled = true;
 AnswerBook.init(navigate);
 $('aiSettings').onclick = ArcanaAI.openSettings;
 $('aiRead').onclick = () => ArcanaAI.interpret({ synthesis, renderDeck, renderResults, save });
-const profileReady=Cosmos.init({ navigate, renderResults, cancelReading: () => { ArcanaAI.cancel(); renderDeck(); } });
+const cover = $('cover');
+if (cover) {
+  cover.addEventListener('animationend', (e) => {
+    if (e.target === cover) cover.classList.add('gone');
+  });
+}
+const profileReady = Cosmos.init({ navigate, renderResults, cancelReading: () => { ArcanaAI.cancel(); renderDeck(); } });
+profileReady.catch(() => {});
 
-Promise.all([loadDeck(), profileReady])
+loadDeck()
   .then(() => {
     renderLabels();
     $('pairNav').disabled = false;

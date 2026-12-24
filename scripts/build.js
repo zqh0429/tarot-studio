@@ -38,4 +38,26 @@ for (const [i,match] of sheets.entries()) {
     <link rel="modulepreload" href="${js}" />` : '');
 }
 writeFileSync('dist/index.html',page);
+writeFileSync(
+  'dist/_headers',
+  [
+    '/arcana-*.js',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    '/arcana-*.css',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    '/great-vibes-*.woff2',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    '/art/*',
+    '  Cache-Control: public, max-age=604800, stale-while-revalidate=86400',
+    '/vendor/*',
+    '  Cache-Control: public, max-age=604800, stale-while-revalidate=86400',
+    '/data/*',
+    '  Cache-Control: public, max-age=3600, stale-while-revalidate=86400',
+    '/',
+    '  Cache-Control: public, max-age=0, must-revalidate',
+    '/index.html',
+    '  Cache-Control: public, max-age=0, must-revalidate',
+    '',
+  ].join('\n'),
+);
 console.log('Static site ready in dist/', js, css);

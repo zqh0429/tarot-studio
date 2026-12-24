@@ -186,6 +186,7 @@ export const ArcanaAI=(()=>{
   body.append(hint,journalCards(r));
   const note=document.createElement('p');note.className='notice';
   note.textContent=r.cosmic?t().ai.jointNotice:t().ai.notice;body.append(note);
+  button(text('分享牌阵','Share spread'),()=>$('shareSpread').click());
   button(t().ai.retry,()=>interpret(opts,true));
   const saveButton=button(state.saved?t().saved:t().save,()=>{
    opts.save();saveButton.disabled=state.saved;

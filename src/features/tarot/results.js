@@ -9,6 +9,8 @@ import { Reasoning } from './reasoning.js';
 import { keyOf, orientation, position, titleOf, verdict } from './rules.js';
 import { categories, prompts } from './spreads.js';
 
+import { showShare } from './share.js';
+
 function cardHTML(p, i, n, daily = false, r = state.session) {
   const c = cards[p.id],
     key = daily ? 'daily' : keyOf(r);
@@ -50,6 +52,8 @@ function synthesis(r) {
 }
 function renderResults() {
   const r = getReading();
+  set('shareSpread',tr('✦ 分享牌阵|✦ Share spread'));
+  $('shareSpread').onclick=()=>showShare(r,synthesis(r));
   set('resultsTitle', titleOf(r) + ' · ' + t().results);
   const joint = !!r.cosmic, ai = t().ai;
   set('aiNotice', r.ai ? tr('可随时重看本次结果，不会再次请求模型。|Reopen this reading without a new request.') : joint ? ai.jointNotice : ai.notice);

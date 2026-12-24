@@ -147,7 +147,11 @@ function layoutFan(resizing = false) {
     table.classList.remove('resizing');
   }
 }
-new ResizeObserver(() => layoutFan(true)).observe(table);
+let resizeFrame;
+new ResizeObserver(() => {
+  cancelAnimationFrame(resizeFrame);
+  resizeFrame = requestAnimationFrame(() => layoutFan(true));
+}).observe(table);
 function focusLeaf(i) {
   if (hot >= 0) leaves[hot].classList.remove('hot');
   hot = i;

@@ -19,7 +19,23 @@ const views = ['read', 'answers', 'guide', 'daily', 'sky', 'journal', 'profile']
 import { drawStyles } from './features/tarot/decks.js';
 import { labelPalette } from './theme.js';
 import { initTour, labelTour } from './features/tarot/tour.js';
+const bar=$('menuToggle').parentElement;
+function fitMenu(){
+  const nav=$('siteMenu'),logo=$('menuToggle');
+  const keepOpen=!nav.hidden && !logo.disabled;
+  nav.hidden=false;
+  bar.classList.add('roomy');
+  const css=getComputedStyle(bar);
+  const fits=innerWidth>850 && logo.offsetWidth+nav.scrollWidth+parseFloat(css.columnGap)
+    +parseFloat(css.paddingLeft)+parseFloat(css.paddingRight)<=bar.clientWidth;
+  bar.classList.toggle('roomy',fits);
+  logo.disabled=fits;
+  menu(keepOpen);
+}
+window.addEventListener('resize',fitMenu);
+document.fonts.ready.then(fitMenu);
 function menu(open) {
+  open ||= bar.classList.contains('roomy');
   $('siteMenu').hidden=!open;
   $('menuToggle').setAttribute('aria-expanded',String(open));
 }
@@ -68,6 +84,7 @@ function renderLabels() {
   Object.entries(map).forEach(([id, key]) => set(id, a[key]));
   heading();
   labelTour();
+  fitMenu();
   set('lang', lang === 'en' ? '中文' : 'EN');
   $('question').placeholder = a.qPlaceholder;
   set('prompt', t().settings.copyPrompt);

@@ -2,6 +2,7 @@ import { $, set } from '../core/dom.js';
 import { tr } from '../core/i18n.js';
 
 import { deckStyle } from './tarot/decks.js';
+import { drawQR } from './site-qr.js';
 const site = 'https://myarcana.cc.cd';
 const serif = 'Baskerville, Georgia, "Songti SC", "Noto Serif CJK SC", serif';
 
@@ -70,6 +71,7 @@ export async function makePoster(model) {
   }while(size>=24);
   lines.forEach((line,i)=>label(line,1182+(i-(lines.length-1)/2)*size*1.42,size));
   ctx.beginPath();ctx.moveTo(325,1300);ctx.lineTo(755,1300);ctx.stroke();
+  drawQR(ctx,886,1248);
   label('myarcana.cc.cd',1361,40,accent);
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('PNG')),'image/png'));
 }

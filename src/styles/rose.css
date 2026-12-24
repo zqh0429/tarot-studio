@@ -306,3 +306,9 @@ body>header #siteMenu :is(#palette,#lang){position:static}
  body>header{position:relative}
  body>header #siteMenu #lang{position:absolute;top:-54px;right:0}
 }
+
+body>header.roomy{flex-flow:row nowrap;justify-content:space-between}
+.roomy #menuToggle{opacity:1;cursor:default;flex:none}
+.roomy #menuToggle span{display:none}
+body>header.roomy #siteMenu{display:flex;flex-flow:row nowrap;align-items:center;flex:none;width:max-content;white-space:nowrap}
+.roomy #siteMenu>*{flex:none}

@@ -311,3 +311,24 @@ body:has(#wideDraw[open]) {overflow:hidden}
 @keyframes arcHover{to{translate:0 -4px}}
 }
 #deck .hot .back{box-shadow:0 0 15px #efb353ab,0 10px 16px #38132350}
+
+#shareSpread{margin:12px auto}
+#shareFolder{width:min(530px,96vw);max-width:96vw;max-height:96dvh;padding:14px;border:1px solid #d8b393;border-radius:22px;color:#663441;background:#fff8ef}
+#shareFolder::backdrop{background:#251322a8}
+#shareFolder :is(button,label)[hidden]{display:none}
+.folderHead,.folderFoot,#shareFolder .options{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.folderHead{justify-content:space-between;font:24px Georgia,serif;padding-left:8px}
+.folderHead button{background:none;border:none;font-size:28px;width:44px;color:inherit}
+.folderBody{display:flex;margin:10px 0}
+.folderBody aside{padding-top:14px;display:flex;flex-direction:column;gap:4px}
+.folderBody aside button{writing-mode:vertical-rl;letter-spacing:.1em;background:#efd2bf;border:0;border-radius:14px 0 0 14px;width:40px;padding:14px 0;color:#673345;display:grid;place-items:center;font-size:15px}
+.folderBody aside button:nth-child(2){background:#ead5d8}
+.folderBody aside button:nth-child(3){background:#ebdfbb}
+.folderBody aside button[aria-pressed=true]{background:#79374a;color:white;box-shadow:-2px 3px 8px #54253626}
+.folderBody section{background:#79374a;flex:1;min-width:0;padding:6px;border-radius:12px;box-shadow:0 6px 14px #54253624}
+#shareFolder .proof{min-height:344px;max-height:max(344px,min(61dvh,680px));overflow:auto;border-radius:8px;background:#ecd9d2;overscroll-behavior:contain}
+.proof img{width:100%;display:block}
+#shareFolder label{display:flex;align-items:center;gap:5px;font-size:15px;padding:6px}
+#shareFolder input{width:18px;height:18px;margin:0;accent-color:#79374a}
+#shareFolder small{display:block;text-align:center;margin:6px 0 12px}
+.folderFoot button{min-height:40px;padding:7px 12px;font-size:15px}

@@ -32,14 +32,15 @@ function platform() {
         method:'POST',headers:{'Content-Type':'application/json',Origin:origin,Cookie:cookie,...headers},body:JSON.stringify(data),
       });
       const res = await worker.fetch(request,env);
-      assert.equal(res.status,expected,action);
+      if (expected !== null) assert.equal(res.status,expected,action);
       assert.equal(res.headers.get('cache-control'),'no-store');
       const next = res.headers.get('Set-Cookie');
       if (next) {
         assert.match(next,/HttpOnly; SameSite=Lax; Path=\/api\/pair; .*Secure/);
         cookie = next.split(';')[0];
       }
-      return res.json();
+      const body = await res.json();
+      return expected === null ? {status:res.status,body} : body;
     }
     await call('session');
     return call;
@@ -88,10 +89,16 @@ test('preview never consumes an exclusive link, concurrent confirmations only re
   assert.match((await a('poster',{id})).qr,/^data:image\/gif;base64,/);
   const join = {id,selected:form.selected};
   await b('join',{id,selected:[0]},400);
-  const joined = await Promise.all([b('join',join),c('join',join,409)]);
-  assert.deepEqual((await a('room',{id})).results,joined[0].results);
-  assert.deepEqual(await b('join',join),joined[0]);
-  assert.deepEqual((await c('room',{id})).results,[]);
+  const attempts = await Promise.all([
+    b('join',join,null).then(res => ({guest:b,...res})),
+    c('join',join,null).then(res => ({guest:c,...res})),
+  ]);
+  assert.deepEqual(attempts.map(item => item.status).sort((x,y) => x - y),[200,409]);
+  const winner = attempts.find(item => item.status === 200);
+  const loser = attempts.find(item => item.status === 409);
+  assert.deepEqual((await a('room',{id})).results,winner.body.results);
+  assert.deepEqual(await winner.guest('join',join),winner.body);
+  assert.deepEqual((await loser.guest('room',{id})).results,[]);
   await a('cancel',{id},409);
 });
 

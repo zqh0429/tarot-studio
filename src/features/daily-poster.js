@@ -3,7 +3,7 @@ import { $, set } from '../core/dom.js';
 import { tr } from '../core/i18n.js';
 
 import { deckStyle } from './tarot/decks.js';
-import { drawQR } from './site-qr.js';
+import { loadBrush, footer, albumAvailable, saveToAlbum } from './poster-type.js';
 const site = 'https://myarcana.cc.cd';
 const serif = 'Baskerville, Georgia, "Songti SC", "Noto Serif CJK SC", serif';
 
@@ -17,14 +17,14 @@ export async function makePoster(model) {
   const image = new Image();
   const style = deckStyle;
   image.src = `art/${style.offset + model.id}.webp`;
-  await image.decode();
+  await Promise.all([image.decode(),loadBrush()]);
   const canvas = document.createElement('canvas');
-  canvas.width = 1080; canvas.height = 1440;
+  canvas.width = 1080; canvas.height = 1670;
   const ctx = canvas.getContext('2d');
   const bg = ctx.createRadialGradient(540,550,140,540,630,980);
   bg.addColorStop(0,color('panel')); bg.addColorStop(.63,color('bg')); bg.addColorStop(1,color('wash'));
-  ctx.fillStyle = bg; ctx.fillRect(0,0,1080,1440);
-  frame(ctx,1440);
+  ctx.fillStyle = bg; ctx.fillRect(0,0,1080,1670);
+  frame(ctx,1670);
   orbits(ctx,548,205);
   function label(text,y,size,color=ink,italic=false) {
     ctx.fillStyle=color;ctx.textAlign='center';ctx.font=`${italic?'italic ':''}${size}px ${serif}`;
@@ -61,9 +61,7 @@ export async function makePoster(model) {
     size-=2;
   }while(size>=24);
   lines.forEach((line,i)=>label(line,1182+(i-(lines.length-1)/2)*size*1.42,size));
-  ctx.beginPath();ctx.moveTo(325,1300);ctx.lineTo(755,1300);ctx.stroke();
-  drawQR(ctx,817,1254);
-  label('myarcana.cc.cd',1361,40,accent);
+  footer(ctx,1670,zh);
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('PNG')),'image/png'));
 }
 
@@ -90,7 +88,11 @@ export async function showPoster(model){
     const native=!!navigator.share&&navigator.canShare?.({files:[file]});
     set('posterStatus',tr('仅分享牌面和今日解读，不含个人档案。|Only the card and daily message are shared.'));
     save.disabled=send.disabled=false;
-    save.onclick=()=>{const a=document.createElement('a');a.href=url;a.download=filename;a.click()};
+    if(albumAvailable(file)){
+      set('posterSave',tr('存到相册|Save to Photos'));
+      set('posterStatus',tr('在系统菜单中选择「存储图像」，也可长按保存。|Choose Save Image or hold the preview.'));
+    }
+    save.onclick=()=>saveToAlbum(file,url);
     const text=`ARCANA · ${model.title} · ${model.orientation}\n${model.message}\n${site}`;
     if(!native)set('posterSend',tr('复制分享文案|Copy caption'));
     send.onclick=async()=>{

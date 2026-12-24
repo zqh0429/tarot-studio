@@ -1,6 +1,6 @@
 import { frame, orbits } from '../poster-frame.js';
 import { lang, t, tr } from '../../core/i18n.js';
-import { drawQR } from '../site-qr.js';
+import { loadBrush, footer, albumAvailable, saveToAlbum } from '../poster-type.js';
 import { cards, citation, name } from './catalog.js';
 import { deckStyle } from './decks.js';
 import { keyOf, orientation, position, titleOf } from './rules.js';
@@ -22,107 +22,158 @@ function layout(r){
   const left=Math.min(...xs),top=Math.min(...ys);
   const width=Math.max(...xs)-left,height=Math.max(...ys)-top;
   const w=Math.floor(Math.min(290,862/(width+1),980/(height+1.9)));
-  return {w,height:(height+1.95)*w,centers:points.map(([x,y])=>[540+(x-left-width/2)*w,226+(y-top+.85)*w])};
+  return {w,height:(height+1.95)*w,centers:points.map(([x,y])=>[540+(x-left-width/2)*w,(y-top+.85)*w])};
 }
 
-function content(r,summary,mode,ai,question){
-  const parts=[];
-  const add=(value,heading=false)=>{if(value)parts.push({value,heading})};
-  if(question)add(r.question);
+// Measure before allocating the export canvas. The same runs drive wrapping and drawing.
+async function poster(r,images,summary,mode,ai,question){
+  const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
+  const spread=layout(r),ops=[],zh=lang==='zh';
+  let y=216;
+  function label(text,x,baseline,size,color,align='center',limit=850){
+    c.textAlign=align;c.fillStyle=color;c.font=font(size);
+    c.fillText(text,x,baseline,limit);
+  }
+  function section(title){
+    y+=40;
+    const top=y;
+    ops.push(()=>{
+      c.fillStyle='#c8a273';
+      c.fillRect(141,top+16,152,2);c.fillRect(787,top+16,152,2);
+      label(title,540,top+30,42,wine,'center',455);
+    });
+    y+=76;
+  }
+  function paragraph(value,style='body'){
+    if(!value)return;
+    const script=style==='script',center=script||style==='question';
+    const width=center?800:836;
+    if(script&&zh&&value.length>20) value=value.includes('，')?value.replace('，','，\n'):value.replace('采取','\n采取');
+    for(let raw of String(value).trim().split(/\r?\n/)){
+      raw=raw.trim();
+      if(!raw||/^(?:[-*_]{3,}|```.*)$/.test(raw))continue;
+      const head=/^#{1,6}\s*/.test(raw)||style==='head';
+      const bullet=raw.match(/^([-*+] |\d+[.)、]\s*)/);
+      const quote=raw.startsWith('>');
+      raw=raw.replace(/^#{1,6}\s*|^>\s*|^[-*+] |^\d+[.)、]\s*/,'')
+        .replace(/!?\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/`/g,'');
+      const size=script?40:center?42:head?39:style==='note'?30:36;
+      const face=script&&zh?'40px ArcanaBrush, STKaiti, KaiTi, serif':font(size);
+      const indent=bullet||quote?55:0;
+      let line=[],used=0,first=true;
+      function flush(){
+        if(!line.length)return;
+        const runs=line,base=y+size,start=center?540-used/2:122+indent,mark=first&&bullet;
+        ops.push(()=>{
+          c.save();c.translate(start,base);c.textAlign='left';
+          if(mark)label(/^\d/.test(mark[1])?mark[1].trim():'✦',-31,0,28,gold);
+          if(quote){c.fillStyle='#cba775';c.fillRect(-34,-size,4,57)}
+          if(script)c.transform(1,0,-.16,1,0,0);
+          let x=0;
+          for(const run of runs){
+            c.fillStyle=run.strong||center||head?wine:style==='note'||quote?'#795849':'#402d30';
+            c.font=run.font;c.textAlign='left';c.fillText(run.text,x,0);x+=run.width;
+          }
+          c.restore();
+        });
+        y+=Math.round(size*1.62);line=[];used=0;first=false;
+      }
+      for(const part of raw.split(/(\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*|_[^_]+_)/g)){
+        const strong=/^(\*\*|__)/.test(part),italic=!strong&&/^[*_]/.test(part);
+        const type=(strong||head?'bold ':italic?'italic ':'')+face;
+        c.font=type;
+        for(const token of part.replace(/^[*_]+|[*_]+$/g,'').match(/[a-zA-Z0-9’'-]{1,22}|./gu)||[]){
+          const len=c.measureText(token).width;
+          if(used+len>width-indent&&!/^[，。！？；：、」）》,.!?]/.test(token))flush();
+          if(!used&&!token.trim())continue;
+          const last=line.at(-1);
+          if(last&&last.font===type){last.text+=token;last.width+=len}
+          else line.push({text:token,font:type,width:len,strong});
+          used+=len;
+        }
+      }
+      flush();y+=head?6:15;
+    }
+  }
+  if(question)paragraph(r.question,'question');
+  const deckTop=y+22;
+  y+=spread.height+55;
   const rows=ai&&detailsFor(r);
   r.picks.forEach((p,i)=>{
-    add((i+1)+'   '+position(r,i)+'   ·   '+name(cards[p.id])+'  '+orientation(p),true);
-    if(mode===2 && keyOf(r)!=='yn')add(citation(p).body);
-    if(mode===2 && rows){
-      const row=rows[i];
-      add(['AI',row.headline,row.meaning,row.signal,row.interpretation,row.reflection].filter(Boolean).join('  '));
-    }
-  });
-  if(mode===1)return parts;
-  const local=r.weave?.[lang],chart=r.cosmic?.[lang];
-  add(tr('✦  整体解读|✦  Overall reading'),true);
-  for(const s of new Set([chart?.summary?.focus,local?.story||summary,chart?.sections?.at(-1)?.[0]||t().actions[r.topic]]))add(s);
-  if(ai){
-    const a=r.ai;
-    add(tr('✦  AI 解读|✦  AI reading'),true);
-    for(const s of [a.conclusion||a.title,a.overview,...(a.insights||[]),a.synthesis,a.advice||a.action,a.follow_up,...(a.reflection_questions||[]),a.disclaimer])add(s);
-  }
-  return parts;
-}
-
-async function posters(r,images,parts,mode,current){
-  const canvas=document.createElement('canvas');
-  canvas.width=1080;
-  const ctx=canvas.getContext('2d'),spread=layout(r);
-  const pages=[{y:Math.ceil(274+spread.height),lines:[]}];
-  for(const {value,heading} of parts){
-    const size=heading?39:36;
-    ctx.font=font(size);
-    const section=heading&&value.startsWith('✦');
-    const centered=heading&&(section||r.picks.length===1);
-    const first=pages.at(-1);
-    if(first.lines.length)first.y+=section?38:heading?22:8;
-    // Reserve space for the first paragraph after a title.
-    if(heading&&first.y>1960)pages.push({y:246,lines:[]});
-    let line='';
-    function push(){
-      let page=pages.at(-1);
-      if(page.y>2080){
-        page={y:246,lines:[]};
-        pages.push(page);
+    const top=y,detail=mode===2;
+    ops.push(()=>{
+      if(detail){
+        c.fillStyle='#eedbcc';c.beginPath();c.roundRect(108,top,864,92,16);c.fill();
       }
-      page.lines.push({line:line.trim(),y:page.y,heading,centered,section,size});
-      page.y+=60;
-      line='';
-    }
-    for(const token of String(value).match(/[a-zA-Z0-9'’-]{1,30}|./gsu)||[]){
-      if(token==='\n'||(ctx.measureText(line+token).width>832&&!/^[，。？！：、；」）》]/.test(token)))push();
-      if(token!=='\n')line+=token;
-    }
-    if(line)push();
-    pages.at(-1).y+=14;
-  }
-  const files=[];
-  for(const [index,page] of pages.entries()){
-    if(!current())return [];
-    const h=canvas.height=Math.max(980,page.y+228);
-    const paper=ctx.createLinearGradient(0,0,1080,h);
-    paper.addColorStop(0,'#f6e4d9');paper.addColorStop(.52,'#fffaf0');paper.addColorStop(1,'#f4dedb');
-    ctx.fillStyle=paper;ctx.fillRect(0,0,1080,h);
-    frame(ctx,h);
-    if(!index)orbits(ctx,226+spread.height*.46,Math.min(235,spread.height*.32));
-    function label(s,x,y,size,color,align='center'){
-      ctx.textAlign=align;ctx.fillStyle=color;ctx.font=font(size);ctx.fillText(s,x,y,910);
-    }
-    label('✦     A R C A N A     ✦',540,110,30,gold);
-    label(titleOf(r),540,181,54,wine);
-    if(!index)spread.centers.forEach(([x,y],i)=>{
-      const w=spread.w;
-      ctx.save();ctx.translate(x,y);
-      if(r.picks[i].rev)ctx.rotate(Math.PI);
-      ctx.shadowColor='#56243450';ctx.shadowBlur=14;ctx.shadowOffsetY=6;
-      if(deckStyle.id==='midnight')ctx.filter='url(#midnightTint)';
-      ctx.drawImage(images[i],-w/2,-w*.84,w,w*1.68);
-      ctx.restore();
-      ctx.beginPath();ctx.arc(x,y+w*.84,20,0,Math.PI*2);ctx.fillStyle=wine;ctx.fill();
-      label(i+1,x,y+w*.84+9,26,'white');
+      const mid=top+(detail?46:35);
+      c.fillStyle=wine;c.beginPath();c.arc(154,mid,24,0,Math.PI*2);c.fill();
+      label(i+1,154,mid+10,28,'white');
+      label(position(r,i),202,mid+12,33,gold,'left',293);
+      label(name(cards[p.id])+orientation(p),946,mid+13,37,wine,'right',434);
     });
-    for(const {line,y,heading,centered,section,size} of page.lines){
-      if(section){
-        ctx.fillStyle='#bf995e';
-        ctx.fillRect(155,y-14,155,2);ctx.fillRect(770,y-14,155,2);
+    y+=detail?112:71;
+    if(!detail)return;
+    if(keyOf(r)!=='yn')paragraph(citation(p).body);
+    const row=rows?.[i];
+    if(row){
+      paragraph(row.headline,'head');
+      for(const [key,title] of [['meaning','牌义|Meaning'],['signal','线索|Signal'],['interpretation','回应|Reading'],['reflection','思考|Reflection']]){
+        if(row[key])paragraph('**'+tr(title)+'  ·  **'+row[key]);
       }
-      label(line,centered?540:120,y,size,heading?wine:'#412b30',centered?'center':'left');
     }
-    ctx.fillStyle='#cca780';ctx.fillRect(124,h-221,832,2);
-    label(tr(modes[mode])+'    ·    '+(index+1)+' / '+pages.length,153,h-156,30,wine,'left');
-    label('myarcana.cc.cd',153,h-105,37,gold,'left');
-    drawQR(ctx,811,h-209);
-    const blob=await new Promise(resolve=>canvas.toBlob(resolve));
-    if(!blob)throw Error('PNG');
-    files.push(new File([blob],'Arcana-'+(index+1)+'.png',{type:'image/png'}));
+    y+=35;
+  });
+  if(mode!==1){
+    const local=r.weave?.[lang],chart=r.cosmic?.[lang];
+    section(tr('牌阵寄语|The spread'));
+    for(const value of new Set([chart?.summary?.focus,local?.story||summary,chart?.sections?.at(-1)?.[0]]))paragraph(value);
+    if(ai){
+      const a=r.ai;
+      section(tr('回应与启示|Reflections'));
+      paragraph(a.conclusion||a.title,'head');
+      paragraph(a.overview);
+      for(const item of a.insights||[])paragraph(/^([-*+] |\d+[.)、])/.test(item)?item:'- '+item);
+      paragraph(a.synthesis);
+      if(a.advice||a.action){
+        paragraph(tr('下一步|Next step'),'head');
+        paragraph(a.advice||a.action);
+      }
+      paragraph(a.disclaimer,'note');
+      for(const q of [a.follow_up,...(a.reflection_questions||[])])paragraph(q,'question');
+    }
+    if(!chart?.sections?.at(-1)?.[0]){
+      y+=28;
+      paragraph(t().actions[r.topic],'script');
+    }
   }
-  return files;
+  const h=Math.ceil(y+380);
+  // Bound bitmap memory on phones while retaining the whole reading.
+  const scale=Math.min(1,15800/h,Math.sqrt(14500000/(1080*h)));
+  canvas.width=Math.ceil(1080*scale);canvas.height=Math.ceil(h*scale);
+  c.scale(scale,scale);
+  const paper=c.createLinearGradient(0,0,0,h);
+  paper.addColorStop(0,'#f6e4d9');paper.addColorStop(.36,'#fffaf0');paper.addColorStop(1,'#faebe3');
+  c.fillStyle=paper;c.fillRect(0,0,1080,h);frame(c,h);
+  label('✦     A R C A N A     ✦',540,110,30,gold);
+  label(titleOf(r),540,181,54,wine);
+  orbits(c,deckTop+spread.height*.46,Math.min(235,spread.height*.32));
+  spread.centers.forEach(([x,cy],i)=>{
+    const w=spread.w,mid=deckTop+cy;
+    c.save();c.translate(x,mid);
+    if(r.picks[i].rev)c.rotate(Math.PI);
+    c.shadowColor='#56243450';c.shadowBlur=14;c.shadowOffsetY=6;
+    if(deckStyle.id==='midnight')c.filter='url(#midnightTint)';
+    c.drawImage(images[i],-w/2,-w*.84,w,w*1.68);
+    c.restore();
+    c.beginPath();c.arc(x,mid+w*.84,20,0,Math.PI*2);c.fillStyle=wine;c.fill();
+    label(i+1,x,mid+w*.84+9,26,'white');
+  });
+  for(const draw of ops)draw();
+  footer(c,h,zh);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve));
+  canvas.width=0;
+  if(!blob)throw Error('PNG');
+  return new File([blob],'Arcana-'+Date.now()+'.png',{type:'image/png'});
 }
 
 export function showShare(r,summary){
@@ -135,12 +186,12 @@ export function showShare(r,summary){
     <div class="options"><label ${r.question?'':'hidden'}><input type="checkbox"> ${tr('附上问题|Question')}</label>
     <label ${r.ai?'':'hidden'}><input type="checkbox"> ${tr('附上 AI 解读|Include AI')}</label></div>
     <small role="status"></small>
-    <div class="folderFoot"><button class="ghost">‹</button><span></span><button class="ghost">›</button>
-    <button class="primary">${tr('保存本页|Save page')}</button><button class="ghost">${tr('分享全部|Share all')}</button></div>`;
+    <div class="folderFoot">
+    <button class="primary">${tr('保存长图|Save image')}</button><button class="ghost">${tr('分享|Share')}</button></div>`;
   document.body.append(d);
   const [question,ai]=d.querySelectorAll('input'),tabs=d.querySelectorAll('aside button');
-  const [prev,next,save,send]=d.querySelectorAll('.folderFoot button');
-  const status=d.querySelector('small'),proof=d.querySelector('.proof'),counter=d.querySelector('.folderFoot span');
+  const [save,send]=d.querySelectorAll('.folderFoot button');
+  const status=d.querySelector('small'),proof=d.querySelector('.proof');
   let mode=0,version=0,url;
   const images=Promise.all(r.picks.map(async p=>{
     const img=new Image();
@@ -152,30 +203,29 @@ export function showShare(r,summary){
     tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode)));
     ai.parentElement.hidden=!r.ai||mode===1;
     const include=ai.checked&&mode!==1;
-    proof.replaceChildren();counter.textContent='';
-    save.disabled=true;send.hidden=prev.hidden=next.hidden=true;
+    proof.replaceChildren();
+    save.disabled=true;send.hidden=true;
     status.textContent=tr('正在绘制…|Preparing…');
     try{
-      const files=await posters(r,await images,content(r,summary,mode,include,question.checked),mode,current);
+      const [art]=await Promise.all([images,loadBrush()]);
       if(!current())return;
-      function view(i){
-        URL.revokeObjectURL(url);url=URL.createObjectURL(files[i]);
-        const img=new Image();img.src=url;img.alt=titleOf(r)+' · '+tr(modes[mode]);
-        proof.replaceChildren(img);proof.scrollTop=0;
-        prev.hidden=next.hidden=files.length===1;
-        prev.disabled=i===0;next.disabled=i===files.length-1;
-        prev.onclick=()=>view(i-1);next.onclick=()=>view(i+1);
-        counter.textContent=files.length>1?(i+1)+' / '+files.length:'';
-        save.disabled=false;
-        save.onclick=()=>{const a=document.createElement('a');a.href=url;a.download=files[i].name;a.click()};
-      }
-      view(0);
-      status.textContent=include?tr('AI 文字可能提及私人信息，请先预览。|Review AI text for personal information.'):tr('每页均附网站二维码，可长按图片保存。|Each page includes a QR code. Hold to save.');
+      const file=await poster(r,art,summary,mode,include,question.checked);
+      if(!current())return;
+      URL.revokeObjectURL(url);url=URL.createObjectURL(file);
+      const img=new Image();img.src=url;img.alt=titleOf(r);
+      proof.replaceChildren(img);proof.scrollTop=0;
+      const album=albumAvailable(file);
+      save.textContent=album?tr('存到相册|Save to Photos'):tr('保存长图|Save image');
+      save.disabled=false;
+      save.onclick=()=>saveToAlbum(file,url);
+      status.textContent=(include?tr('请留意 AI 内容中的私人信息。|Check AI text for private details. '):'')+
+        (album?tr('在系统菜单中选择「存储图像」，也可长按保存。|Choose Save Image or hold the preview.'):tr('整张长图可直接下载或长按保存。|Download or hold to save the full image.'));
+      const files=[file];
       if(navigator.share&&navigator.canShare?.({files})){
         send.hidden=false;
         send.onclick=async()=>{
           try{await navigator.share({files,title:'Arcana'})}
-          catch(e){if(e.name!=='AbortError')status.textContent=tr('请逐页保存图片。|Please save each page.')}
+          catch(e){if(e.name!=='AbortError')status.textContent=tr('请长按图片保存。|Hold the image to save.')}
         };
       }
     }catch{if(current())status.textContent=tr('图片生成失败，请点击标签重试。|Tap a tab to retry.')}

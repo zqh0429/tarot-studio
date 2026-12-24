@@ -1,6 +1,7 @@
 import { collectCards } from '../card-album.js';
 import { dateKey } from '../archive-data.js';
-import { cardPath, nearestCard } from '../card-path.js';
+import { handset, wideDraw } from '../wide-draw.js';
+import { cardPath, nearestCard, stackedDeck } from '../card-path.js';
 import { $, reduceMotion, set } from '../../core/dom.js';
 import { lang, t, tr } from '../../core/i18n.js';
 import { rand } from '../../core/random.js';
@@ -28,6 +29,12 @@ function renderControls() {
   drawControls(selectPlan);
 }
 const table = $('deck');
+const startDraw = document.createElement('button');
+startDraw.className = 'primary';
+startDraw.hidden = true;
+table.after(startDraw);
+startDraw.onclick = () => wideDraw(lang === 'en', state.selected, state.spread, choose);
+handset.addEventListener('change', () => { if (leaves.length) renderDeck(); });
 const leaves = [],
   places = [],
   legends = [];
@@ -80,7 +87,11 @@ function layoutFan(resizing = false) {
   angleLimit = 0.78;
   radius = (w * 0.49 - width * 0.97) / Math.sin(angleLimit);
   centerY = radius + height * 0.78;
-  path = cardPath(w, leaves.length, matchMedia('(any-pointer: coarse)').matches);
+  const stack = handset.matches && leaves.length === 78 && state.plan !== 'triangle';
+  path = stack ? stackedDeck(w) : cardPath(w, leaves.length, matchMedia('(any-pointer: coarse)').matches);
+  startDraw.hidden = !stack || !state.session || mixing || state.revealed || state.selected.length >= state.spread;
+  startDraw.textContent = state.selected.length ? tr('继续抽牌|Continue') : tr('开始抽牌|Start drawing');
+  hit.hidden = stack;
   const edge = path?.extent ??
     centerY -
     radius * Math.cos(angleLimit) +
@@ -100,12 +111,14 @@ function layoutFan(resizing = false) {
     depth = Math.max(...points.map((p) => p[1]));
   table.style.setProperty('--w', width + 'px');
   table.style.setProperty('--h', height + 'px');
-  table.style.height = (state.session ? edge + 18 + (depth + 1) * pitch : edge + 12) + 'px';
+  table.classList.toggle('stacked', stack);
+  const showSlots = state.session && (!stack || state.selected.length > 0);
+  table.style.height = (showSlots ? edge + 18 + (depth + 1) * pitch : edge + 12) + 'px';
   hit.style.height = edge + 5 + 'px';
   const slot = (i) =>
     pose(points[i][0] * dx, row + points[i][1] * pitch - height / 2, points[i][2] || 0, zoom);
   places.forEach((el, i) => {
-    const show = state.session && i < state.spread,
+    const show = showSlots && i < state.spread,
       label = legends[i];
     el.style.display = label.style.display = show ? '' : 'none';
     if (!show) return;
@@ -293,7 +306,7 @@ function renderDeck() {
   leaves.forEach((el, i) => {
     const n = state.selected.indexOf(i),
       picked = n >= 0;
-    el.style.zIndex = picked ? String(100 + n) : '';
+    el.style.zIndex = picked ? String(100 + n) : String(i + 1);
     el.classList.toggle('drawn', picked);
     el.classList.toggle('turned', state.revealed && picked);
     el.classList.toggle('dealing', state.plan === 'triangle' && picked);
@@ -361,6 +374,8 @@ function renderDeck() {
           $('drawSub').textContent,
       );
   }
+  if (path?.stack && !mixing && !state.revealed && state.selected.length < state.spread)
+    set('drawSub', state.session ? tr('牌已洗好，开始后横向选牌。|Ready to draw in landscape.') : tr('先洗牌，再横向选牌。|Shuffle to begin.'));
   set(
     'status',
     !state.session
@@ -401,7 +416,7 @@ async function begin() {
     });
   if (!reduceMotion.matches) {
     const h = parseFloat(table.style.getPropertyValue('--h')),
-      stack = centerY - radius - h / 2;
+      stack = path?.stack ? path.extent / 2 - h / 2 : centerY - radius - h / 2;
     const motions = leaves.map((el, i) => {
       const side = i % 2 ? 1 : -1,
         offset = i / leaves.length,

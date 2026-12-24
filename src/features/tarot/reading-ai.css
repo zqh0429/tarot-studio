@@ -2,7 +2,7 @@
 #aiReport{scroll-margin-top:20px}
 .tarotReading{container-type:inline-size;max-width:46rem;margin:20px auto 26px;text-align:left;overflow-wrap:anywhere;color:var(--text);font-size:1rem;line-height:1.8}
 .tarotReading p{margin:10px 0 0;font:inherit;color: var(--text);white-space:pre-line}
-.tarotReading h3{font:650 1.08rem/1.55 system-ui,sans-serif;margin:0;color:var(--text)}
+.tarotReading h3{font:650 1.08rem/1.55 var(--serif);margin:0;color:var(--text)}
 .readingConclusion{padding:17px 20px;border-radius:4px 14px 14px 4px;border-left:3px solid var(--gold);background:linear-gradient(105deg,#edbc701f,#edbc7009)}
 .readingConclusion strong{display:block;font-size:1.33rem;line-height:1.55;font-weight:750;color: var(--text);text-wrap:pretty}
 .readingLabel,.readingPosition{color:var(--gold);font-size:.8rem;font-weight:600;letter-spacing:.08em;margin:0 0 4px}
@@ -76,12 +76,12 @@ body:has(#aiCardDialog[open]) { overflow: hidden; }
 }
 .aiCardArt { position: sticky; top: 0; }
 .aiCardArt img { max-height: 57dvh; object-fit: contain; }
-#aiCardTitle { font: 650 1.34rem/1.5 system-ui, sans-serif; margin: 0 0 22px; }
+#aiCardTitle { font: 650 1.34rem/1.5 var(--serif); margin: 0 0 22px; }
 #aiCardTitle span { color: var(--gold); }
 #aiCardTitle b { font-weight: 600; }
 #aiCardTitle b::before { content: '│ '; color: var(--text); }
 #aiCardContent section + section { margin-top: 18px; }
-#aiCardContent h3 { margin: 0 0 4px; color: var(--purple); font: 650 .92rem/1.6 system-ui, sans-serif; }
+#aiCardContent h3 { margin: 0 0 4px; color: var(--purple); font: 650 .92rem/1.6 var(--serif); }
 #aiCardContent p { margin: 0; font-size: 1rem; line-height: 1.85; white-space: pre-line; }
 .aiJournalCards { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; padding-top: 14px; }
 .aiJournalCards button { width: 76px; padding: 0; background: none; border: 0; font-size: .82rem; color: var(--gold); }

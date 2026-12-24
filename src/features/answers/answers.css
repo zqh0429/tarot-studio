@@ -14,8 +14,7 @@
   color: var(--text);
   background: var(--desk);
   font:
-    14px/1.5 system-ui,
-    sans-serif;
+    14px/1.5 var(--serif);
   text-align: center;
   color-scheme: dark;
 }
@@ -418,7 +417,7 @@
 }
 #answersView #folioHint,
 #answersView .quiet {
-  font: 12px/1.6 system-ui;
+  font: 12px/1.6 var(--serif);
   color: var(--text);
 }
 #answersView #bookControls {
@@ -639,7 +638,7 @@
   font: 18px var(--song);
 }
 #answersView #bookNote small {
-  font: 12px system-ui;
+  font: 12px var(--serif);
   color: #7f6042;
 }
 #answersView .dates {
@@ -710,7 +709,7 @@
   font: 16px/1.6 var(--song);
 }
 #answersView #pageList em {
-  font: 13px system-ui;
+  font: 13px var(--serif);
   color: var(--text);
   white-space: pre-line;
 }

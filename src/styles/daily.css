@@ -263,3 +263,65 @@ html:has(#cardAlbum[open]) {overflow:hidden;scrollbar-gutter:stable}
   #cardAlbum .albumSort button {padding:7px 12px}
   #cardAlbum .albumPager button {height:34px}
 }
+
+/* Profile and reading share the same paper and type. */
+html :is(button,input,textarea,select,option),
+#profileView, #profileView :is(button,input,textarea,select,label,summary,h2,small) {
+  font-family:var(--serif)!important;
+}
+#profileView {--reading:var(--serif)}
+#profileView :is(#birthPanel,#dailyCalendar) {
+  border:0; border-radius:0; background:transparent; box-shadow:none;
+  padding:22px clamp(10px,2vw,30px);
+}
+#profileView #birthPanel summary {font:14px/1.6 var(--serif);letter-spacing:.12em;color:var(--gold)}
+#profileView #birthForm :is(input:not([type=checkbox],[type=radio]),select) {
+  background:transparent; color:var(--text); border:0; border-bottom:1px solid var(--line);
+  border-radius:0; box-shadow:none; padding:9px 2px; font-size:16px; min-width:0;
+}
+#profileView #birthForm :is(input,select):focus {border-color:var(--gold)}
+@media(min-width:851px) {
+  #profileView #dailyCalendar {border-left:1px solid var(--line)}
+}
+@media(max-width:850px) {
+  #profileView #dailyCalendar {border-top:1px solid var(--line)}
+}
+
+#wideDraw {
+  position:fixed; inset:0; margin:0; padding:0; border:0; border-radius:0;
+  width:100dvw; height:100dvh; max-width:none; max-height:none; overflow:hidden;
+  background:radial-gradient(ellipse,var(--panel),var(--bg)); color:var(--text);
+  font:16px var(--serif);
+}
+body:has(#wideDraw[open]) {overflow:hidden}
+#wideDraw section {position:absolute;inset:0;display:grid;grid-template-rows:52px 1fr 58px;padding:0 4%}
+@media(orientation:portrait){
+  #wideDraw section {width:100dvh;height:100dvw;transform-origin:0 0;transform:translateX(100dvw) rotate(90deg);padding:0 5dvh}
+}
+#wideDraw :is(header,footer) {display:flex;align-items:center;justify-content:space-between;gap:14px}
+#wideDraw footer {justify-content:center}
+#wideDraw button {background:none;border:none;color:var(--gold);font:17px var(--serif);min-width:46px;min-height:44px}
+#wideDraw footer button:nth-child(2) {min-width:152px;border-block:1px solid var(--line)}
+#wideDraw footer button:not(:nth-child(2)) {font-size:28px}
+#wideDraw .wideArc {position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+#wideDraw i {position:absolute;width:var(--cw);aspect-ratio:18/31;border-radius:5%;pointer-events:none;
+  transform:translate(-50%,-50%) rotate(var(--angle));box-shadow:-1px 1px 3px #28121b77;
+  background:var(--back-art,linear-gradient(var(--back-ink),var(--back-ink))) center/100% 100%}
+#wideDraw i.raised {transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-17%)}
+@media(prefers-reduced-motion:no-preference){#wideDraw i {transition:transform .14s}}
+#wideDraw header {position:static;flex-wrap:nowrap;padding:0;margin:0;border:0;background:none}
+#deck.stacked .leaf:not(.drawn) .face {box-shadow:0 1px 1px #37122018}
+#deck.stacked .arc-hit {display:none}
+
+@media (orientation:portrait) and (prefers-reduced-motion:no-preference) {
+  #wideDraw[open] section {
+    inset:50% auto auto 50%;
+    transform-origin:center;
+    transform:translate(-50%,-50%) rotate(90deg);
+    animation:turnTable .56s cubic-bezier(.22,.75,.25,1);
+  }
+  @keyframes turnTable {
+    from {opacity:0;transform:translate(-50%,-50%) rotate(0deg) scale(.42)}
+    to {opacity:1;transform:translate(-50%,-50%) rotate(90deg) scale(1)}
+  }
+}

@@ -1,7 +1,9 @@
 // Keep the original fan when its exposed card edges are wide enough.
 // Otherwise fold the deck back and forth, keeping the shuffled order intact.
 export function cardPath(w, count, coarse) {
+  if (count === 78) return null;
   if (!w || w >= count * (coarse ? 14 : 7) + 64) return null;
+
   const rows = Math.max(2, Math.min(5, Math.ceil(count / Math.max(12, Math.floor((w - 54) / 18)))));
   const width = Math.min(65, w * .16, 226 / rows);
   const height = width * 31 / 18;
@@ -34,4 +36,14 @@ export function nearestCard(path, x, y, skip = []) {
     if (d < distance) { distance = d; best = i; }
   });
   return best;
+}
+
+export function stackedDeck(w) {
+  const width = Math.min(122, w * .31);
+  const height = width * 31 / 18;
+  const points = Array.from({length:78}, (_,i) => {
+    const t = i / 77 - .5;
+    return {x:w/2 + t*width*.17, y:height*.65 - t*10, angle:t*.22};
+  });
+  return {stack:true, width, height, points, extent:height*1.3};
 }

@@ -25,7 +25,7 @@ const options = {
 const script = await build({...options, entryPoints:['src/main.js'], format:'esm'});
 const styles = await build({...options,
   stdin:{contents:sheets.map(m=>`@import "${m[1]}";`).join('\n'), loader:'css', resolveDir:process.cwd()},
-  external:['#*'], loader:{'.woff2':'file'},
+  external:['#*','/art/*'], loader:{'.woff2':'file'},
 });
 function asset(result, suffix) {
   return './'+basename(Object.keys(result.metafile.outputs).find(path=>path.endsWith(suffix)));

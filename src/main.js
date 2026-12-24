@@ -7,9 +7,7 @@ import { Cosmos } from './features/astrology/cosmos.js';
 import { renderDaily, renderArchive } from './features/daily.js';
 import { renderJournal } from './features/journal.js';
 import { loadDeck, notes } from './features/tarot/catalog.js';
-import { Weave } from './features/tarot/interactions.js';
 import { initLibrary, renderLibrary } from './features/tarot/library.js';
-import { Reasoning } from './features/tarot/reasoning.js';
 import { ArcanaAI } from './features/tarot/reading-ai.js';
 import { renderResults, synthesis } from './features/tarot/results.js';
 import { renderControls, begin, renderDeck, reset, reveal, save } from './features/tarot/table.js';
@@ -34,7 +32,13 @@ function fitMenu(){
   logo.disabled=fits;
   menu(keepOpen);
 }
-window.addEventListener('resize',fitMenu);
+let menuWidth=innerWidth, menuFrame;
+window.addEventListener('resize',()=>{
+  if(menuWidth===innerWidth)return;
+  menuWidth=innerWidth;
+  cancelAnimationFrame(menuFrame);
+  menuFrame=requestAnimationFrame(fitMenu);
+});
 document.fonts.ready.then(fitMenu);
 function menu(open) {
   open ||= bar.classList.contains('roomy');
@@ -85,8 +89,8 @@ function renderLabels() {
   Object.entries(map).forEach(([id, key]) => set(id, a[key]));
   heading();
   labelTour();
-  fitMenu();
   set('lang', lang === 'en' ? '中文' : 'EN');
+  fitMenu();
   $('question').placeholder = a.qPlaceholder;
   set('save', state.saved ? a.saved : a.save);
   if (notes.length) { renderControls(); renderDeck(); }
@@ -94,10 +98,10 @@ function renderLabels() {
   if (state.view === 'daily') renderDaily();
   if (state.view === 'journal') renderJournal();
 }
-function heading() {
+function heading(openingPair=false) {
   const readingBook = state.view === 'answers' || state.view === 'pair';
   set('pairNav', tr('双人合盘|Paired tarot'));
-  if (state.view === 'pair') Pair.render();
+  if (state.view === 'pair' && !openingPair) Pair.render();
   document.querySelector('.hero').classList.toggle('hidden', readingBook || state.view === 'daily' || state.view === 'read');
   $('footer').classList.toggle('hidden', readingBook || state.view === 'daily');
   if (state.view === 'answers') AnswerBook.load();
@@ -142,9 +146,9 @@ function navigate(v, next = 'archive') {
   menu(false);
   if (state.view === 'pair' && v !== 'pair') Pair.leave();
   state.view = v;
-  if (v === 'pair') Pair.open(next === 'link' ? location.hash.slice(6) : '');
-  heading();
   syncNavigation(v);
+  heading(v==='pair');
+  if (v === 'pair') Pair.open(next === 'link' ? location.hash.slice(6) : '');
   if (v === 'daily') renderDaily();
   if (v === 'journal') renderJournal();
   if (['profile','sky'].includes(v)) window.scrollTo(0,0);
@@ -176,9 +180,9 @@ $('lang').disabled = true;
 AnswerBook.init(navigate);
 $('aiSettings').onclick = ArcanaAI.openSettings;
 $('aiRead').onclick = () => ArcanaAI.interpret({ synthesis, renderDeck, renderResults, save });
-Cosmos.init({ navigate, renderResults, cancelReading: () => { ArcanaAI.cancel(); renderDeck(); } });
+const profileReady=Cosmos.init({ navigate, renderResults, cancelReading: () => { ArcanaAI.cancel(); renderDeck(); } });
 
-loadDeck()
+Promise.all([loadDeck(), profileReady])
   .then(() => {
     renderLabels();
     $('pairNav').disabled = false;
@@ -189,8 +193,6 @@ loadDeck()
     window.addEventListener('hashchange', route);
     route();
     if (state.view !== 'pair') suggestRotation(lang==="en");
-    Weave.load(renderResults);
-    Reasoning.load(renderResults);
     for (const id of ['guideNav', 'dailyNav', 'journalNav', 'skyNav', 'profileNav', 'lang', 'tourStart'])
       $(id).disabled = false;
   })

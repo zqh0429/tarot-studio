@@ -24,7 +24,12 @@ function selectPlan(id) {
   renderControls();
   renderDeck();
 }
+let readingSources;
 function renderControls() {
+  // Both analyses require at least two cards.
+  if(state.spread>1 && !readingSources){
+    readingSources=Promise.all([Weave.load(renderResults),Reasoning.load(renderResults)]);
+  }
   drawControls(selectPlan);
 }
 let revealTimer;

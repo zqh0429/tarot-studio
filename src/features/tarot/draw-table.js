@@ -186,8 +186,12 @@ export function createDrawTable(root, state, { begin, createSession, reveal, ope
       table.classList.remove('resizing');
     }
   }
-  let resizeFrame;
-  const observer = new ResizeObserver(() => {
+  let resizeFrame,lastWidth;
+  const observer = new ResizeObserver(([entry]) => {
+    const width=entry.contentRect.width;
+    if(width===lastWidth)return;
+    lastWidth=width;
+    if(!width)return;
     cancelAnimationFrame(resizeFrame);
     resizeFrame = requestAnimationFrame(() => layoutFan(true));
   });
@@ -236,6 +240,7 @@ export function createDrawTable(root, state, { begin, createSession, reveal, ope
   }
   // One continuous hit area lets touch users scrub across narrow overlapping edges.
   hit.onpointerdown = (e) => {
+    clearMove();
     if (!e.isPrimary || e.button !== 0 || hit.disabled) return;
     const rect = hit.getBoundingClientRect();
     const x = e.clientX - rect.left, y = e.clientY - rect.top;
@@ -249,7 +254,20 @@ export function createDrawTable(root, state, { begin, createSession, reveal, ope
     hit.setPointerCapture(e.pointerId);
     focusLeaf(i);
   };
+  let moveFrame,latestMove;
+  function clearMove(){
+    cancelAnimationFrame(moveFrame);
+    moveFrame=0;latestMove=null;
+  }
   hit.onpointermove = (e) => {
+    latestMove=e;
+    if(!moveFrame)moveFrame=requestAnimationFrame(()=>{
+      moveFrame=0;
+      handleMove(latestMove);
+      latestMove=null;
+    });
+  };
+  function handleMove(e){
     if (hit.disabled || (e.pointerId !== activePointer && (activePointer !== null || e.pointerType !== 'mouse'))) return;
     if(lastTouch && activePointer===null)return;
     if (touch && !touch.moved) {
@@ -260,15 +278,18 @@ export function createDrawTable(root, state, { begin, createSession, reveal, ope
     const i = target(e);
     if (i !== hot && (i >= 0 || activePointer === null)) focusLeaf(i);
   };
-  hit.onpointerleave = () => { if (activePointer === null && !lastTouch) focusLeaf(-1); };
+  hit.onpointerleave = () => { if (activePointer === null) {clearMove();if(!lastTouch)focusLeaf(-1)} };
   hit.onpointercancel = hit.onlostpointercapture = (e) => {
     if (activePointer !== e.pointerId) return;
+    clearMove();
     activePointer = null;
     touch = null;
     focusLeaf(-1);
   };
   hit.onpointerup = (e) => {
     if (e.pointerId !== activePointer) return;
+    if(latestMove)handleMove(latestMove);
+    clearMove();
     activePointer = null;
     const press = touch;
     touch = null;
@@ -295,6 +316,7 @@ export function createDrawTable(root, state, { begin, createSession, reveal, ope
     focusLeaf(available(start ? (step < 0 ? n - 1 : 0) : (hot + step + n) % n, step));
   };
   function renderDeck() {
+    clearMove();
     const zh = lang === 'zh';
     const size = pool(state.plan).length;
     if (size !== leaves.length) {
@@ -316,6 +338,8 @@ export function createDrawTable(root, state, { begin, createSession, reveal, ope
       table.append(hit, badge, pile);
       pool(state.plan).forEach((_, i) => {
         const el = makeLeaf();
+        // Animate a representative packet while keeping every card selectable at rest.
+        if(size>40 && i%3 && i!==size-1)el.classList.add('packetGap');
         el.dataset.number = String(i + 1).padStart(2, '0');
         el.onclick = () => {
           const slot = state.selected.indexOf(i);
@@ -344,6 +368,7 @@ export function createDrawTable(root, state, { begin, createSession, reveal, ope
     leaves.forEach((el, i) => {
       const n = state.selected.indexOf(i),
         picked = n >= 0;
+      if(!picked && el.hasAttribute('aria-hidden') && !el.classList.contains('drawn'))return;
       el.style.zIndex = picked ? String(100 + n) : String(i + 1);
       el.classList.toggle('drawn', picked);
       el.classList.toggle('turned', state.revealed && picked);
@@ -435,7 +460,8 @@ export function createDrawTable(root, state, { begin, createSession, reveal, ope
     if (!reduceMotion.matches) {
       const h = parseFloat(table.style.getPropertyValue('--h')),
         stack = centerY - radius - h / 2;
-      const motions = leaves.map((el, i) => {
+      const motions = leaves.flatMap((el, i) => {
+        if(el.classList.contains('packetGap'))return [];
         const side = i % 2 ? 1 : -1,
           offset = i / leaves.length,
           near = pose(0, stack - offset * 5, side * 2);
@@ -450,7 +476,7 @@ export function createDrawTable(root, state, { begin, createSession, reveal, ope
             { transform: near, offset: 0.61 + offset * 0.2 },
             { transform: arc },
           ],
-          { duration: 980, easing: 'ease-in-out' },
+          { duration: 700, easing: 'ease-in-out' },
         ).finished;
       });
       await Promise.allSettled(motions);
@@ -467,6 +493,7 @@ export function createDrawTable(root, state, { begin, createSession, reveal, ope
     table.classList.remove('mixing');
   }
   function destroy() {
+    clearMove();
     observer.disconnect();
     cancelAnimationFrame(resizeFrame);
     state.session = null;

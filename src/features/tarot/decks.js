@@ -28,10 +28,10 @@ const decks = [
   },
 ];
 let deckStyle = decks.find((d) => d.id === get('deckStyle', 'classic')) || decks[0];
-function faceArt(p, full = false, style = deckStyle) {
+function faceArt(p, full = false, style = deckStyle, sample = false) {
   const c = cards[p.id];
-  const path = full ? 'art/' : 'art/thumb/';
-  return `<img class="faceArt ${style.id} ${p.rev ? 'inverted' : ''}" data-card="${p.id}" src="${path}${style.offset + p.id}.webp" alt="${esc(name(c))}">`;
+  const path = sample ? 'art/sample-' : full ? 'art/' : 'art/thumb/';
+  return `<img ${sample ? 'loading="lazy" fetchpriority="low" ' : ''}decoding="async" class="faceArt ${style.id} ${p.rev ? 'inverted' : ''}" data-card="${p.id}" src="${path}${style.offset + p.id}.webp" alt="${esc(name(c))}">`;
 }
 function portrait(p) {
   return `<button class="portrait" type="button" aria-label="${esc(tr('放大|Enlarge') + ' ' + name(cards[p.id]))}">${faceArt(p)}</button>`;
@@ -42,7 +42,7 @@ function drawStyles() {
   $('styles').innerHTML = decks
     .map(
       (d) =>
-        `<button type="button" data-style="${d.id}" aria-pressed="${d === deckStyle}">${faceArt({ id: d.sample }, false, d)}<span><b>${tr(d.title)}</b><small>${tr(d.scene)}</small></span></button>`,
+        `<button type="button" data-style="${d.id}" aria-pressed="${d === deckStyle}">${faceArt({ id: d.sample }, false, d, true)}<span><b>${tr(d.title)}</b><small>${tr(d.scene)}</small></span></button>`,
     )
     .join('');
   $('styleNote').textContent =

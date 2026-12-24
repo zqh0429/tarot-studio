@@ -273,7 +273,23 @@ const Cosmos = (() => {
     navigate('sky');
   }
   let navigate;
-  function init({ navigate: onNavigate, renderResults, cancelReading }) {
+  let engine;
+  function ensureEngine(){
+    if(globalThis.Astronomy)return Promise.resolve();
+    if(!engine)engine=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src='./vendor/astronomy.browser.min.js';
+      script.onload=()=>globalThis.Astronomy ? resolve() : script.onerror();
+      script.onerror=()=>{
+        engine=null;
+        script.remove();
+        reject(Error(tr('星盘组件加载失败，请重试。|Chart unavailable. Please retry.')));
+      };
+      document.head.append(script);
+    });
+    return engine;
+  }
+  async function init({ navigate: onNavigate, renderResults, cancelReading }) {
     navigate = onNavigate;
     ready = true;
     $('editBirth').onclick = () => navigate('profile', 'birth');
@@ -282,6 +298,7 @@ const Cosmos = (() => {
     try {
       const raw = localStorage.getItem(key);
       if (raw) {
+        await ensureEngine();
         [profile, chart] = check(JSON.parse(raw));
         use = profile.enabled;
       }
@@ -295,10 +312,11 @@ const Cosmos = (() => {
         $('iana').replaceChildren(...Intl.supportedValuesOf('timeZone').map((z) => new Option(z,z)));
       }, {once:true});
     }
-    $('birthForm').onsubmit = (e) => {
+    $('birthForm').onsubmit = async (e) => {
       e.preventDefault();
       const c = birthCities[val('birthCity')];
       try {
+        await ensureEngine();
         persist({
           date: val('birthDate'),
           time: val('birthTime'),
@@ -362,6 +380,7 @@ const Cosmos = (() => {
         if (f.size > 12000) throw Error();
         const data = JSON.parse(await f.text());
         if (data.version !== 1) throw Error();
+        await ensureEngine();
         check(data.profile);
         if (!profile || confirm(tr('用导入的资料替换当前档案？|Replace the current profile?')))
           persist(data.profile);
@@ -376,7 +395,10 @@ const Cosmos = (() => {
     };
     // Readers without a chart only need these sources on entering a birth
     // profile or opening a card's reference, never to shuffle or browse an album.
-    $('birthPanel').addEventListener('focusin', loadSources, {once:true});
+    $('birthPanel').addEventListener('focusin', ()=>{
+      loadSources();
+      ensureEngine().catch(()=>{});
+    }, {once:true});
     render();
   }
   let sourcesStarted = false;

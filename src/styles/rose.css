@@ -1,6 +1,5 @@
 :root{color-scheme:light;--bg:#f5e2dc;--panel:#fff7f0;--text:#472336;--muted:#76505c;--line:#b986825e;--gold:#852e49;--purple:#724161;--serif:Baskerville,"Times New Roman","Songti SC",STSong,serif}
 body{background:radial-gradient(ellipse at 10% 8%,#fff3e8a8,transparent 62%),var(--bg);color:var(--text)}
-body:after{content:'';position:fixed;inset:0;pointer-events:none;z-index:150;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.77' numOctaves='3'/%3E%3C/filter%3E%3Cpath filter='url(%23a)' d='M0 0h160v160H0z'/%3E%3C/svg%3E")}
 header{max-width:1460px;border-color:var(--line);padding:18px 4%;flex-wrap:wrap}
 .brand{font:italic 54px/1 var(--serif);letter-spacing:-.065em;color:var(--text)}
 .nav{flex-wrap:wrap;gap:clamp(8px,2vw,34px)}
@@ -35,17 +34,17 @@ a{color:var(--gold)}
 @media(max-width:740px){header{gap:12px;padding:14px 5%}.brand{font-size:40px}.nav{width:100%;justify-content:flex-start;gap:5px 16px}.nav button.ghost{font-size:15px;padding:4px 0}main{padding:24px 16px}}
 
 :root {
-  --back-ink:#693047; --foil:#efcaae; --wash:#edcfc7; --accent:#75304a;
+  --back-ink:#693047; --back-art:url("/art/back-rose.webp"); --foil:#efcaae; --wash:#edcfc7; --accent:#75304a;
 }
 :root[data-tone="blue"] {
   --bg:#dae7f1; --panel:#f4f9fc; --text:#1c3553; --muted:#475f79;
   --line:#58799765; --gold:#254e79; --purple:#395987; --accent:#24517e;
-  --back-ink:#163862; --foil:#c8e0f3; --wash:#bcd1e6;
+  --back-ink:#163862; --back-art:url("/art/back-blue.webp"); --foil:#c8e0f3; --wash:#bcd1e6;
 }
 :root[data-tone="sand"] {
   --bg:#efe2ca; --panel:#fff9ec; --text:#512e1d; --muted:#79553b;
   --line:#96643462; --gold:#903f15; --purple:#805032; --accent:#83421f;
-  --back-ink:#8b401e; --foil:#ffdb9f; --wash:#e7c397;
+  --back-ink:#8b401e; --back-art:url("/art/back-sand.webp"); --foil:#ffdb9f; --wash:#e7c397;
 }
 #palette {display:flex;align-items:center;gap:2px}
 #palette button {
@@ -312,3 +311,15 @@ body>header.roomy{flex-flow:row nowrap;justify-content:space-between}
 .roomy #menuToggle span{display:none}
 body>header.roomy #siteMenu{display:flex;flex-flow:row nowrap;align-items:center;flex:none;width:max-content;white-space:nowrap}
 .roomy #siteMenu>*{flex:none}
+
+.deck .leaf:not(.drawn){perspective:none}
+.deck .leaf:not(.drawn) .tarot-inner{transform-style:flat;transition:none}
+.deck .leaf:not(.drawn) .front{display:none}
+.deck .leaf:not(.drawn) .back{backface-visibility:visible}
+.deck .leaf .back,.deck .miniPile:before,.coverCards i,:is(#readView,#pairView) .shuffle:before{background-color:var(--back-ink);outline:1px solid var(--foil);outline-offset:-1px}
+.deck.mixing .leaf .back{box-shadow:none}
+
+.deck.mixing .leaf.packetGap{visibility:hidden}
+@media(max-width:850px){
+  dialog::backdrop,#aiCardDialog::backdrop,#artDialog::backdrop{backdrop-filter:none}
+}

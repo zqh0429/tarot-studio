@@ -63,14 +63,14 @@ a{color:var(--gold)}
 #deck .back::before,#deck .back::after {display:none}
 #deck .arc-hit:enabled {touch-action:none;-webkit-touch-callout:none}
 #deck .leaf.hot {
-  z-index:auto;
-  transform:var(--pose) translateY(-16%);
+  z-index:85;
+  transform:var(--pose) translateY(-33%);
   transition-duration:150ms;
 }
 #deck .fanNumber {
   position:absolute;left:50%;top:0;z-index:91;pointer-events:none;
   width:var(--w);height:var(--h);margin-left:calc(var(--w) / -2);
-  transform:var(--pose) translateY(-16%);
+  transform:var(--pose) translateY(-33%);
 }
 #deck .fanNumber::before {
   content:attr(data-number);position:absolute;left:8%;top:0;

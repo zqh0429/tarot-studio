@@ -12,6 +12,9 @@ start.onclick = () => wideDraw(en, [], 1, i => draw(deck[i]));
 $('reset').after(start);
 const style = document.createElement('style');
 style.textContent = `
+main .leaf.hot{box-shadow:0 0 16px #efb353ba,0 9px 16px #38132350;animation:drift 2s ease-in-out infinite alternate}
+@keyframes drift{to{translate:0 -4px}}
+@media(prefers-reduced-motion:reduce){main .leaf.hot{animation:none}}
 main.stacked #fan {pointer-events:none}
 main.stacked :is(#actions,#locate,#counter,#orbit) {display:none!important}
 main.stacked footer {justify-content:center;gap:18px;bottom:9%}
@@ -73,7 +76,7 @@ function layout(){
  root.querySelector('main').classList.toggle('stacked',stack);
  fan.inert=stack || motions.length>0;
  start.hidden=!stack || !ready;
- $('hint').textContent=stack ? (ready ? (en?'Ready to draw in landscape.':'牌已洗好，开始后横向选牌。') : (en?'Shuffle to begin.':'先洗牌，再横向选牌。')) : (en?'Tap or slide to select, then tap Draw.':'轻点或滑动选牌，再点「选取此牌」确认。');
+ $('hint').textContent=stack ? (ready ? (en?'Ready to draw.':'牌已洗好，跟随直觉选牌。') : (en?'Shuffle to begin.':'先洗牌，再跟随直觉选牌。')) : (en?'Feel the energy of the cards.':'静下心来，感受塔罗牌的能量。');
  if(stack){focusIndex=-1;lastTouch=null;}
  path=stack ? stackedDeck(w) : cardPath(w,deck.length,matchMedia('(any-pointer: coarse)').matches);
  top=path ? (h-path.extent)/2+42 : 0;
@@ -98,12 +101,15 @@ function updateFocus(previous,all=false){
    const d=Math.abs(j-focusIndex),radius=path?0:8;
    if(!all && d>radius && Math.abs(j-previous)>radius)return;
    const active=j===focusIndex;
-   const lift=focusIndex<0||d>radius?0:cardHeight*(path ? .18 : .067*Math.exp(-d*.58)+(active ? .114 : 0));
+   const lift=focusIndex<0||d>radius?0:cardHeight*(active ? .33 : 0);
    el.style.transform='translate(-50%,-50%) translate('+sin*lift+'px,'+(-cos*lift)+'px) rotate('+angle+'rad)';
+   el.style.zIndex=active?85:j+1;
    el.classList.toggle('hot',active);
    if(active)anchor=[x+sin*(lift+cardHeight/2)-cos*cardHeight*.1974,y-cos*(lift+cardHeight/2)-sin*cardHeight*.1974];
  });
- const idle=focusIndex<0;$('badge').hidden=idle;$('confirm').disabled=idle;
+ const idle=focusIndex<0;
+ if(!root.querySelector('main').classList.contains('stacked'))$('hint').textContent=idle?(en?'Feel the energy of the cards.':'静下心来，感受塔罗牌的能量。'):(en?'Is this the one? Tap again.':'就是它了吗？再轻点一次，选定它。');
+ $('badge').hidden=idle;$('confirm').disabled=idle;
  if(idle){$('number').value='';$('note').textContent='';$('badge').textContent='';fan.setAttribute('aria-valuemin','0');fan.setAttribute('aria-valuenow','0');fan.setAttribute('aria-valuetext','—');return}
  let no=deck[focusIndex].no;let tag=$('badge');tag.textContent=String(no).padStart(2,'0');tag.style.left=Math.max(19,anchor[0])+'px';tag.style.top=anchor[1]-8+'px';
  $('counter').textContent='';$('number').value=no;$('note').textContent='';fan.setAttribute('aria-valuenow',focusIndex+1);fan.setAttribute('aria-valuetext','第 '+no+' 号')
@@ -131,8 +137,8 @@ function target(e){
 fan.onpointerdown=e=>{cancelFrame();const rect=fan.getBoundingClientRect();
  const again=e.pointerType!=='mouse' && lastTouch && lastTouch.index===focusIndex &&
    Math.hypot(e.clientX-rect.left-lastTouch.x,e.clientY-rect.top-lastTouch.y)<16;
- let j=again?focusIndex:target(e);if(j<0||pointer||!e.isPrimary||e.button!==0)return;pointer={id:e.pointerId,y:e.clientY,x:e.clientX,start:j,was:focusIndex};fan.setPointerCapture(e.pointerId);set(j)};
-fan.onpointermove=e=>{if(!pointer){if(e.pointerType!=='mouse')return;if(!e.movementX&&!e.movementY)return;let j=target(e);if(j>=0)queueFocus(j);return}
+ let j=again?focusIndex:target(e);if(j<0||pointer||!e.isPrimary||e.button!==0)return;pointer={id:e.pointerId,y:e.clientY,x:e.clientX,start:j,was:focusIndex,again:lastTouch?.index===j};fan.setPointerCapture(e.pointerId);set(j)};
+fan.onpointermove=e=>{if(!pointer){if(lastTouch)return;if(e.pointerType!=='mouse')return;if(!e.movementX&&!e.movementY)return;let j=target(e);if(j>=0)queueFocus(j);return}
  if(pointer.id!==e.pointerId)return;
  if(path){
    if(Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>9)pointer.drag=true;
@@ -144,7 +150,7 @@ fan.onpointermove=e=>{if(!pointer){if(e.pointerType!=='mouse')return;if(!e.movem
 fan.onpointerup=e=>{if(pointer?.id!==e.pointerId)return;flush();let p=pointer;pointer=null;
  const rect=fan.getBoundingClientRect();
  lastTouch={index:focusIndex,x:e.clientX-rect.left,y:e.clientY-rect.top};
- if(!p.drag&&(e.pointerType==='mouse'||p.was===p.start))choose()};
+ if(!p.drag&&p.was===p.start&&p.again)choose()};
 fan.onpointercancel=fan.onlostpointercapture=e=>{if(pointer?.id===e.pointerId){cancelFrame();pointer=null}};fan.onpointerleave=cancelFrame;
 
 $('past').textContent=en?'Archive ↗':'塔罗档案 ↗';$('past').onclick=()=>document.getElementById('profileNav').click();

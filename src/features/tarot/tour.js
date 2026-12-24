@@ -2,7 +2,7 @@ import { $, set } from '../../core/dom.js';
 import { tr } from '../../core/i18n.js';
 
 const steps = [
-  ['.arc-hit','凭直觉选一张|Pick a card','轻点一张牌就能翻开。手机上也可以沿牌滑动，松手后再确认。|Tap a card to reveal it. On touchscreens, slide to preview and confirm your choice.'],
+  ['.arc-hit','凭直觉选一张|Pick a card','轻点或滑动预选，再点一次浮起的牌确认。竖屏也能抽牌。|Tap or slide to preview, then tap the raised card again. Portrait works too.'],
   ['#topics','选一个主题|Choose a topic','从综合、感情到事业学业，主题会改变可选的牌阵。|Choose a theme to see spreads suited to your question.'],
   ['#question','写下心里的问题|Set an intention','试试「我现在可以做出什么改变？」也可以留空，直接抽牌。|Try “What can I change today?” or leave this blank.'],
   ['#spreadOpts','找到合适的牌阵|Choose a spread','单张适合聚焦一件事。多张牌阵会提示每个牌位的含义，抽齐后再一起揭晓。|One card gives you a focus. For larger spreads, follow the positions and reveal all cards together.'],

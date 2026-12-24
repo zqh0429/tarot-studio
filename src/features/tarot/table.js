@@ -202,17 +202,19 @@ hit.onpointerdown = (e) => {
   if (!e.isPrimary || e.button !== 0 || hit.disabled) return;
   const rect = hit.getBoundingClientRect();
   const x = e.clientX - rect.left, y = e.clientY - rect.top;
-  const again = e.pointerType !== 'mouse' && lastTouch && lastTouch.index === hot &&
-    Math.hypot(x - lastTouch.x, y - lastTouch.y) < 16;
+  const r=lastTouch && leaves[hot]?.getBoundingClientRect();
+  const again = r && lastTouch.index===hot && (Math.hypot(x-lastTouch.x,y-lastTouch.y)<10 ||
+    (e.clientX>=r.left && e.clientX<=r.right && e.clientY>=r.top && e.clientY<=r.bottom));
   const i = again ? hot : target(e);
   if (i < 0) return;
-  touch = e.pointerType === 'mouse' ? null : { x, y, again, moved:false };
+  touch = { x, y, again, moved:false };
   activePointer = e.pointerId;
   hit.setPointerCapture(e.pointerId);
   focusLeaf(i);
 };
 hit.onpointermove = (e) => {
   if (hit.disabled || (e.pointerId !== activePointer && (activePointer !== null || e.pointerType !== 'mouse'))) return;
+  if(lastTouch && activePointer===null)return;
   if (touch && !touch.moved) {
     const rect = hit.getBoundingClientRect();
     if (Math.hypot(e.clientX-rect.left-touch.x,e.clientY-rect.top-touch.y) < 9) return;
@@ -236,7 +238,9 @@ hit.onpointerup = (e) => {
   const rect = hit.getBoundingClientRect();
   if (hit.disabled || e.clientX < rect.left - 16 || e.clientX > rect.right + 16 ||
       e.clientY < rect.top - 16 || e.clientY > rect.bottom + 16) return focusLeaf(-1);
-  if (!press || !press.moved || state.plan === 'triangle') return choose(hot);
+  if (hot<0)return;
+  if ((press?.again && !press.moved) || state.plan === 'triangle') return choose(hot);
+  set('drawSub',tr('就是它了吗？再轻点一次，选定它。|Is this the one? Tap again to choose.'));
   lastTouch = { index:hot, x:e.clientX-rect.left, y:e.clientY-rect.top };
   confirmTouch.textContent = lang === 'zh' ? `确认抽取第 ${hot+1} 张` : `Draw card #${hot+1}`;
   confirmTouch.hidden = false;
@@ -334,7 +338,7 @@ function renderDeck() {
     'drawSub',
     !state.session
       ? state.plan === 'triangle' ? tr('轻点牌组，自动抽取三张牌。|Tap the deck to deal three cards.')
-        : state.spread === 1 ? tr('轻点任意一张，直接翻牌。|Tap any card to reveal it.')
+        : state.spread === 1 ? tr('静下心来，感受塔罗牌的能量。|Feel the energy of the cards.')
         : tr('按顺序点选，抽齐后揭晓。|Pick cards in order, then reveal.')
       : mixing
         ? zh
@@ -343,10 +347,10 @@ function renderDeck() {
         : state.revealed
           ? t().revealed
           : matchMedia('(any-pointer: coarse)').matches
-            ? tr('轻点抽取，滑动预选后确认 · 点已抽的牌放回|Tap to draw or slide to preview and confirm. Tap drawn cards to return them.')
+            ? tr('轻点预选，再点确认 · 点已抽的牌放回|Tap to preview, tap again to confirm. Tap drawn cards to return them.')
             : zh
-            ? '轻点抽牌，或滑动选牌后松手 · 点下方的牌放回'
-            : 'Tap to draw or slide and release. Tap a drawn card to return it.',
+            ? '轻点预选，再点确认 · 点下方的牌放回'
+            : 'Click to preview, click again to draw. Tap a drawn card to return it.',
   );
   set(
     'spreadName',
@@ -375,7 +379,7 @@ function renderDeck() {
       );
   }
   if (path?.stack && !mixing && !state.revealed && state.selected.length < state.spread)
-    set('drawSub', state.session ? tr('牌已洗好，开始后横向选牌。|Ready to draw in landscape.') : tr('先洗牌，再横向选牌。|Shuffle to begin.'));
+    set('drawSub', state.session ? tr('牌已洗好，跟随直觉选牌。|Ready to draw.') : tr('先洗牌，再跟随直觉选牌。|Shuffle to begin.'));
   set(
     'status',
     !state.session

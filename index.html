@@ -29,10 +29,8 @@
       </section>
     </dialog>
     <header>
-      <div class="brand">
-        Arcana
-      </div>
-      <nav class="nav" aria-label="Navigation">
+      <button class="brand" id="menuToggle" aria-expanded="false" aria-controls="siteMenu">Arcana <span aria-hidden="true">☰</span></button>
+      <nav id="siteMenu" hidden class="nav" aria-label="Navigation">
         <button class="ghost active" id="readNav"></button>
         <button class="ghost" id="answersNav">Book of Answers</button>
         <button class="ghost" id="guideNav" disabled>Tarot guide</button>
@@ -284,7 +282,7 @@
             <div class="spreadopts" id="spreadOpts"></div>
             <button id="browse"></button>
             <div id="jointTools"></div>
-            <button class="primary full" id="shuffle"></button>
+
             <button id="toTable"></button>
             <div class="notice" id="privateNote"></div>
           </aside>
@@ -295,10 +293,14 @@
               <p class="sub" id="drawSub"></p>
               <b id="spreadName"></b>
               <div id="deck" class="deck"></div>
+              <div class="roundTools">
+                <button id="shuffle" class="primary"></button>
+                <button id="reset" class="ghost"></button>
+              </div>
               <div id="status" class="status" role="status" aria-live="polite"></div>
               <div class="actions">
                 <button id="reveal" class="primary hidden"></button>
-                <button id="reset" class="ghost hidden"></button>
+
               </div>
             </section>
             <section id="results" class="panel results hidden" aria-live="polite">

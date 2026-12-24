@@ -1,25 +1,25 @@
-import { handset, wideDraw } from './wide-draw.js';
-import { cardPath, nearestCard, stackedDeck } from './card-path.js';
+import { cardPath, nearestCard } from './card-path.js';
 import {rand} from '../core/random.js';
 export function mountFan(host,en,draw){
 const root=host.shadowRoot||host.attachShadow({mode:'open'});
 root.innerHTML='<style>\n*{box-sizing:border-box}:host{margin:0;background:var(--bg);color:var(--text);font:17px "Songti SC","STSong",serif;--rule:var(--line)}:host:after{content:"";position:fixed;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'175\' height=\'175\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'.79\' numOctaves=\'4\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Cpath filter=\'url(%23n)\' opacity=\'.52\' d=\'M0 0h175v175H0z\'/%3E%3C/svg%3E");mix-blend-mode:multiply;opacity:.44;pointer-events:none;z-index:200}\nmain{position:relative;height:max(82svh,690px);overflow:hidden;background:radial-gradient(ellipse at 18% 10%,#fff4e97a,transparent 63%)}header,footer{display:flex;align-items:center;justify-content:space-between;position:absolute;left:4%;right:4%;z-index:110}header{top:2.4%}footer{bottom:4%;font-size:16px}em{font:italic clamp(46px,5vw,86px)/1 \'Baskerville\',\'Times New Roman\';letter-spacing:-.072em}button,select,input{font:inherit;color:inherit;background:none;border:0;cursor:pointer;border-radius:0}button{padding:8px 0}nav button{margin-left:36px;letter-spacing:2px}button:hover,button[aria-pressed=true]{box-shadow:inset 0 -1px}article{position:absolute;left:4.5%;top:17%;z-index:100;width:min(38%,490px);pointer-events:none}article button,article input,article select{pointer-events:auto}i{font:italic 23px Georgia}i:before{content:\'\';display:block;width:58px;border-top:2px solid var(--gold);margin-bottom:17px}h1{font:400 clamp(48px,5.2vw,90px)/1.15 "Songti SC",serif;letter-spacing:.12em;margin:15px 0}p{line-height:1.7;margin:10px 0;letter-spacing:1px}#fan{position:absolute;inset:0;touch-action:none;user-select:none}#orbit{position:absolute;inset:0;width:100%;height:100%}.leaf{aspect-ratio:18/31;background:var(--back-art,linear-gradient(var(--back-ink),var(--back-ink))) center/100% 100%;position:absolute;transform-origin:50% 50%;border-radius:5%;box-shadow:-1px 1px 2px #37122088;transition:transform .23s,left .23s,top .23s;pointer-events:none}.leaf.hot{box-shadow:0 16px 24px #32112257}#settings{max-width:355px}input,select{width:100%;border-bottom:1px solid var(--rule);padding:8px 0;margin-bottom:8px;outline-offset:3px}input{cursor:text}input::placeholder{color:var(--muted)}#settings small{display:block;font-size:14px}#counter{font:italic 20px Georgia}footer button{padding:8px 12px}#confirm{border-bottom:1px solid;margin:0 14px}#reading{position:absolute;inset:15% 4% 10%;z-index:105;text-align:center;overflow:auto;background:var(--bg)}#list{display:flex;flex-wrap:wrap;justify-content:center;gap:30px;margin:20px auto;max-width:1200px}figure{margin:0;width:min(200px,39vw)}figure img{display:block;width:100%;border-radius:8px;box-shadow:0 8px 18px #45242c33;margin:12px auto;cursor:zoom-in}figure p{font-size:14px}#list:has(figure:only-child) figure{width:min(235px,32vh,56vw)}dialog{background:none;border:0;padding:0}dialog::backdrop{background:#2a1424c9}dialog img{display:block;max-height:88svh;max-width:90vw}#reveal{font-size:21px;border-bottom:1px solid}#questionText{overflow-wrap:anywhere}\n@media(max-width:720px){main{height:max(82svh,710px)}header{top:3%}em{font-size:40px}nav button{margin-left:14px;font-size:14px;letter-spacing:0}article{top:14%;width:90%}i{font-size:17px}i:before{margin-bottom:10px}h1{font-size:43px;margin:10px 0}p{font-size:14px}footer{font-size:14px;bottom:3%;flex-wrap:wrap}footer button{padding:10px 6px}#confirm{margin:0 3px}#counter{font-size:15px}#settings{max-width:78%}#list{gap:18px}#reading{inset:12% 3% 11%}}@media(prefers-reduced-motion:reduce){.leaf{transition:none}}\n#reset{background:var(--paper,var(--bg));padding:8px}main:has(#formal[aria-pressed=true]) #orbit{opacity:.28} @media(min-width:721px){main:has(#formal[aria-pressed=true]) article{top:12%}main:has(#formal[aria-pressed=true]) h1{font-size:min(5vw,6vh);margin:8px 0}#settings{width:85%}#hint{margin:5px 0}main:has(#formal[aria-pressed=true]) article{background:radial-gradient(ellipse at 20% 60%,var(--panel) 35%,transparent 76%)}}@media(max-height:780px) and (min-width:721px){main:has(#formal[aria-pressed=true]) article{top:14%;font-size:14px}#settings input,#settings select{margin-bottom:2px;padding:4px 0}#label:before{display:none}}@media(max-width:720px){main:has(#formal[aria-pressed=true]) article{top:12%}h1{font-size:36px}#settings input,#settings select{margin-bottom:3px;padding:5px 0}} footer{justify-content:flex-end;gap:5vw}#reset{background:none}#actions{margin-right:10vw}#counter{min-width:66px}#reading:not([hidden])~footer{justify-content:space-between} @media(max-width:720px){footer{justify-content:space-between;gap:0}#actions{margin:0}}  .leaf{pointer-events:auto;cursor:pointer;transition:transform .15s cubic-bezier(.22,.65,.32,1)}.leaf.hot{box-shadow:-2px 2px 5px #37122066}#badge{padding:2px 6px;border-radius:8px;background:var(--panel);color:var(--text);position:absolute;pointer-events:none;font:italic 19px Georgia;transform:translate(-50%,-100%);border-bottom:1px solid;z-index:89}#number{width:3em;padding:4px;text-align:center;font:italic 20px Georgia;cursor:text;margin:0}#locate{font-size:14px;white-space:nowrap}#locate button{padding:6px}#locate[hidden],#badge[hidden]{display:none}#actions{margin:0}footer{gap:2vw}#orbit{display:none}#counter{min-width:0}#intro{z-index:94}#reset{background:transparent}footer{pointer-events:none}footer>*{pointer-events:auto}#note{position:absolute;right:0;bottom:100%;font-size:13px} @media(max-width:720px){footer{justify-content:space-between;gap:0;font-size:13px;bottom:2%}#locate{font-size:12px}#number{font-size:16px;width:2.3em}footer button,#locate button,#reset{padding:7px 3px}#confirm{margin:0}#badge{font-size:16px}}@media(prefers-reduced-motion:reduce){.leaf{transition:none}}:host{display:block}header,#settings,#reading,#counter{display:none}header em{font-size:35px}main{height:max(690px,84svh);background:none}article{top:6%}:host{background:none}:host:after{display:none}#confirm:disabled{opacity:.46;cursor:default}#label{font:32px "Great Vibes",cursive;color:var(--gold)}#label:before{display:none}#heading{font-family:"Kaiti SC","STKaiti","Songti SC",serif}#past{position:absolute;right:4%;top:5%;z-index:101;color:var(--gold);font:15px var(--serif);border-bottom:1px solid var(--line);padding:9px 3px}@media(max-width:720px){#label{font-size:26px}#heading{font-size:35px;margin:6px 0}}</style><main><button id="past"></button><header><em>Arcana</em><nav><button id="daily">每日一牌</button><button id="formal">提问占卜</button></nav></header>\n<article id="intro"><i id="label"></i><h1 id="heading"></h1><div id="settings"><input id="question" placeholder="写下你的问题（选填）" maxlength="300" aria-label="你的问题"><select id="spread" aria-label="选择牌阵"></select><small id="desc"></small></div><p id="hint"></p></article>\n<svg id="orbit" viewBox="0 0 1400 900" preserveAspectRatio="none"><ellipse cx="755" cy="520" rx="697" ry="256" transform="rotate(-19 755 520)" stroke="var(--gold)" stroke-width=".9" fill="none"/></svg>\n<div id="fan" role="slider" tabindex="0" aria-label="选择塔罗牌" aria-valuemin="1"></div>\n<section id="reading" hidden><i id="resultLabel"></i><p id="questionText"></p><div id="list"></div><button id="reveal">翻开牌面</button></section>\n<span id="badge"></span><footer><span id="note" role="status"></span><button id="reset">↻\u3000洗牌</button><div id="actions"><button id="prev" aria-label="前一张">←</button><button id="confirm">选取此牌</button><button id="next" aria-label="后一张">→</button></div><form id="locate"><label>第 <input id="number" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="洗牌后的位置编号"> 号</label><button>定位</button></form><span id="counter"></span></footer></main>';
 const $=id=>root.getElementById(id),fan=$('fan'),chosen=[];
-const start = document.createElement('button');
-start.textContent = en ? 'Start drawing' : '开始抽牌';
-start.hidden = true;
-start.onclick = () => wideDraw(en, [], 1, i => draw(deck[i]));
-$('reset').after(start);
+const pile=document.createElement('button');
+pile.title=en?'Tap the pile to shuffle':'轻点牌堆重新洗牌';
+pile.setAttribute('aria-label',pile.title);
+pile.className='miniPile';
+fan.after(pile);
+pile.onclick=animateShuffle;
 const style = document.createElement('style');
 style.textContent = `
+.miniPile{position:absolute;left:50%;top:76%;transform:translate(-50%,-50%);width:62px;height:48px;z-index:90}
+.miniPile:before{content:'';display:block;margin:auto;width:46px;height:27px;background:var(--back-art) center/100% 100%;border-radius:3px;box-shadow:0 2px var(--foil),0 4px var(--back-ink),0 6px var(--foil),0 8px var(--back-ink)}
 main .leaf.hot{box-shadow:0 0 16px #efb353ba,0 9px 16px #38132350;animation:drift 2s ease-in-out infinite alternate}
 @keyframes drift{to{translate:0 -4px}}
 @media(prefers-reduced-motion:reduce){main .leaf.hot{animation:none}}
-main.stacked #fan {pointer-events:none}
-main.stacked :is(#actions,#locate,#counter,#orbit) {display:none!important}
-main.stacked footer {justify-content:center;gap:18px;bottom:9%}
-main.stacked footer button {padding:10px 20px;border-bottom:1px solid var(--gold);background:none}
-main.stacked .leaf {box-shadow:-1px 1px 1px #37122035}
+#reset{border:1px solid var(--line);border-radius:24px;padding:9px 12px;background:var(--panel)}
+#reset:before{content:"";display:inline-block;width:14px;height:23px;vertical-align:middle;border-radius:2px;margin-right:9px;background:var(--back-art) center/cover;box-shadow:2px 1px var(--foil),4px 2px var(--back-ink)}
+@media(max-width:720px){main{height:clamp(430px,68svh,590px)}footer{justify-content:center;gap:10px}#locate{width:100%;text-align:center}#hint{font-size:13px}}
 `;
 root.append(style);
 let ready=false;
@@ -36,7 +36,7 @@ async function animateShuffle() {
   const width = fan.clientWidth;
   const height = fan.clientHeight;
   const split = parseFloat(fan.firstElementChild.style.width) * .54;
-  const controls = [fan, $('actions'), $('locate')];
+  const controls = [pile,fan, $('actions'), $('locate')];
   controls.forEach(el => el.inert = true);
   $('reset').disabled = true;
   $('note').textContent = en ? 'Shuffling…' : '洗牌中…';
@@ -61,7 +61,7 @@ async function animateShuffle() {
   motions = [];
   ready=true;layout();
   controls.forEach(el => el.inert = false);
-  fan.inert=handset.matches;
+  fan.inert=false;
   $('reset').disabled = false;
   $('note').textContent = '';
 }
@@ -72,23 +72,18 @@ function layout(){
  const w=fan.clientWidth,h=fan.clientHeight;
  if(!w||!h)return;
  width=w; height=h;
- const stack=handset.matches;
- root.querySelector('main').classList.toggle('stacked',stack);
- fan.inert=stack || motions.length>0;
- start.hidden=!stack || !ready;
- $('hint').textContent=stack ? (ready ? (en?'Ready to draw.':'牌已洗好，跟随直觉选牌。') : (en?'Shuffle to begin.':'先洗牌，再跟随直觉选牌。')) : (en?'Feel the energy of the cards.':'静下心来，感受塔罗牌的能量。');
- if(stack){focusIndex=-1;lastTouch=null;}
- path=stack ? stackedDeck(w) : cardPath(w,deck.length,matchMedia('(any-pointer: coarse)').matches);
+ fan.inert=motions.length>0;
+ path=cardPath(w,deck.length,matchMedia('(any-pointer: coarse)').matches);
  top=path ? (h-path.extent)/2+42 : 0;
  const cw=path?.width ?? Math.min(w*.159,h*.245);
  cardHeight=cw*31/18;
- const span=w-cw*1.14,amp=h*.211;
+ const span=w-cw*1.85,amp=Math.min(w*.14,h*.18);
  centers=[...fan.children].map((el,j)=>{
-   const u=(j/(deck.length-1)-.63)/.63;
+   const u=(j/(deck.length-1)-.5)/.5;
    const p=path?.points[j];
-   const x=p?.x ?? (cw*.55+span*j/(deck.length-1));
-   const y=p ? p.y+top : h*.511+amp*u*u;
-   const angle=p?.angle ?? Math.atan(2*amp*u/(.63*span));
+   const x=p?.x ?? (cw*.925+span*j/(deck.length-1));
+   const y=p ? p.y+top : h*.54+amp*u*u;
+   const angle=p?.angle ?? Math.atan(2*amp*u/(.5*span));
    el.style.cssText='width:'+cw+'px;left:'+x+'px;top:'+y+'px;z-index:'+(j+1);
    el.dataset.index=j;
    return {x,y,angle,sin:Math.sin(angle),cos:Math.cos(angle),el};
@@ -129,6 +124,7 @@ function cancelFrame(){
 }
 $('locate').onsubmit=e=>{e.preventDefault();let n=Number($('number').value),j=deck.findIndex(c=>c.no===n);if(j<0){$('note').textContent=chosen.some(c=>c.no===n)?'这张已抽出，请换个号码':(en?'Enter 1–78':'请输入 1 至 78 的整数');return}set(j);$('number').value=deck[j].no;$('note').textContent='';$('number').blur()};
 function target(e){
+ if(!path && e.pointerType!=='mouse'){const r=fan.getBoundingClientRect();return Math.max(0,Math.min(77,Math.round((e.clientX-r.left-centers[0].x)*77/(centers[77].x-centers[0].x))))}
  if(path){
    const rect=fan.getBoundingClientRect();
    return nearestCard(path,e.clientX-rect.left,e.clientY-rect.top-top);
@@ -137,10 +133,10 @@ function target(e){
 fan.onpointerdown=e=>{cancelFrame();const rect=fan.getBoundingClientRect();
  const again=e.pointerType!=='mouse' && lastTouch && lastTouch.index===focusIndex &&
    Math.hypot(e.clientX-rect.left-lastTouch.x,e.clientY-rect.top-lastTouch.y)<16;
- let j=again?focusIndex:target(e);if(j<0||pointer||!e.isPrimary||e.button!==0)return;pointer={id:e.pointerId,y:e.clientY,x:e.clientX,start:j,was:focusIndex,again:lastTouch?.index===j};fan.setPointerCapture(e.pointerId);set(j)};
+ if(!e.target.classList.contains('leaf'))return;let j=again||e.target.classList.contains('hot')?focusIndex:target(e);if(j<0||pointer||!e.isPrimary||e.button!==0)return;pointer={id:e.pointerId,y:e.clientY,x:e.clientX,start:j,was:focusIndex,again:lastTouch?.index===j};fan.setPointerCapture(e.pointerId);set(j)};
 fan.onpointermove=e=>{if(!pointer){if(lastTouch)return;if(e.pointerType!=='mouse')return;if(!e.movementX&&!e.movementY)return;let j=target(e);if(j>=0)queueFocus(j);return}
  if(pointer.id!==e.pointerId)return;
- if(path){
+ if(path||e.pointerType!=='mouse'){
    if(Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>9)pointer.drag=true;
    const i=target(e);
    if(pointer.drag&&i>=0)queueFocus(i);
@@ -158,5 +154,5 @@ $('label').textContent='Daily Tarot';$('heading').textContent=en?'Daily tarot':'
 if(en){$('reset').textContent='Shuffle';$('confirm').textContent='Draw';$('locate').querySelector('button').textContent='Find';let l=$('number').parentNode;l.firstChild.nodeValue='#';l.lastChild.nodeValue='';}
 $('prev').onclick=()=>set(focusIndex<0?deck.length-1:focusIndex-1);$('next').onclick=()=>set(focusIndex+1);$('confirm').onclick=choose;$('reset').onclick=animateShuffle;
 fan.onkeydown=e=>{if(e.key==='ArrowLeft')set(focusIndex<0?deck.length-1:focusIndex-1);if(e.key==='ArrowRight')set(focusIndex+1);if(e.key==='Enter')choose()};
-handset.addEventListener('change',layout);shuffle();const obs=new ResizeObserver(()=>{if(fan.clientWidth && (fan.clientWidth!==width || fan.clientHeight!==height))layout()});obs.observe(fan);return ()=>{cancelFrame();obs.disconnect();handset.removeEventListener('change',layout);motions.forEach(motion => motion.cancel())};
+shuffle();const obs=new ResizeObserver(()=>{if(fan.clientWidth && (fan.clientWidth!==width || fan.clientHeight!==height))layout()});obs.observe(fan);return ()=>{cancelFrame();obs.disconnect();motions.forEach(motion => motion.cancel())};
 }

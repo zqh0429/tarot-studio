@@ -1,7 +1,7 @@
 import { collectCards } from '../card-album.js';
 import { dateKey } from '../archive-data.js';
-import { handset, wideDraw } from '../wide-draw.js';
-import { cardPath, nearestCard, stackedDeck } from '../card-path.js';
+
+import { cardPath, nearestCard } from '../card-path.js';
 import { $, reduceMotion, set } from '../../core/dom.js';
 import { lang, t, tr } from '../../core/i18n.js';
 import { rand } from '../../core/random.js';
@@ -29,12 +29,9 @@ function renderControls() {
   drawControls(selectPlan);
 }
 const table = $('deck');
-const startDraw = document.createElement('button');
-startDraw.className = 'primary';
-startDraw.hidden = true;
-table.after(startDraw);
-startDraw.onclick = () => wideDraw(lang === 'en', state.selected, state.spread, choose);
-handset.addEventListener('change', () => { if (leaves.length) renderDeck(); });
+const pile=document.createElement('button');
+pile.className='miniPile';
+pile.onclick=begin;
 const leaves = [],
   places = [],
   legends = [];
@@ -86,12 +83,8 @@ function layoutFan(resizing = false) {
             : Math.min(1.32, 110 / width);
   angleLimit = 0.78;
   radius = (w * 0.49 - width * 0.97) / Math.sin(angleLimit);
-  centerY = radius + height * 0.78;
-  const stack = handset.matches && leaves.length === 78 && state.plan !== 'triangle';
-  path = stack ? stackedDeck(w) : cardPath(w, leaves.length, matchMedia('(any-pointer: coarse)').matches);
-  startDraw.hidden = !stack || !state.session || mixing || state.revealed || state.selected.length >= state.spread;
-  startDraw.textContent = state.selected.length ? tr('继续抽牌|Continue') : tr('开始抽牌|Start drawing');
-  hit.hidden = stack;
+  centerY = radius + height * 0.91;
+  path = cardPath(w, leaves.length, matchMedia('(any-pointer: coarse)').matches);
   const edge = path?.extent ??
     centerY -
     radius * Math.cos(angleLimit) +
@@ -111,10 +104,14 @@ function layoutFan(resizing = false) {
     depth = Math.max(...points.map((p) => p[1]));
   table.style.setProperty('--w', width + 'px');
   table.style.setProperty('--h', height + 'px');
-  table.classList.toggle('stacked', stack);
-  const showSlots = state.session && (!stack || state.selected.length > 0);
+
+  const showSlots = state.session && state.selected.length > 0;
   table.style.height = (showSlots ? edge + 18 + (depth + 1) * pitch : edge + 12) + 'px';
   hit.style.height = edge + 5 + 'px';
+  pile.hidden=!!path || mixing || state.selected.length>0;
+  pile.style.top=(edge-36)+'px';
+  pile.title=tr('轻点牌堆重新洗牌|Tap the pile to shuffle');
+  pile.setAttribute('aria-label',pile.title);
   const slot = (i) =>
     pose(points[i][0] * dx, row + points[i][1] * pitch - height / 2, points[i][2] || 0, zoom);
   places.forEach((el, i) => {
@@ -276,7 +273,7 @@ function renderDeck() {
       places.push(space);
       table.append(space);
     }
-    table.append(hit, badge);
+    table.append(hit, badge, pile);
     pool().forEach((_, i) => {
       const el = document.createElement('button');
       el.className = 'leaf';
@@ -301,7 +298,7 @@ function renderDeck() {
     state.revealed ||
     state.selected.length >= state.spread;
   focusLeaf(-1);
-  $('reset').classList.toggle('hidden', !state.session);
+  $('shuffle').disabled=mixing || !cards.length;
   $('reveal').classList.toggle(
     'hidden',
     !state.session || state.revealed || state.selected.length !== state.spread,
@@ -378,8 +375,6 @@ function renderDeck() {
           $('drawSub').textContent,
       );
   }
-  if (path?.stack && !mixing && !state.revealed && state.selected.length < state.spread)
-    set('drawSub', state.session ? tr('牌已洗好，跟随直觉选牌。|Ready to draw.') : tr('先洗牌，再跟随直觉选牌。|Shuffle to begin.'));
   set(
     'status',
     !state.session
@@ -405,8 +400,9 @@ function createSession() {
   state.saved = false;
 }
 async function begin() {
-  if (!cards.length || (state.session && !state.revealed)) return;
-  if (state.revealed) clearRound();
+  if (!cards.length || mixing) return;
+  if (state.revealed && !state.saved && !confirm(t().resetConfirm)) return;
+  if (state.session) clearRound();
   createSession();
   const current = state.session;
   mixing = true;
@@ -436,7 +432,7 @@ async function begin() {
           { transform: near, offset: 0.61 + offset * 0.2 },
           { transform: arc },
         ],
-        { duration: 1620, easing: 'ease-in-out' },
+        { duration: 980, easing: 'ease-in-out' },
       ).finished;
     });
     await Promise.allSettled(motions);
@@ -450,8 +446,8 @@ async function begin() {
 function reset() {
   if (state.revealed && !state.saved && !confirm(t().resetConfirm)) return;
   clearRound();
-  if (window.innerWidth > 850) $('question').focus();
-  else $('drawTitle').scrollIntoView({block:'start'});
+  $('intent').scrollIntoView({block:'start'});
+  $('question').focus({preventScroll:true});
 }
 function clearRound() {
   clearTimeout(revealTimer);

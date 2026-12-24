@@ -252,3 +252,57 @@ html:has(#tour[open]) {overflow:hidden;scroll-behavior:auto}
   #intent .chip {min-height:44px}
   #intent #topics {column-gap:18px}
 }
+#siteMenu[hidden]{display:none!important}
+body>header {justify-content:flex-start;gap:12px;padding-block:10px}
+#menuToggle {display:flex;align-items:center;gap:14px;padding:4px 0;border:0;background:none;font-size:40px}
+#menuToggle span {font:19px Georgia;color:var(--gold)}
+#menuToggle[aria-expanded=true] span {transform:rotate(90deg)}
+#siteMenu {width:100%;position:relative}
+body>header #siteMenu :is(#palette,#lang){position:static}
+.roundTools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px auto 6px;max-width:520px}
+#readView .roundTools button{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;font:600 16px var(--serif);margin:0;padding:8px 5px;gap:10px}
+#readView #shuffle{background:var(--back-ink);color:var(--panel)}
+#readView #shuffle:before{content:"";width:17px;height:28px;border-radius:2px;background:var(--back-art) center/cover;box-shadow:2px 1px var(--foil),4px 2px var(--back-ink),5px 3px var(--foil);transform:rotate(-10deg)}
+#readView #reset{border:1px solid var(--gold);background:var(--panel);color:var(--gold)}
+@media(max-width:850px){
+ #readView #intent{order:-1}
+ #readView :is(#toIntent,#toTable,#intentSub,#privateNote,#step1,#step2,#drawTitle){display:none}
+ #readView .tableTools{justify-content:flex-end}
+ #readView #intent{padding:0 0 8px}
+ #readView #intentTitle{font-size:23px;margin:0 0 8px}
+ #readView #question{min-height:48px;height:54px;font-size:16px;padding:8px}
+ #readView .field{margin:6px 0}
+ #readView #topics{gap:5px}
+ #topics button.chip{font-size:14px;padding:6px 8px}
+ #readView .roundTools button{font-size:14px}
+ #readView #plan{margin:4px 0}
+ #readView #jointTools{margin:4px 0}
+ #readView #browse{margin:4px 0}
+ #readView .layout{margin-top:0}
+}
+#deck .miniPile {position:absolute;z-index:96;left:50%;transform:translateX(-50%);width:64px;height:46px;padding:0;border:none;background:none}
+#deck .miniPile:before {content:'';display:block;margin:auto;width:46px;height:27px;background:var(--back-art) center/100% 100%;box-shadow:0 2px var(--foil),0 4px var(--back-ink),0 6px var(--foil),0 8px var(--back-ink);border-radius:3px}
+#deck .miniPile:hover:before{transform:translateY(-3px)}
+@media(max-width:850px){
+ #readView .tableTools{height:0;position:relative;z-index:2}
+ #readView #tourStart{position:absolute;right:0;top:0;min-height:32px;padding:6px 10px;font-size:13px}
+ #readView #intentTitle{padding-right:90px;font-size:20px}
+ #readView #intent .field{margin:6px 0 0}
+ #readView #intent #question{min-height:42px;height:44px}
+ #readView #intent #plan,#readView #spreadLabel{display:none}
+ #readView #intent #browse{float:left;font-size:13px}
+ #readView #intent #jointTools{margin:0;border:0;padding:0;display:flex;justify-content:flex-end}
+ #readView #intent #jointTools button.ghost{font-size:13px}
+ #readView .layout{gap:4px}
+ #readView #drawSub {margin:2px 0}
+ #readView .choiceRow{min-height:32px}
+ #readView #deck {margin:0 auto}
+ #readView #intent{display:flow-root}
+}
+#menuToggle{user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#menuToggle[aria-expanded=true] span{font-size:0}
+#menuToggle[aria-expanded=true] span:before{content:"×";font:24px Georgia}
+@media(max-width:850px){
+ body>header{position:relative}
+ body>header #siteMenu #lang{position:absolute;top:-54px;right:0}
+}

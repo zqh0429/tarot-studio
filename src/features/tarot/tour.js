@@ -50,6 +50,9 @@ export function initTour() {
   }
   function show(n) {
     if (n === steps.length) return dialog.close();
+    const showMenu=steps[n][0].endsWith('Nav');
+    $('siteMenu').hidden=!showMenu;
+    $('menuToggle').setAttribute('aria-expanded',String(showMenu));
     index=n;
     const [,title,body]=steps[n];
     set('progress', '✦   '+String(n+1).padStart(2,'0')+'  /  '+steps.length);
@@ -75,6 +78,8 @@ export function initTour() {
     if(e.key==='ArrowLeft' && index)show(index-1);
   };
   dialog.onclose=()=>{
+    $('siteMenu').hidden=true;
+    $('menuToggle').setAttribute('aria-expanded','false');
     $('tourStart').focus({preventScroll:true});
     window.scrollTo({top:origin,behavior:'instant'});
   };

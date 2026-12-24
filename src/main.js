@@ -1,3 +1,4 @@
+import { suggestRotation } from './features/wide-draw.js';
 import { $, set } from './core/dom.js';
 import { lang, t, tr, toggleLanguage } from './core/i18n.js';
 import { state } from './core/state.js';
@@ -18,6 +19,19 @@ const views = ['read', 'answers', 'guide', 'daily', 'sky', 'journal', 'profile']
 import { drawStyles } from './features/tarot/decks.js';
 import { labelPalette } from './theme.js';
 import { initTour, labelTour } from './features/tarot/tour.js';
+function menu(open) {
+  $('siteMenu').hidden=!open;
+  $('menuToggle').setAttribute('aria-expanded',String(open));
+}
+$('menuToggle').onclick=()=>menu($('siteMenu').hidden);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && !$('siteMenu').hidden && !document.querySelector('dialog[open]')){
+    menu(false);$('menuToggle').focus();
+  }
+});
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#siteMenu,#menuToggle') && !$('tour').open)menu(false);
+});
 initTour();
 function renderLabels() {
   drawStyles();
@@ -106,6 +120,7 @@ $('birthPanel').querySelector('summary').onclick = event => {
 };
 function navigate(v, next = 'archive') {
   if (v === 'profile') $('birthPanel').open = next === 'birth' || !compactProfile.matches;
+  menu(false);
   state.view = v;
   heading();
   syncNavigation(v);
@@ -146,6 +161,7 @@ Cosmos.init({ navigate, renderResults, cancelReading: () => { ArcanaAI.cancel();
 loadDeck()
   .then(() => {
     renderLabels();
+    suggestRotation(lang==="en");
     Weave.load(renderResults);
     Reasoning.load(renderResults);
     for (const id of ['guideNav', 'dailyNav', 'journalNav', 'skyNav', 'profileNav', 'lang', 'tourStart'])

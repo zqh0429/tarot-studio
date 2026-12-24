@@ -62,4 +62,11 @@ const birthCities = [
   ['奥克兰', 'Auckland', -36.85, 174.76, 'Pacific/Auckland'],
 ];
 
-export { birthCities };
+const cityGroups = [
+  ['中国内地|Mainland China', 0, 40],
+  ['港澳台|HK · Macao · Taiwan', 40, 43],
+  ['亚太其他地区|Asia-Pacific', 43, 48],
+  ['欧美与大洋洲|Europe, Americas & Oceania', 48, 60],
+];
+
+export { birthCities, cityGroups };

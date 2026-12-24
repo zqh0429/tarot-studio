@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { birthCities, cityGroups } from '../src/features/astrology/cities.js';
+
+const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+
+test('cityGroups partitions birthCities completely without gaps or overlaps', () => {
+  let cursor = 0;
+  for (const [label, start, end] of cityGroups) {
+    assert.match(label, /^[^|]+\|[^|]+$/);
+    assert.equal(start, cursor);
+    assert.ok(end > start);
+    cursor = end;
+  }
+  assert.equal(cursor, birthCities.length);
+  for (const [zh, en, lat, lon] of birthCities) {
+    assert.ok(zh.trim() && en.trim());
+    assert.ok(Math.abs(lat) < 90 && Math.abs(lon) <= 180);
+  }
+});
+
+test('profile form exposes unknown-time toggle and city filter alongside required IDs', () => {
+  const html = read('index.html');
+  for (const id of [
+    'birthForm',
+    'birthDate',
+    'birthTime',
+    'unknownTime',
+    'citySearch',
+    'birthCity',
+    'autoJoint',
+    'buildSky',
+    'chartResult',
+    'jointTools',
+  ]) {
+    assert.match(html, new RegExp(`id="${id}"`), `Missing #${id}`);
+  }
+});
+
+test('light-theme joint toggle track remains distinct from its knob and card surface', () => {
+  const css = read('src/features/astrology/cosmos.css');
+  const track = css.match(/#jointToggle\s*\{[^}]*background:\s*([^;]+);/);
+  const knob = css.match(/#jointToggle:before\s*\{[^}]*background:\s*([^;]+);/);
+  assert.ok(track && knob, 'Expected #jointToggle and #jointToggle:before background declarations');
+  assert.notEqual(track[1].trim().toLowerCase(), knob[1].trim().toLowerCase());
+});

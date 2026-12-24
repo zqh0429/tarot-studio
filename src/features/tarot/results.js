@@ -73,21 +73,25 @@ function renderResults() {
   $('synthesis').innerHTML = `<h3>${tr('整体解读|Overall reading')}</h3>
     ${r.question ? `<p class="readingQuestion">${esc(r.question)}</p>` : ''}
     ${focus && focus !== overview ? `<strong>${esc(focus)}</strong>` : ''}
-    <p>${esc(compact(overview))}</p><p>${esc(compact(advice))}</p>`;
+    <p>${esc(compact(overview))}</p><p>${esc(compact(advice))}</p>
+    ${Cosmos.spotlight(r)}`;
+  const openBtn = $('synthesis').querySelector('[data-open-notes]');
+  if (openBtn) openBtn.onclick = openNotes;
   $('showNotes').hidden = !(r.cosmic || r.weave || r.reasoning);
-  set('showNotes', tr('查看联读依据|Reading notes'));
+  set('showNotes', r.cosmic ? tr('星盘与牌阵依据|Chart & spread notes') : tr('查看联读依据|Reading notes'));
   set('save', state.saved ? t().saved : t().save);
   $('save').disabled = state.saved;
 }
 const notesDialog = $('spreadNotes');
-$('showNotes').onclick = () => {
+function openNotes() {
   const r = getReading();
   set('spreadNotesTitle', $('showNotes').textContent);
   $('closeNotes').setAttribute('aria-label', t().ai.close);
   $('spreadNotesBody').innerHTML = Cosmos.reflection(r) + Weave.render(r) + Reasoning.render(r);
   $('spreadNotesBody').scrollTop = 0;
   notesDialog.showModal();
-};
+}
+$('showNotes').onclick = openNotes;
 $('closeNotes').onclick = () => notesDialog.close();
 notesDialog.onclick = (event) => { if (event.target === notesDialog) notesDialog.close(); };
 notesDialog.onclose = () => $('spreadNotesBody').replaceChildren();

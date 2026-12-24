@@ -341,8 +341,13 @@
                 <span data-sky="time"></span>
                 <input id="birthTime" type="time" />
               </label>
+              <label class="skyCheck subtleCheck">
+                <input type="checkbox" id="unknownTime" />
+                <span data-sky="unknownTime"></span>
+              </label>
               <label>
                 <span data-sky="place"></span>
+                <input id="citySearch" type="search" autocomplete="off" />
                 <select id="birthCity" required></select>
               </label>
               <div id="coordinates" hidden>

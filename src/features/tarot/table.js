@@ -61,7 +61,7 @@ function createSession() {
 async function begin() {
   if (!cards.length || drawTable.mixing) return;
   if (state.revealed && !state.saved && !confirm(t().resetConfirm)) return;
-  if (state.session) clearRound();
+  if (state.session) clearRound(state.revealed);
   createSession();
   await drawTable.shuffle();
 }
@@ -71,10 +71,10 @@ function reset() {
   $('intent').scrollIntoView({block:'start'});
   $('question').focus({preventScroll:true});
 }
-function clearRound() {
+function clearRound(keepJoint = false) {
   clearTimeout(revealTimer);
   ArcanaAI.cancel();
-  Cosmos.reset();
+  if (!keepJoint) Cosmos.reset();
   state.session = null;
   drawTable.cancel();
   state.selected = [];

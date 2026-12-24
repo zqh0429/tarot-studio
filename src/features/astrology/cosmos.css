@@ -38,10 +38,21 @@ header {
   color: var(--text);
   margin-top: 6px;
   background: var(--panel);
-  border: 1px solid #574665;
+  border: 1px solid var(--line);
   border-radius: 10px;
   padding: 10px;
   min-height: 45px;
+}
+#birthForm input:disabled,
+#birthForm select:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+#citySearch {
+  margin-bottom: 6px;
+}
+#buildSky.isDirty {
+  box-shadow: 0 0 0 3px var(--line);
 }
 #birthForm input:focus,
 #birthForm select:focus {
@@ -83,6 +94,11 @@ header {
   cursor: pointer;
   margin-top: 16px;
 }
+.skyForm label.subtleCheck {
+  margin-top: 8px;
+  font-size: 0.83rem;
+  color: var(--muted);
+}
 .skyCheck input {
   width: 18px;
   height: 18px;
@@ -109,6 +125,24 @@ header {
   overflow: hidden;
   background: linear-gradient(140deg,var(--panel),var(--bg));
 }
+.skyReturnBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  text-align: left;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.skyReturnBar .fine {
+  margin: 0;
+}
+.skyReturnBar button {
+  font-size: 0.84rem;
+  padding: 8px 14px;
+  flex: none;
+}
 .skyStage svg {
   display: block;
   width: 100%;
@@ -117,13 +151,78 @@ header {
   font-family: "Apple Symbols", "Segoe UI Symbol", sans-serif;
   overflow: visible;
 }
-.skyStage svg [role="button"] {
+.skyStage svg .wheelRing.outer {
+  stroke: var(--gold);
+  stroke-opacity: 0.72;
+  stroke-width: 1.2;
+}
+.skyStage svg .wheelRing.mid {
+  stroke: var(--muted);
+  stroke-opacity: 0.68;
+}
+.skyStage svg .wheelRing.inner,
+.skyStage svg .wheelRing.core {
+  stroke: var(--line);
+}
+.skyStage svg .wheelTick {
+  stroke: var(--line);
+}
+.skyStage svg .wheelTick.major {
+  stroke: var(--gold);
+  stroke-opacity: 0.68;
+}
+.skyStage svg .wheelSign {
+  fill: var(--text);
+}
+.skyStage svg .wheelSpoke {
+  stroke: var(--line);
+}
+.skyStage svg .wheelHouse {
+  fill: var(--muted);
+  font-weight: 500;
+}
+.skyStage svg .aspectLine {
+  stroke: var(--line);
+  stroke-width: 1;
+  transition: stroke 0.18s, stroke-width 0.18s;
+}
+.skyStage svg .aspectLine.active {
+  stroke: var(--gold);
+  stroke-width: 1.8;
+}
+.skyStage svg .planetLeader {
+  stroke: var(--muted);
+  stroke-opacity: 0.72;
+  stroke-width: 1;
+}
+.skyStage svg .planetNode {
   cursor: pointer;
+}
+.skyStage svg .planetNode circle {
+  fill: var(--panel);
+  stroke: var(--gold);
+  stroke-width: 1.25;
+  transition: fill 0.16s, stroke 0.16s;
+}
+.skyStage svg .planetNode .planetGlyph {
+  fill: var(--text);
+}
+.skyStage svg .planetNode[aria-pressed="true"] circle {
+  fill: var(--back-ink);
+  stroke: var(--gold);
+  stroke-width: 1.6;
+}
+.skyStage svg .planetNode[aria-pressed="true"] .planetGlyph {
+  fill: var(--panel);
 }
 .skyStage svg [role="button"]:focus-visible circle,
 .skyStage svg [role="button"]:hover circle {
-  stroke: white;
-  stroke-width: 2px;
+  stroke: var(--gold);
+  stroke-width: 2.2px;
+}
+.skyStage li.active {
+  color: var(--gold);
+  font-weight: 550;
 }
 .skyEmpty {
   min-height: 370px;
@@ -300,13 +399,14 @@ header {
   margin-top: 16px;
 }
 .orbitControl {
-  border: 1px solid #51415f;
+  border: 1px solid var(--line);
   border-radius: 15px;
   background: var(--panel);
   overflow: hidden;
+  transition: border-color 0.18s, background 0.18s;
 }
-.orbitControl:has(:checked) {
-  border-color: #aa885d;
+.orbitControl:has(#jointToggle:checked) {
+  border-color: var(--gold);
   background: linear-gradient(140deg,var(--panel),var(--bg));
 }
 .toggleLine {
@@ -314,7 +414,7 @@ header {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 13px 14px;
+  padding: 12px 14px 10px;
   cursor: pointer;
 }
 .toggleLine strong {
@@ -325,46 +425,83 @@ header {
 .orbitControl small {
   display: block;
   font-size: 0.8rem;
-  color: var(--text);
-  line-height: 1.55;
+  color: var(--muted);
+  line-height: 1.5;
   margin-top: 3px;
+}
+.orbitProfileBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 14px 11px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.orbitSummary {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.orbitEdit {
+  flex: none;
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  margin: 0;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--gold);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.orbitEdit:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  text-decoration: none;
 }
 #jointToggle {
   appearance: none;
-  width: 42px;
+  width: 44px;
   flex: none;
   height: 24px;
-  background: var(--panel);
+  background: var(--wash);
+  border: 1px solid var(--line);
   border-radius: 20px;
   cursor: pointer;
   margin: 0;
   position: relative;
+  transition: background 0.18s, border-color 0.18s;
 }
 #jointToggle:before {
   content: "";
   position: absolute;
   width: 18px;
   height: 18px;
-  left: 3px;
-  top: 3px;
-  background: #fff5e7;
+  left: 2px;
+  top: 2px;
+  background: var(--panel);
   border-radius: 100%;
+  box-shadow: 0 1px 3px #0000002e;
   transition: transform 0.18s;
 }
 #jointToggle:checked {
   background: var(--gold);
+  border-color: var(--gold);
 }
 #jointToggle:checked:before {
-  transform: translateX(18px);
+  transform: translateX(20px);
   background: var(--panel);
 }
 #jointToggle:disabled {
-  cursor: default;
-  opacity: 0.7;
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 #orbitSettings {
-  padding: 12px 14px 14px;
-  border-top: 1px solid #ffffff15;
+  padding: 11px 14px 13px;
+  border-top: 1px solid var(--line);
   font-size: 0.85rem;
   color: var(--text);
 }
@@ -374,10 +511,74 @@ header {
   font-size: 16px;
   color: var(--text);
   background: var(--panel);
-  padding: 10px;
-  border: 1px solid #69506f;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
   border-radius: 9px;
   margin: 6px 0;
+}
+.cosmicSpotlight {
+  margin-top: 14px;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--gold);
+  border-radius: 6px 14px 14px 6px;
+  background: linear-gradient(135deg, var(--panel), var(--bg));
+  text-align: left;
+}
+.cosmicHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: var(--gold);
+  font-weight: 600;
+}
+.cosmicHead em {
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.76rem;
+  color: var(--text);
+  background: var(--wash);
+  border: 1px solid var(--line);
+  padding: 2px 9px;
+  border-radius: 99px;
+}
+.cosmicPair {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin: 8px 0 6px;
+  font-family: var(--serif);
+  font-size: 0.98rem;
+  color: var(--text);
+}
+.cosmicPair b {
+  color: var(--gold);
+  font-weight: 400;
+}
+.cosmicLead {
+  margin: 4px 0 8px;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: var(--text);
+}
+.cosmicMore {
+  background: none;
+  border: 0;
+  padding: 4px 0 0;
+  margin: 0;
+  font: inherit;
+  font-size: 0.84rem;
+  color: var(--gold);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cosmicMore:hover {
+  opacity: 0.8;
 }
 #jointToggle:focus-visible,
 #jointFocus:focus-visible,

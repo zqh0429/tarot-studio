@@ -2,7 +2,7 @@ import { $, esc, set } from '../../core/dom.js';
 import { lang, t, tr } from '../../core/i18n.js';
 import { getReading, state } from '../../core/state.js';
 import { ArcanaAstro } from './astro.js';
-import { birthCities } from './cities.js';
+import { birthCities, cityGroups } from './cities.js';
 import { cards, name } from '../tarot/catalog.js';
 import { portrait } from '../tarot/decks.js';
 import { verdictIn } from '../tarot/rules.js';
@@ -150,8 +150,63 @@ const Cosmos = (() => {
     active = 'Sun',
     use = false,
     ready = false,
-    failed = false;
+    failed = false,
+    fromTarot = false,
+    savedTime = '',
+    renderedChart = null,
+    renderedLang = '',
+    renderedClassics = false;
   const val = (id) => $(id).value.trim();
+  function chartSummary(c) {
+    if (!c) return '';
+    const positions = pos(c);
+    const items = ['Sun', 'Moon', 'ASC']
+      .filter((b) => b in positions)
+      .map((b) =>
+        `${points[b][0]} ${c.uncertain.includes(b) ? tr('跨座|Var') : signName(positions[b])}`,
+      );
+    if (!c.timeKnown) items.push(tr('时间未知|No time'));
+    return items.join(' · ');
+  }
+  function isFormDirty() {
+    if (!profile) return false;
+    const c = birthCities[val('birthCity')];
+    const current = {
+      date: val('birthDate'),
+      time: $('unknownTime')?.checked ? '' : val('birthTime'),
+      city: c ? c[0] + ' / ' + c[1] : val('placeName'),
+      zone: c ? c[4] || 'Asia/Shanghai' : val('birthZone'),
+      lat: c ? c[2] : Number(val('birthLat')),
+      lon: c ? c[3] : Number(val('birthLon')),
+      enabled: $('autoJoint').checked,
+    };
+    return (
+      current.date !== profile.date ||
+      current.time !== profile.time ||
+      current.city !== profile.city ||
+      current.zone !== profile.zone ||
+      current.lat !== profile.lat ||
+      current.lon !== profile.lon ||
+      current.enabled !== profile.enabled
+    );
+  }
+  function updateDirty() {
+    const dirty = isFormDirty();
+    $('buildSky').classList.toggle('isDirty', dirty);
+    if (dirty) set('profileNotice', t().profile.unsaved);
+    else if ($('profileNotice').textContent === t().profile.unsaved) set('profileNotice', '');
+  }
+  function syncUnknownTime(unknown, restore = false) {
+    const timeEl = $('birthTime');
+    if (unknown) {
+      if (timeEl.value) savedTime = timeEl.value;
+      timeEl.value = '';
+      timeEl.disabled = true;
+    } else {
+      timeEl.disabled = false;
+      if (restore && !timeEl.value && savedTime) timeEl.value = savedTime;
+    }
+  }
   function cityChanged() {
     const city = birthCities[val('birthCity')],
       manual = val('birthCity') === 'other';
@@ -167,19 +222,48 @@ const Cosmos = (() => {
           ),
     );
   }
-  let cityLanguage;
-  function cities() {
-    if (cityLanguage === lang) return;
-    cityLanguage = lang;
+  let cityCacheKey = '';
+  function cities(force = false) {
+    const select = $('birthCity');
+    const search = $('citySearch');
+    const query = search ? search.value.trim().toLowerCase() : '';
+    const cacheKey = `${lang}:${query}`;
+    if (search) search.placeholder = t().profile.citySearch;
+    if (!force && cityCacheKey === cacheKey) return;
+    cityCacheKey = cacheKey;
     const current = val('birthCity');
-    $('birthCity').replaceChildren(
-      new Option(tr('请选择城市|Choose city'), ''),
-      new Option(tr('其他城市 / 自定义坐标|Other / custom coordinates'), 'other'),
-      ...birthCities.map(
-        ([zh, en], i) => new Option(lang === 'zh' ? `${zh} · ${en}` : `${en} · ${zh}`, i),
-      ),
-    );
-    $('birthCity').value = current;
+    const nodes = [new Option(tr('请选择城市|Choose city'), '')];
+    const matches = [];
+    if (query) {
+      birthCities.forEach(([zh, en], i) => {
+        if (zh.toLowerCase().includes(query) || en.toLowerCase().includes(query)) {
+          matches.push(i);
+          nodes.push(new Option(lang === 'zh' ? `${zh} · ${en}` : `${en} · ${zh}`, i));
+        }
+      });
+      if (!matches.length) {
+        const empty = new Option(tr('未找到匹配城市，可选下方自定义|No match — use custom below'), '');
+        empty.disabled = true;
+        nodes.push(empty);
+      }
+    } else {
+      for (const [groupLabel, start, end] of cityGroups) {
+        const group = document.createElement('optgroup');
+        group.label = tr(groupLabel);
+        for (let i = start; i < end; i++) {
+          const [zh, en] = birthCities[i];
+          group.append(new Option(lang === 'zh' ? `${zh} · ${en}` : `${en} · ${zh}`, i));
+        }
+        nodes.push(group);
+      }
+    }
+    nodes.push(new Option(tr('其他城市 / 自定义坐标|Other / custom coordinates'), 'other'));
+    select.replaceChildren(...nodes);
+    const hasCurrent =
+      current && Array.from(select.options).some((opt) => opt.value === current);
+    if (hasCurrent) select.value = current;
+    else if (query && matches.length === 1) select.value = String(matches[0]);
+    else select.value = '';
     cityChanged();
   }
   function check(p) {
@@ -222,8 +306,14 @@ const Cosmos = (() => {
   }
   function fill() {
     const p = profile;
+    if ($('citySearch')) $('citySearch').value = '';
+    cities(true);
     $('birthDate').value = p?.date || '';
     $('birthTime').value = p?.time || '';
+    savedTime = p?.time || '';
+    const unknown = Boolean(p && !p.time);
+    if ($('unknownTime')) $('unknownTime').checked = unknown;
+    syncUnknownTime(unknown);
     $('autoJoint').checked = !!p?.enabled;
     const i = p
       ? birthCities.findIndex(
@@ -239,6 +329,7 @@ const Cosmos = (() => {
     }))
       $(field).value = p?.[k] ?? '';
     cityChanged();
+    $('buildSky').classList.remove('isDirty');
   }
   function report(e) {
     const en = {
@@ -263,12 +354,17 @@ const Cosmos = (() => {
     profile = data;
     chart = c;
     active = 'Sun';
-    use = data.enabled;
+    use = fromTarot ? true : data.enabled;
+    renderedChart = null;
     fill();
     render();
     set(
       'profileNotice',
-      tr('已保存在本机。设置用于下一次抽牌。|Saved locally. Applies from the next reading.'),
+      fromTarot
+        ? tr(
+            '已保存在本机并开启本次星盘联读，可返回塔罗直接抽牌。|Saved locally with chart reading enabled for your next draw.',
+          )
+        : tr('已保存在本机。设置用于下一次抽牌。|Saved locally. Applies from the next reading.'),
     );
     navigate('sky');
   }
@@ -306,7 +402,28 @@ const Cosmos = (() => {
       report(e);
     }
     fill();
-    $('birthCity').onchange = cityChanged;
+    $('birthCity').onchange = () => {
+      cityChanged();
+      updateDirty();
+    };
+    if ($('citySearch'))
+      $('citySearch').oninput = () => {
+        cities();
+        updateDirty();
+      };
+    if ($('unknownTime'))
+      $('unknownTime').onchange = (e) => {
+        syncUnknownTime(e.target.checked, true);
+        if (!e.target.checked) $('birthTime').focus();
+        updateDirty();
+      };
+    $('birthTime').addEventListener('input', () => {
+      if ($('birthTime').value && $('unknownTime')?.checked) $('unknownTime').checked = false;
+      updateDirty();
+    });
+    for (const id of ['birthDate', 'placeName', 'birthLat', 'birthLon', 'birthZone', 'autoJoint'])
+      $(id).addEventListener('input', updateDirty);
+    $('autoJoint').addEventListener('change', updateDirty);
     if (Intl.supportedValuesOf) {
       $('birthZone').addEventListener('focus', () => {
         $('iana').replaceChildren(...Intl.supportedValuesOf('timeZone').map((z) => new Option(z,z)));
@@ -319,7 +436,7 @@ const Cosmos = (() => {
         await ensureEngine();
         persist({
           date: val('birthDate'),
-          time: val('birthTime'),
+          time: $('unknownTime')?.checked ? '' : val('birthTime'),
           city: c ? c[0] + ' / ' + c[1] : val('placeName'),
           zone: c ? c[4] || 'Asia/Shanghai' : val('birthZone'),
           lat: c ? c[2] : Number(val('birthLat')),
@@ -351,6 +468,8 @@ const Cosmos = (() => {
       manual = '';
       active = 'Sun';
       use = false;
+      fromTarot = false;
+      renderedChart = null;
       if (state.session?.cosmic) {
         delete state.session.cosmic;
         delete state.session.ai;
@@ -447,14 +566,15 @@ const Cosmos = (() => {
   function preview() {
     const select = $('jointFocus');
     if (!select || !rules) return;
+    const drawing = Boolean(state.session && !state.revealed);
     const guess = resolveTopic({
       topic: state.topic,
       plan: state.plan,
       question: $('question').value,
     });
     select.options[0].textContent = tr('自动 · |Auto · ') + rules.rules[guess].title[lang];
-    const c = pending?.chart || chart,
-      rule = rules.rules[pending?.topic || manual || guess];
+    const c = drawing ? pending?.chart || chart : chart,
+      rule = rules.rules[(drawing ? pending?.topic : manual) || guess];
     const bodies = rule.bodies.filter((b) => b in pos(c) && !c.uncertain.includes(b));
     const names = bodies.map(label).concat(c.timeKnown ? rule.houses.map(houseText) : []);
     set('jointPreview', tr('优先参考：|Priority: ') + names.join(' · '));
@@ -466,29 +586,37 @@ const Cosmos = (() => {
     if (!ready) return;
     const box = $('jointTools');
     if (!chart) {
-      box.innerHTML = `<button type="button" class="ghost">☽ ${tr('添加星盘，个性化解读|Add your chart')} ↗</button>`;
-      box.firstChild.onclick = () => navigate('profile', 'birth');
+      box.innerHTML = `<button type="button" class="ghost">☽ ${tr('添加星盘，开启联读|Add your chart')} ↗</button>`;
+      box.firstChild.onclick = () => {
+        fromTarot = true;
+        navigate('profile', 'birth');
+      };
       return;
     }
-    const on = state.session
-      ? state.revealed
-        ? !!state.session.cosmic
-        : !!pending
-      : !!book && use;
+    const drawing = Boolean(state.session && !state.revealed);
+    const revealed = Boolean(state.session && state.revealed);
+    const on = drawing ? !!pending : !!book && use;
     const hint = failed
       ? tr('联读数据暂不可用，请刷新重试。|Chart unavailable. Refresh to retry.')
       : !book
         ? tr('正在加载联读数据…|Loading…')
-        : state.session
-          ? tr('本次设置已锁定|Locked for this draw')
-          : tr('只影响这次抽牌|This draw only');
-    box.innerHTML = `<div class="orbitControl"><label class="toggleLine"><span><strong>☽ ${tr('星盘联读|Chart reading')}</strong><small>${hint}</small></span><input type="checkbox" role="switch" id="jointToggle" ${on ? 'checked' : ''} ${state.session || !book ? 'disabled' : ''}></label>
- <div id="orbitSettings" ${on ? '' : 'hidden'}><label for="jointFocus">${tr('解读方向|Reading focus')}</label><select id="jointFocus" ${state.session ? 'disabled' : ''}><option value=""></option></select><small id="jointPreview"></small>
- ${(pending?.chart || chart).timeKnown ? '' : `<small>${tr('时间未知，仅参考当天未换座的星体。|Time unknown. Only stable signs are used.')}</small>`}</div></div>`;
+        : drawing
+          ? tr('本次抽牌进行中，设置已锁定|Locked while drawing')
+          : revealed
+            ? tr('调整后点「重新洗牌」生效|Changes apply on next shuffle')
+            : tr('仅影响本次抽牌|This draw only');
+    box.innerHTML = `<div class="orbitControl"><label class="toggleLine"><span><strong>☽ ${tr('星盘联读|Chart reading')}</strong><small>${hint}</small></span><input type="checkbox" role="switch" id="jointToggle" ${on ? 'checked' : ''} ${drawing || !book ? 'disabled' : ''}></label>
+ <div class="orbitProfileBar"><span class="orbitSummary" title="${esc(profile.city)}">${esc(chartSummary(chart))}</span><button type="button" class="orbitEdit" ${drawing ? 'disabled' : ''}>${tr('编辑星盘|Edit chart')} ↗</button></div>
+ <div id="orbitSettings" ${on ? '' : 'hidden'}><label for="jointFocus">${tr('解读方向|Reading focus')}</label><select id="jointFocus" ${drawing ? 'disabled' : ''}><option value=""></option></select><small id="jointPreview"></small>
+ ${(drawing ? pending?.chart || chart : chart).timeKnown ? '' : `<small>${tr('时间未知，仅参考当天未换座的星体。|Time unknown. Only stable signs are used.')}</small>`}</div></div>`;
+    box.querySelector('.orbitEdit').onclick = () => {
+      fromTarot = true;
+      navigate('profile', 'birth');
+    };
     if (!rules) return;
     for (const [k, v] of Object.entries(rules.rules))
       $('jointFocus').add(new Option(v.title[lang], k));
-    $('jointFocus').value = pending?.topic || manual;
+    $('jointFocus').value = drawing ? pending?.topic || '' : manual;
     $('jointFocus').onchange = (e) => {
       manual = e.target.value;
       preview();
@@ -516,30 +644,37 @@ const Cosmos = (() => {
       const a = ((180 + (c.asc ?? 0) - deg) * Math.PI) / 180;
       return [220 + r * Math.cos(a), 220 + r * Math.sin(a)];
     };
-    const circle = (r, stroke) =>
-      `<circle cx="220" cy="220" r="${r}" stroke="${stroke}" fill="none"/>`;
-    const line = ([x, y], [u, v], stroke) => `<path d="M${x} ${y}L${u} ${v}" stroke="${stroke}"/>`;
-    const text = ([x, y], s, color, size) =>
-      `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${size}" fill="${color}">${s}</text>`;
+    const circle = (r, cls) => `<circle class="${cls}" cx="220" cy="220" r="${r}" fill="none"/>`;
+    const line = ([x, y], [u, v], cls, extra = '') =>
+      `<path class="${cls}" d="M${x} ${y}L${u} ${v}"${extra}/>`;
+    const text = ([x, y], s, cls, size) =>
+      `<text class="${cls}" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${size}">${s}</text>`;
     let svg =
-      circle(212, '#c7a777') +
-      circle(178, '#a58a62') +
-      circle(106, '#b69ac655') +
-      circle(80, '#b69ac644');
+      circle(212, 'wheelRing outer') +
+      circle(178, 'wheelRing mid') +
+      circle(106, 'wheelRing inner') +
+      circle(80, 'wheelRing core');
     for (let k = 0; k < 72; k++)
-      svg += line(xy(k * 5, 178), xy(k * 5, k % 6 === 0 ? 212 : 182), '#cab0847a');
+      svg += line(
+        xy(k * 5, 178),
+        xy(k * 5, k % 6 === 0 ? 212 : 183),
+        k % 6 === 0 ? 'wheelTick major' : 'wheelTick',
+      );
     for (let k = 0; k < 12; k++) {
-      svg += text(xy(k * 30 + 15, 195), glyphs[k] + '︎', '#f5ce93', 19);
-      svg += line(xy(k * 30, 81), xy(k * 30, 178), '#b69ac644');
-      if (c.timeKnown) svg += text(xy(c.houses[k] + 15, 93), k + 1, '#dac5e5', 13);
+      svg += text(xy(k * 30 + 15, 195), glyphs[k] + '︎', 'wheelSign', 19);
+      svg += line(xy(k * 30, 81), xy(k * 30, 178), 'wheelSpoke');
+      if (c.timeKnown) svg += text(xy(c.houses[k] + 15, 93), k + 1, 'wheelHouse', 13);
     }
     if (c.timeKnown)
-      for (const a of c.aspects)
+      for (const a of c.aspects) {
+        const hit = [a.a, a.b].includes(active);
         svg += line(
           xy(c.planets[a.a], 80),
           xy(c.planets[a.b], 80),
-          [a.a, a.b].includes(active) ? '#efcb8d' : '#b39edb4a',
+          `aspectLine${hit ? ' active' : ''}`,
+          ` data-aspect-a="${a.a}" data-aspect-b="${a.b}"`,
         );
+      }
     // Keep longitude ticks exact; spread nearby labels and link them to the ticks.
     const placed = [];
     for (const [b, d] of ordered) {
@@ -550,8 +685,8 @@ const Cosmos = (() => {
       const [x, y] = xy(p, 141),
         on = b === active;
       svg +=
-        line(xy(d, 176), [x, y], '#f7d39d99') +
-        `<g role="button" tabindex="0" data-planet="${b}" aria-label="${label(b)}" aria-pressed="${on}"><circle cx="${x}" cy="${y}" r="16" fill="${on ? '#eac78c' : '#281c37'}" stroke="#bf9d70"/>${text([x, y], points[b][0], on ? '#26172c' : '#f5d59e', b === 'MC' ? 13 : 21)}</g>`;
+        line(xy(d, 176), [x, y], 'planetLeader') +
+        `<g class="planetNode" role="button" tabindex="0" data-planet="${b}" aria-label="${label(b)}" aria-pressed="${on}"><circle cx="${x}" cy="${y}" r="16"/>${text([x, y], points[b][0], 'planetGlyph', b === 'MC' ? 13 : 21)}</g>`;
     }
     return `<svg viewBox="0 0 440 440" aria-label="${tr('本命星盘|Natal wheel')}">${svg}</svg>`;
   }
@@ -726,12 +861,62 @@ const Cosmos = (() => {
     if (pair || modern || anchor) out.push(kennerSource);
     return out;
   }
+  function renderPlanetDetail(c) {
+    const positions = pos(c);
+    if (!(active in positions)) active = 'Sun';
+    const d = positions[active],
+      idx = sign(d),
+      h = house(c, d),
+      variable = c.uncertain.includes(active);
+    const detail = $('skyDetail');
+    if (!detail) return;
+    detail.innerHTML = `<h3>${label(active)} · ${variable ? tr('当日换座|Changes sign that day') : signName(d)} ${c.timeKnown ? (d % 30).toFixed(2) + '°' : ''} ${h ? ' · ' + houseText(h) : ''}</h3><p>${tr(points[active][3])}</p><p>${variable ? tr('无法可靠判断星座，请补充准确时间。|Add a reliable time to identify this sign.') : signName(d) + ' · ' + tr(styles[idx])}</p>${h ? `<p class="fine">${houseText(h)} · ${tr(domains[h - 1])}</p>` : ''}`;
+    detail.insertAdjacentHTML('beforeend', profileReading(c, active));
+  }
+  function updatePlanetSelection(c) {
+    const box = $('chartResult');
+    box.querySelectorAll('[data-planet]').forEach((el) => {
+      const on = el.dataset.planet === active;
+      el.setAttribute('aria-pressed', String(on));
+      if (el.classList.contains('chip')) el.classList.toggle('active', on);
+    });
+    box.querySelectorAll('[data-aspect-a]').forEach((el) => {
+      const hit = el.dataset.aspectA === active || el.dataset.aspectB === active;
+      el.classList.toggle('active', hit);
+    });
+    renderPlanetDetail(c);
+  }
+  function goTarotWithChart() {
+    if (!state.session || state.revealed) use = true;
+    fromTarot = false;
+    navigate('read');
+    tools();
+    $('readView').scrollIntoView({ block: 'start' });
+  }
   function drawChart() {
     const box = $('chartResult');
     set('editBirth',chart ? tr('修改出生信息|Edit birth details') : tr('填写出生信息|Add birth details'));
     $('editBirth').className=chart?'ghost':'primary';
     if (!chart) {
+      renderedChart = null;
       box.innerHTML = `<div class="skyEmpty"><div class="orb" aria-hidden="true">☽</div><p>${tr('输入出生信息，查看属于你的星盘。|Add your birth details to see your chart.')}</p><p class="fine">${tr('时间未知时以当地正午估算，不显示上升、天顶、宫位与相位。|Unknown time? Noon estimates omit angles, houses and aspects.')}</p></div>`;
+      return;
+    }
+    if (
+      renderedChart === chart &&
+      renderedLang === lang &&
+      renderedClassics === Boolean(classics) &&
+      $('skyDetail')
+    ) {
+      updatePlanetSelection(chart);
+      const topBtn = $('toTarotTop');
+      if (topBtn) {
+        topBtn.className = fromTarot ? 'primary' : 'ghost';
+        topBtn.textContent =
+          (fromTarot
+            ? tr('返回塔罗开始星盘联读|Back to tarot with chart')
+            : tr('带着星盘去抽牌|Draw tarot with chart')) + ' ↗';
+      }
       return;
     }
     const c = chart,
@@ -741,13 +926,13 @@ const Cosmos = (() => {
       .filter((b) => list.includes(b))
       .map(
         (b) =>
-          `<button data-planet="${b}" aria-pressed="${active === b}"><b>${c.uncertain.includes(b) ? '◇' : glyphs[sign(positions[b])] + '︎'}</b>${label(b)} · ${c.uncertain.includes(b) ? tr('跨星座|Variable') : signName(positions[b])}<small>${tr(points[b][2])}</small></button>`,
+          `<button type="button" data-planet="${b}" aria-pressed="${active === b}"><b>${c.uncertain.includes(b) ? '◇' : glyphs[sign(positions[b])] + '︎'}</b>${label(b)} · ${c.uncertain.includes(b) ? tr('跨星座|Variable') : signName(positions[b])}<small>${tr(points[b][2])}</small></button>`,
       )
       .join('');
     const aspectsList = c.aspects
       .map(
         (a) =>
-          `<li>${label(a.a)} · ${tr(aspects[a.angle])} · ${label(a.b)} (${a.angle}° ± ${a.orb.toFixed(1)}°)${classics ? `<details><summary>${tr('相位释义|Aspect notes')}</summary>${esc(classics.aspects[a.angle].summary[lang])} · Zadkiel ${pageLink('zadkiel', classics.aspects[a.angle].pdf_pages[0])}<p>ARCANA · ${esc(classics.aspects[a.angle].arcana_prompt[lang])}</p></details>` : ''}</li>`,
+          `<li data-aspect-a="${a.a}" data-aspect-b="${a.b}" class="${[a.a, a.b].includes(active) ? 'active' : ''}">${label(a.a)} · ${tr(aspects[a.angle])} · ${label(a.b)} (${a.angle}° ± ${a.orb.toFixed(1)}°)${classics ? `<details><summary>${tr('相位释义|Aspect notes')}</summary>${esc(classics.aspects[a.angle].summary[lang])} · Zadkiel ${pageLink('zadkiel', classics.aspects[a.angle].pdf_pages[0])}<p>ARCANA · ${esc(classics.aspects[a.angle].arcana_prompt[lang])}</p></details>` : ''}</li>`,
       )
       .join('');
     const axes = c.timeKnown
@@ -755,24 +940,23 @@ const Cosmos = (() => {
       : '';
     const info = c.timeKnown
       ? tr(
-          '整宫制 · 点击星体查看含义。连线指向实际黄经。|Whole-sign houses · Select a body. Leader lines mark true longitude.',
+          '整宫制 · 点击星体查看含义并高亮相关相位。连线指向实际黄经。|Whole-sign houses · Select a body to inspect and highlight its aspects.',
         )
       : tr(
           '时间未知 · 当地正午估算。隐藏宫位、上升、天顶和相位；当日换座星体不用于联读。|Time unknown · Local noon estimate. No houses, angles or aspects. Sign-changing bodies are excluded from readings.',
         );
-    box.innerHTML = `<p class="fine">${esc(profile.city)} · ${esc(profile.zone)} · ${esc(profile.date)} ${esc(profile.time)}</p><div class="bigThree">${big}</div><p class="fine">${info}</p>${wheel(c)}<div class="skyBodies">${list.map((b) => `<button class="chip ${b === active ? 'active' : ''}" data-planet="${b}" aria-pressed="${active === b}">${label(b)}</button>`).join('')}</div><div id="skyDetail" aria-live="polite"></div>${axes}<p class="fine">${tr('天体位置由 Astronomy Engine 在本机计算。星座、宫位及牌义为象征性解读，并非科学预测。|Positions calculated locally with Astronomy Engine. Interpretations are symbolic, not scientific forecasts.')}</p><button id="toTarot" class="ghost">${tr('前往塔罗|Go to tarot')} ↗</button>`;
-    const d = positions[active],
-      idx = sign(d),
-      h = house(c, d),
-      variable = c.uncertain.includes(active);
-    const detail = $('skyDetail');
-    detail.innerHTML = `<h3>${label(active)} · ${variable ? tr('当日换座|Changes sign that day') : signName(d)} ${c.timeKnown ? (d % 30).toFixed(2) + '°' : ''} ${h ? ' · ' + houseText(h) : ''}</h3><p>${tr(points[active][3])}</p><p>${variable ? tr('无法可靠判断星座，请补充准确时间。|Add a reliable time to identify this sign.') : signName(d) + ' · ' + tr(styles[idx])}</p>${h ? `<p class="fine">${houseText(h)} · ${tr(domains[h - 1])}</p>` : ''}`;
-    detail.insertAdjacentHTML('beforeend', profileReading(c, active));
+    const topLabel = fromTarot
+      ? tr('返回塔罗开始星盘联读|Back to tarot with chart')
+      : tr('带着星盘去抽牌|Draw tarot with chart');
+    box.innerHTML = `<div class="skyReturnBar"><p class="fine">${esc(profile.city)} · ${esc(profile.zone)} · ${esc(profile.date)} ${esc(profile.time || tr('时间未知|No time'))}</p><button id="toTarotTop" type="button" class="${fromTarot ? 'primary' : 'ghost'}">${topLabel} ↗</button></div><div class="bigThree">${big}</div><p class="fine">${info}</p>${wheel(c)}<div class="skyBodies">${list.map((b) => `<button type="button" class="chip ${b === active ? 'active' : ''}" data-planet="${b}" aria-pressed="${active === b}">${label(b)}</button>`).join('')}</div><div id="skyDetail" aria-live="polite"></div>${axes}<p class="fine">${tr('天体位置由 Astronomy Engine 在本机计算。星座、宫位及牌义为象征性解读，并非科学预测。|Positions calculated locally with Astronomy Engine. Interpretations are symbolic, not scientific forecasts.')}</p><button id="toTarot" type="button" class="ghost">${tr('前往塔罗|Go to tarot')} ↗</button>`;
+    renderedChart = c;
+    renderedLang = lang;
+    renderedClassics = Boolean(classics);
+    renderPlanetDetail(c);
     box.querySelectorAll('[data-planet]').forEach((el) => {
       el.onclick = () => {
         active = el.dataset.planet;
-        drawChart();
-        box.querySelector(`.skyBodies [data-planet="${active}"]`).focus({ preventScroll: true });
+        updatePlanetSelection(c);
       };
       if (el.tagName.toLowerCase() === 'g')
         el.onkeydown = (e) => {
@@ -782,10 +966,8 @@ const Cosmos = (() => {
           }
         };
     });
-    $('toTarot').onclick = () => {
-      navigate('read');
-      $('readView').scrollIntoView();
-    };
+    $('toTarotTop').onclick = goTarotWithChart;
+    $('toTarot').onclick = goTarotWithChart;
   }
   function sourceText(row) {
     const pages = [row.pdf_page, row.meaning_page, row.sphere_page].filter(Boolean);
@@ -1038,8 +1220,23 @@ const Cosmos = (() => {
         console.warn('Chart reflection unavailable', err.code);
       }
     }
-    use = !!profile?.enabled;
     tools();
+  }
+  function spotlight(r) {
+    const data = r.cosmic?.[lang];
+    if (!data) return '';
+    const m = data.summary;
+    const p = m && r.picks[m.pick];
+    const cardLabel = p ? `${name(cards[p.id])}${p.rev ? ' · ' + t().reversed : ''}` : '';
+    const pairLine = p
+      ? `<div class="cosmicPair"><span>${esc(m.slot)} · ${esc(cardLabel)}</span><b>↔</b><span>${esc(m.anchor)}</span></div>`
+      : '';
+    return `<div class="cosmicSpotlight">
+      <div class="cosmicHead"><span>☽ ${tr('星盘联读|Chart reading')} · ${esc(data.theme)}</span>${m?.why ? `<em>${esc(m.why)}</em>` : ''}</div>
+      ${pairLine}
+      ${m ? `<p class="cosmicLead">${esc(m.lead)} ${esc(m.link)}</p>` : ''}
+      <button type="button" class="cosmicMore" data-open-notes>${tr('查看完整星盘联读与行运依据|View full chart & transit notes')} →</button>
+    </div>`;
   }
   function reflection(r) {
     const data = r.cosmic?.[lang];
@@ -1093,6 +1290,7 @@ const Cosmos = (() => {
     start,
     reference,
     capture,
+    spotlight,
     reflection,
     clip,
     reset() {

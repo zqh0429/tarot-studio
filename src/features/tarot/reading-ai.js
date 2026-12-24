@@ -6,6 +6,7 @@ import { Cosmos } from '../astrology/cosmos.js';
 import { cards, citation, keywords, name } from './catalog.js';
 import { Weave } from './interactions.js';
 import { bindReading, spreadSlots } from './reading-slots.js';
+import { parseReading } from './reading-response.js';
 import { titleOf, verdict } from './rules.js';
 import { plans } from './spreads.js';
 
@@ -15,37 +16,6 @@ export const ArcanaAI=(()=>{
  let accessCode='';
  let active=null;
  const text=(zh, en)=>lang==='zh'?zh:en;
- const cleanJSON=value=>{
-  const raw=typeof value==='string'?value:value?.content;
-  if(!raw)throw Error('EMPTY_RESPONSE');
-  const trimmed=raw.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
-  try{return JSON.parse(trimmed)}catch{
-   const start=trimmed.indexOf('{'),end=trimmed.lastIndexOf('}');
-   if(start<0||end<=start)throw Error('INVALID_JSON');
-   try{return JSON.parse(trimmed.slice(start,end+1))}catch{throw Error('INVALID_JSON')}
-  }
- };
- const requiredString=(obj,key)=>typeof obj?.[key]==='string'&&obj[key].trim();
- function validate(result,draw,withChart){
-  const fields=withChart?['title','overview','synthesis','action','disclaimer']:['conclusion','overview','advice','follow_up'];
-  const list=withChart?result?.reflection_questions:result?.insights;
-  if(!fields.every(k=>requiredString(result,k))||!Array.isArray(list)||!list.length||
-     !list.every(s=>typeof s==='string'&&s.trim())||!Array.isArray(result.card_readings)||
-     result.card_readings.length!==draw.length)throw Error('INVALID_SCHEMA');
-  if(!withChart&&(list.length<2||list.length>3||!/^\s*[^?？]+[?？]\s*$/.test(result.follow_up)))throw Error('INVALID_SCHEMA');
-  const parts=withChart?['interpretation','reflection']:['headline','meaning','signal','interpretation'];
-  const card_readings=draw.map(({position,card,orientation},i)=>{
-   const item=result.card_readings[i];
-   if(item?.position!==position||item.card!==card||item.orientation!==orientation||
-      !parts.every(k=>requiredString(item,k)))throw Error('INVALID_SCHEMA');
-   const row={position,card,orientation};
-   for(const k of parts)row[k]=item[k];
-   return row;
-  });
-  if(withChart)return {...result,card_readings};
-  const {conclusion,overview,insights,advice,follow_up}=result;
-  return {conclusion,overview,insights,card_readings,advice,follow_up};
- }
  function cardInput(r){
   return spreadSlots(r.plan,r.picks).map(({label,prompt},i)=>{
    const p=r.picks[i];
@@ -77,13 +47,16 @@ export const ArcanaAI=(()=>{
     ...(accessCode?{'X-Reading-Code':accessCode}:{})},body:JSON.stringify(data)}:{})
   });
   if(!response.headers.get('content-type')?.includes('application/json'))throw Error('SDK');
-  const body=await response.json();
+  const body=await response.json().catch(error=>{
+   if(error instanceof SyntaxError)throw Error('INVALID_RESPONSE');
+   throw error;
+  });
   if(!response.ok)throw Error(body.error||'HTTP '+response.status);
   return body;
  }
  async function request(data,signal){
   const {content}=await api(data,signal);
-  return validate(cleanJSON(content),data.cards,!!data.natal_chart);
+  return parseReading(content,data);
  }
  function message(code){
   return ({
@@ -92,8 +65,9 @@ export const ArcanaAI=(()=>{
    ACCESS_REQUIRED:text('请在“AI 服务状态”中填写正确的访问码。','Enter the correct access code under AI service status.'),
    BAD_INPUT:text('本次牌阵数据不完整，请重新抽牌。','The spread data is incomplete. Please draw again.'),
    EMPTY_RESPONSE:text('模型没有返回内容。','The model returned no content.'),
-   INVALID_JSON:text('返回的 JSON 无法解析。','Invalid model JSON.'),
-   INVALID_SCHEMA:text('返回格式或牌面与本次抽牌不符，请重试。','Response format or cards did not match the draw. Try again.'),
+   INVALID_RESPONSE:text('解读服务返回异常，请稍后重试。','The reading service returned an invalid response. Try again later.'),
+   INVALID_JSON:text('解读文本格式异常，可用原牌阵重试。','The reading text was malformed. Retry with the same spread.'),
+   INVALID_SCHEMA:text('解读内容不完整或与抽牌不符，可用原牌阵重试。','The reading is incomplete or does not match the draw. Retry with the same spread.'),
    AUTH:text('模型服务认证失败，请检查后台密钥。','Authentication failed. Check the server key.'),
    ORIGIN:text('请从解读服务所在站点打开页面。','Open the page from the reading service’s origin.'),
    DENIED:text('模型服务拒绝了请求，请检查访问权限。','The model provider denied access.'),
@@ -129,9 +103,9 @@ export const ArcanaAI=(()=>{
    <div class="readingConclusion"><div class="readingLabel">${text('AI 解读 · 结论','AI reading · Conclusion')}</div>
     <strong>${esc(result.conclusion)}</strong></div>
    <p class="readingOverview">${esc(result.overview)}</p>
-   <div class="readingInsights"><h3>${text('关键启示','Key insights')}</h3><ul>${result.insights.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>
+   ${result.insights.length?`<div class="readingInsights"><h3>${text('关键启示','Key insights')}</h3><ul>${result.insights.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`:''}
    <div class="readingAdvice"><h3>${text('总结与建议','Summary & advice')}</h3><p>${esc(result.advice)}</p></div>
-   <div class="readingFollow"><h3>${text('你可能还想问','A question you might ask next')}</h3><p>${esc(result.follow_up)}</p></div>
+   ${result.follow_up?`<div class="readingFollow"><h3>${text('你可能还想问','A question you might ask next')}</h3><p>${esc(result.follow_up)}</p></div>`:''}
    <small>${text('象征性解读，仅供自我反思，不是预测或专业建议。','Symbolic reflection, not a prediction or professional advice.')}</small>
   </section>`;
  }
@@ -225,7 +199,7 @@ export const ArcanaAI=(()=>{
   const current=state.session,controller=new AbortController();
   active=controller;$('aiRead').disabled=true;set('aiStatus','');
   loading();
-  const timer=setTimeout(()=>controller.abort(),120000);
+  const timer=setTimeout(()=>controller.abort(),220000);
   try{
    const reading=getReading(),data=inputFor(reading,opts.synthesis);
    const result=await request(data,controller.signal);

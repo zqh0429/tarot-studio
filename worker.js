@@ -1,4 +1,5 @@
-import { systemPrompt } from './server/reading-prompts.js';
+import { batchMessages, readingBatches } from './server/reading-batches.js';
+import { parseReading } from './src/features/tarot/reading-response.js';
 
 const model = 'deepseek-v4.1-flash-1214';
 const endpoint = 'https://wochovy.cc/v1/chat/completions';
@@ -48,45 +49,80 @@ async function readInput(request) {
   return valid(data) ? data : null;
 }
 
-async function complete(data, key) {
+async function rejectsJSONMode(response) {
+  if (![400, 422].includes(response.status)) return false;
+  const detail = await response.text();
+  return /response[_ -]?format|json[_ -]?(?:mode|object)/i.test(detail);
+}
+
+async function complete(data, key, clientSignal) {
   const started = Date.now();
-  let signal;
+  const controller = new AbortController();
+  const { signal } = controller;
+  const abort = () => controller.abort();
+  let batches = readingBatches(data.cards.length);
+  let timer = setTimeout(abort, batches.length * 100000);
+  clientSignal?.addEventListener('abort', abort, { once: true });
   let stage = 'prepare';
   const diagnostic = (code, status, extra = {}) => {
     console.error(JSON.stringify({ event: 'reading_upstream_error', code, stage, endpoint, model, elapsedMs: Date.now() - started, ...extra }));
     return fail(status, code);
   };
   try {
-    const controller = new AbortController();
-    signal = controller.signal;
-    const timer = setTimeout(() => controller.abort(), 100000);
-    try {
-    const body = JSON.stringify({ model, max_tokens: 8192, messages: [
-      { role: 'system', content: systemPrompt(data.route, data.language) },
-      { role: 'user', content: JSON.stringify(data) }
-    ] });
+    const payload = { model, max_tokens: 8192, response_format: { type: 'json_object' } };
+    let summary;
+    const rows = [];
     stage = 'headers';
     if (!/^[\x21-\x7e]+$/.test(key)) return diagnostic('INVALID_KEY_FORMAT', 503);
     const headers = new Headers({ 'Content-Type': 'application/json', Authorization: 'Bearer ' + key });
-    stage = 'fetch';
-    const response = await fetch(endpoint, {
-      method: 'POST', redirect: 'manual', signal,
-      headers,
-      body
-    });
-    if (response.status >= 300 && response.status < 400) {
-      return diagnostic('UPSTREAM_REDIRECT', 502, { upstreamStatus: response.status });
+    // Every batch shares one extra attempt; never repeat an accepted batch.
+    let retryAvailable = true;
+    for (let index = 0; index < batches.length;) {
+      if (clientSignal?.aborted || signal.aborted) return fail(504, 'TIMEOUT');
+      const batch = batches[index];
+      payload.messages = batchMessages(data, batch, summary);
+      stage = 'fetch';
+      const response = await fetch(endpoint, {
+        method: 'POST', redirect: 'manual', signal, headers, body: JSON.stringify(payload)
+      });
+      if (response.status >= 300 && response.status < 400) {
+        return diagnostic('UPSTREAM_REDIRECT', 502, { upstreamStatus: response.status });
+      }
+      if (!response.ok) {
+        if (retryAvailable && await rejectsJSONMode(response)) {
+          retryAvailable = false;
+          delete payload.response_format;
+          continue;
+        }
+        const code = { 401: 'AUTH', 403: 'DENIED', 404: 'MODEL', 429: 'RATE' }[response.status];
+        return diagnostic(code || 'UPSTREAM_HTTP', response.status === 429 ? 429 : 502, { upstreamStatus: response.status });
+      }
+      stage = 'decode';
+      try {
+        const choice = (await response.json())?.choices?.[0];
+        if (choice?.finish_reason === 'length') {
+          if (!retryAvailable || batches.length > 1 || data.cards.length < 2) return diagnostic('LENGTH', 502);
+          retryAvailable = false;
+          batches = readingBatches(data.cards.length, true);
+          clearTimeout(timer);
+          timer = setTimeout(abort, Math.max(0, 200000 - (Date.now() - started)));
+          continue;
+        }
+        stage = 'validate';
+        const cards = data.cards.slice(batch.start, batch.end);
+        const { card_readings, ...overview } = parseReading(choice?.message?.content,
+          { ...data, cards }, { detailsOnly: index > 0 });
+        if (index === 0) summary = overview;
+        rows.push(...card_readings);
+        index++;
+      } catch (error) {
+        const code = error instanceof SyntaxError ? 'INVALID_RESPONSE' : error.message;
+        if (!['INVALID_RESPONSE', 'EMPTY_RESPONSE', 'INVALID_JSON', 'INVALID_SCHEMA'].includes(code)) throw error;
+        if (!retryAvailable) return diagnostic(code, 502);
+        retryAvailable = false;
+      }
     }
-    if (!response.ok) {
-      const code = { 401: 'AUTH', 403: 'DENIED', 404: 'MODEL', 429: 'RATE' }[response.status];
-      return diagnostic(code || 'UPSTREAM_HTTP', response.status === 429 ? 429 : 502, { upstreamStatus: response.status });
-    }
-    stage = 'decode';
-    const choice = (await response.json())?.choices?.[0];
-    if (choice?.finish_reason === 'length') return diagnostic('LENGTH', 502);
-    const content = choice?.message?.content;
-    return nonempty(content) ? reply(200, { content }) : diagnostic('EMPTY_RESPONSE', 502);
-    } finally { clearTimeout(timer); }
+    return reply(200, { content: JSON.stringify({ ...summary, card_readings: rows }) });
   } catch (error) {
     const name = ['TypeError', 'SyntaxError', 'AbortError', 'ReferenceError', 'RangeError'].includes(error?.name) ? error.name : 'Error';
     const message = String(error?.message || '');
@@ -97,6 +133,9 @@ async function complete(data, key) {
       /signal|abort/i.test(message) ? 'SIGNAL' :
       /connect|network|fetch/i.test(message) ? 'CONNECTION' : 'UNKNOWN';
     return diagnostic(signal?.aborted ? 'TIMEOUT' : stage === 'prepare' ? 'PREPARE_FAILED' : stage === 'decode' ? 'INVALID_RESPONSE' : 'UPSTREAM_NETWORK', signal?.aborted ? 504 : 502, { exceptionType: name, reason });
+  } finally {
+    clearTimeout(timer);
+    clientSignal?.removeEventListener('abort', abort);
   }
 }
 
@@ -117,6 +156,6 @@ export default {
     if (access && request.headers.get('X-Reading-Code') !== access) return fail(403, 'ACCESS_REQUIRED');
     const data = await readInput(request).catch(() => null);
     if (!data) return fail(400, 'BAD_INPUT');
-    return complete(data, key);
+    return complete(data, key, request.signal);
   }
 };

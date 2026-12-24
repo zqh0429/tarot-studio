@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../worker.js';
+import { readFileSync } from 'node:fs';
+import { plans } from '../src/features/tarot/spreads.js';
 import { systemPrompt } from '../server/reading-prompts.js';
+import { parseReading } from '../src/features/tarot/reading-response.js';
 
 const origin = 'https://example.org';
 const url = origin + '/api/reading';
@@ -14,6 +17,19 @@ const input = {
   spread: { id: 'one', positions: ['指引'] },
   cards: [{ position: '指引', card: '月亮', orientation: '正位' }]
 };
+const tarot = {
+  conclusion: '先核实信息', overview: '月亮提示还有不确定之处。', insights: ['核实', '观察'],
+  advice: '先问清时间。', follow_up: '我可以问谁？',
+  card_readings: [{ ...input.cards[0], headline: '留意细节', meaning: '不确定', signal: '月光', interpretation: '先确认安排。' }],
+};
+const joint = {
+  title: 'Reading', overview: 'Overview', synthesis: 'Synthesis', action: 'Check the time.',
+  disclaimer: 'Reflection only.', reflection_questions: ['What can I check?'],
+  card_readings: [{ ...input.cards[0], interpretation: 'Ask first.', reflection: 'Look for details.' }],
+};
+function completion(content = JSON.stringify(tarot), finish_reason = 'stop') {
+  return Response.json({ choices: [{ finish_reason, message: { content } }] });
+}
 function post(data = input, overrides = {}, headers = {}) {
   return worker.fetch(new Request(url, {
     method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json', ...headers },
@@ -45,11 +61,16 @@ test('reject invalid, unauthorized and excessive requests before inference', asy
 for (const data of [input, { ...input, language: 'English', route: 'tarot_and_natal_chart',
   natal_chart: { time_known: false, placements: [] }, local_summary: {} }]) {
   test(data.route + ' uses the existing prompt and server key', async t => {
-    const spy = t.mock.method(globalThis, 'fetch', async () =>
-      Response.json({ choices: [{ message: { content: 'result' } }] }));
+    const expected = data.natal_chart ? joint : tarot;
+    const spy = t.mock.method(globalThis, 'fetch', async () => completion(JSON.stringify(expected)));
     const res = await post(data, { READING_ACCESS_CODE: 'private' }, { 'X-Reading-Code': 'private' });
-    assert.deepEqual(await res.json(), { content: 'result' });
+    const { content } = await res.json();
+    assert.equal(res.status, 200);
+    assert.deepEqual(JSON.parse(content), expected);
+    assert.deepEqual(parseReading(content, data), expected);
+    assert.equal(spy.mock.callCount(), 1);
     const [endpoint, opts] = spy.mock.calls[0].arguments;
+    assert.deepEqual(JSON.parse(opts.body).response_format, { type: 'json_object' });
     assert.equal(endpoint, 'https://wochovy.cc/v1/chat/completions');
     assert.equal(new Headers(opts.headers).get('Authorization'), 'Bearer fake-test-key');
     assert.deepEqual(JSON.parse(opts.body).messages, [
@@ -58,6 +79,201 @@ for (const data of [input, { ...input, language: 'English', route: 'tarot_and_na
     ]);
   });
 }
+
+test('repair raw controls and trailing commas, preserving escaped quotes and punctuation inside text', async t => {
+  const expected = { ...tarot, overview: '引用 "月亮"、,}、,]、\\路径\n下一行\t内容' };
+  const content = JSON.stringify(expected).replace('\\n', '\n').replace('\\t', '\t')
+    .replace('"观察"]', '"观察", ]').replace(/}$/, ',\n}');
+  const spy = t.mock.method(globalThis, 'fetch', async () => completion('说明：\n```json\n' + content + '\n```'));
+  const res = await post();
+  assert.deepEqual(JSON.parse((await res.json()).content), expected);
+  assert.equal(spy.mock.callCount(), 1);
+});
+
+test('normalize presentation fields without trusting extra model fields or changing card identity', () => {
+  const row = { ...tarot.card_readings[0], card: ' 月亮牌 ', headline: null, slot: 'other' };
+  const reading = parseReading(JSON.stringify({ ...tarot, card_readings: [row],
+    insights: [' 观察 ', '', null], follow_up: '我可以先做什么', spreadId: 'other' }), input);
+  assert.deepEqual(reading.insights, ['观察']);
+  assert.equal(reading.follow_up, '我可以先做什么');
+  assert.equal(reading.card_readings[0].card, '月亮');
+  assert.equal(reading.card_readings[0].headline, '');
+  assert.ok(!('slot' in reading.card_readings[0]) && !('spreadId' in reading));
+  const sparse = parseReading(JSON.stringify({ ...tarot, insights: null, follow_up: null }), input);
+  assert.deepEqual(sparse.insights, []);
+  assert.equal(sparse.follow_up, '');
+  const chart = parseReading(JSON.stringify({ ...joint, reflection_questions: null, disclaimer: null }),
+    { ...input, route: 'tarot_and_natal_chart' });
+  assert.deepEqual(chart.reflection_questions, []);
+  assert.equal(chart.disclaimer, '');
+});
+
+test('reject wrong position, card, orientation, count, ordering and missing core text', () => {
+  const row = tarot.card_readings[0];
+  for (const change of [{ position: '未来' }, { card: '太阳' }, { orientation: '逆位' }, { interpretation: ' ' }]) {
+    assert.throws(() => parseReading(JSON.stringify({ ...tarot, card_readings: [{ ...row, ...change }] }), input), /INVALID_SCHEMA/);
+  }
+  const second = { ...row, position: '建议', card: '太阳' };
+  const two = { ...input, cards: [row, second] };
+  for (const rows of [[row], [second, row], [row, row]]) {
+    assert.throws(() => parseReading(JSON.stringify({ ...tarot, card_readings: rows }), two), /INVALID_SCHEMA/);
+  }
+  assert.throws(() => parseReading(JSON.stringify({ ...tarot, advice: null }), input), /INVALID_SCHEMA/);
+});
+
+test('one regeneration with the same messages, JSON mode and deadline for malformed output', async t => {
+  for (const bad of [() => completion('{"advice":"未结束'), () => completion(''), () => completion('{}'),
+    () => completion('{"a":1}{"b":2}'), () => new Response('not JSON')]) {
+    const spy = t.mock.method(globalThis, 'fetch', async () => completion());
+    spy.mock.mockImplementationOnce(bad);
+    const res = await post();
+    assert.equal(res.status, 200);
+    assert.equal(spy.mock.callCount(), 2);
+    const [first, second] = spy.mock.calls.map(call => call.arguments[1]);
+    assert.equal(second.body, first.body);
+    assert.equal(second.signal, first.signal);
+    assert.deepEqual(parseReading((await res.json()).content, input), tarot);
+    spy.mock.restore();
+  }
+});
+
+test('only drop JSON mode on a format rejection, sharing the one retry budget', async t => {
+  const spy = t.mock.method(globalThis, 'fetch', async () => completion());
+  spy.mock.mockImplementationOnce(() => Response.json({ error: { message: 'unsupported response_format' } }, { status: 400 }));
+  assert.equal((await post()).status, 200);
+  const [first, second] = spy.mock.calls.map(call => JSON.parse(call.arguments[1].body));
+  assert.deepEqual(first.response_format, { type: 'json_object' });
+  delete first.response_format;
+  assert.deepEqual(second, first);
+  assert.equal(spy.mock.callCount(), 2);
+});
+
+test('never leak a failed response or issue a third call; do not retry auth, rate limits or explicit truncation', async t => {
+  const log = t.mock.method(console, 'error', () => {});
+  for (const [getResponse, code, calls] of [
+    [() => completion('{"private": "unfinished'), 'INVALID_JSON', 2],
+    [() => completion('{"private":true}'), 'INVALID_SCHEMA', 2],
+    [() => new Response('private'), 'INVALID_RESPONSE', 2],
+    [n => n === 1 ? new Response('json_object unsupported', { status: 422 }) : completion('bad'), 'INVALID_JSON', 2],
+    [() => completion('private', 'length'), 'LENGTH', 1],
+    [() => new Response('invalid request', { status: 400 }), 'UPSTREAM_HTTP', 1],
+    [() => new Response('private', { status: 401 }), 'AUTH', 1],
+    [() => new Response('private', { status: 429 }), 'RATE', 1],
+  ]) {
+    let count = 0;
+    const spy = t.mock.method(globalThis, 'fetch', async () => getResponse(++count));
+    const res = await post();
+    assert.equal(res.status, code === 'RATE' ? 429 : 502);
+    assert.deepEqual(await res.json(), { error: code });
+    assert.equal(count, calls, code);
+    spy.mock.restore();
+  }
+  for (const call of log.mock.calls) assert.doesNotMatch(call.arguments[0], /private|fake-test-key|今天关注什么/);
+});
+
+const deck = JSON.parse(readFileSync(new URL('../data/cards.json', import.meta.url), 'utf8'));
+function spreadInput(id, chart = false, english = false) {
+  const positions = plans[id].slice(3).map(label => label.split('|')[english ? 1 : 0]);
+  return {
+    ...input, language: english ? 'English' : '中文', spread: { id, positions },
+    cards: positions.map((position, i) => ({ position, card: deck[i][english ? 'en' : 'zh'],
+      orientation: id === 'yn' ? (english ? 'No orientation' : '不分正逆位')
+        : (english ? ['Upright', 'Reversed'] : ['正位', '逆位'])[i % 2] })),
+    ...(chart ? { route: 'tarot_and_natal_chart', natal_chart: { time_known: false, placements: [] }, local_summary: {} } : {}),
+  };
+}
+
+function segmentResponse(data) {
+  const { card_readings: [row], ...summary } = data.natal_chart ? joint : tarot;
+  const { segment, cards } = data;
+  const selected = segment ? cards.slice(segment.from - 1, segment.to) : cards;
+  if (segment) assert.deepEqual(segment.positions, selected.map(card => card.position));
+  const continuation = segment?.from > 1;
+  if (continuation) assert.deepEqual(segment.summary, summary);
+  return completion(JSON.stringify({
+    ...(continuation ? {} : summary),
+    card_readings: selected.map(card => ({ ...row, ...card })),
+  }));
+}
+
+test('each spread is covered in order in one or two calls, with the full context on both routes', async t => {
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (_, opts) => {
+    const data = JSON.parse(JSON.parse(opts.body).messages[1].content);
+    calls.push(data);
+    return segmentResponse(data);
+  });
+  for (const english of [false, true]) for (const chart of [false, true]) {
+    for (const id of Object.keys(plans)) {
+      calls.length = 0;
+      const data = spreadInput(id, chart, english);
+      const res = await post(data);
+      assert.equal(res.status, 200, id);
+      const reading = parseReading((await res.json()).content, data);
+      assert.deepEqual(reading.card_readings.map(({ position, card, orientation }) => ({ position, card, orientation })), data.cards);
+      assert.equal(reading.overview, (chart ? joint : tarot).overview);
+      for (const { segment, ...context } of calls) assert.deepEqual(context, data);
+      const ranges = calls.map(({ segment }) => segment ? [segment.from, segment.to] : null);
+      if (id === 'repair') assert.deepEqual(ranges, [[1, 6], [7, 13]]);
+      else if (id === 'reunion') assert.deepEqual(ranges, [[1, 4], [5, 10]]);
+      else if (data.cards.length <= 8) assert.deepEqual(ranges, [null]);
+      else assert.equal(ranges.length, 2);
+    }
+  }
+});
+
+test('retry only the failed batch and never return a partial reading', async t => {
+  t.mock.method(console, 'error', () => {});
+  const data = spreadInput('repair');
+  for (const scenario of ['recover', 'wrong cards', 'format fallback', 'length']) {
+    const calls = [];
+    const spy = t.mock.method(globalThis, 'fetch', async (_, opts) => {
+      const payload = JSON.parse(opts.body);
+      const request = JSON.parse(payload.messages[1].content);
+      calls.push(request.segment.from);
+      if (scenario === 'format fallback') {
+        if (calls.length === 1) return new Response('unknown response_format', { status: 400 });
+        assert.ok(!payload.response_format);
+      }
+      if (request.segment.from !== 1) {
+        if (scenario === 'recover' && calls.length === 2) return completion('bad');
+        if (scenario === 'wrong cards') request.cards[6].card = 'wrong';
+        if (scenario === 'length') return completion('incomplete', 'length');
+      }
+      return segmentResponse(request);
+    });
+    const res = await post(data);
+    if (scenario === 'wrong cards' || scenario === 'length') {
+      assert.equal(res.status, 502);
+      assert.deepEqual(await res.json(), { error: scenario === 'length' ? 'LENGTH' : 'INVALID_SCHEMA' });
+    } else {
+      assert.equal(res.status, 200);
+      assert.equal(parseReading((await res.json()).content, data).card_readings.length, 13);
+    }
+    assert.deepEqual(calls, scenario === 'format fallback' ? [1, 1, 7] : scenario === 'length' ? [1, 7] : [1, 7, 7]);
+    spy.mock.restore();
+  }
+});
+
+test('split once after an explicit truncation on a smaller spread and do not retry again', async t => {
+  t.mock.method(console, 'error', () => {});
+  for (const failLast of [false, true]) {
+    const data = spreadInput('voice');
+    const calls = [];
+    const spy = t.mock.method(globalThis, 'fetch', async (_, opts) => {
+      const request = JSON.parse(JSON.parse(opts.body).messages[1].content);
+      calls.push(request.segment?.from);
+      if (!request.segment) return completion('truncated', 'length');
+      if (failLast && calls.length === 3) return completion('invalid');
+      return segmentResponse(request);
+    });
+    const res = await post(data);
+    assert.deepEqual(calls, [undefined, 1, 4]);
+    if (failLast) assert.deepEqual(await res.json(), { error: 'INVALID_JSON' });
+    else assert.equal(parseReading((await res.json()).content, data).card_readings.length, 8);
+    spy.mock.restore();
+  }
+});
 
 test('hide upstream errors and pass static requests through', async t => {
   t.mock.method(globalThis, 'fetch', async () => new Response('confidential', { status: 401 }));

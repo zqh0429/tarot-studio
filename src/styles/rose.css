@@ -61,29 +61,21 @@ a{color:var(--gold)}
   box-shadow:-1px 1px 3px #24162d55
 }
 #deck .back::before,#deck .back::after {display:none}
-#deck .leaf.hot {z-index:auto;transform:var(--pose) translateY(-16%)}
-#deck .leaf.hot::before {
-  content:attr(data-number);position:absolute;top:-23px;left:5%;
-  color:var(--gold);font:italic 17px Georgia
-}
-
-#deck .arc-hit:enabled {
-  touch-action: none;
-  -webkit-touch-callout: none;
-}
+#deck .arc-hit:enabled {touch-action:none;-webkit-touch-callout:none}
 #deck .leaf.hot {
-  z-index: 90;
-  transition-duration: 90ms;
+  z-index:auto;
+  transform:var(--pose) translateY(-16%);
+  transition-duration:150ms;
 }
-#deck .leaf.hot::before {
-  top: 3px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--panel);
-  color: var(--text);
-  border-radius: 12px;
-  padding: 2px 6px;
-  z-index: 2;
+#deck .fanNumber {
+  position:absolute;left:50%;top:0;z-index:91;pointer-events:none;
+  width:var(--w);height:var(--h);margin-left:calc(var(--w) / -2);
+  transform:var(--pose) translateY(-16%);
+}
+#deck .fanNumber::before {
+  content:attr(data-number);position:absolute;left:8%;top:0;
+  transform:translate(-25%,-95%);font:italic 17px Georgia;
+  color:var(--text);background:var(--panel);border-radius:12px;padding:2px 6px;
 }
 
 main .hero {padding:22px 0 12px;margin:0 auto}
@@ -213,4 +205,50 @@ html:has(#tour[open]) {overflow:hidden;scroll-behavior:auto}
   #tip {padding:6px 16px}
   #tip h2 {font-size:19px;margin:0}
   #tip p {font-size:14px;margin:4px 0}
+}
+
+/* The intention column shares the paper and type of the reading table. */
+:root:lang(zh) {--serif:Baskerville,"Times New Roman","Songti SC",STSong,"Noto Serif CJK SC","Source Han Serif SC",SimSun,serif}
+:lang(zh) #readView :is(.step,.sub,.field,.notice,.chip,button,select,option,textarea,#plan,#spreadName,.status,.legend),
+:lang(zh) #readView {font-family:var(--serif)}
+#readView #intent {
+  border:0;border-radius:0;background:none;box-shadow:none;padding:16px 0 22px;
+  position:relative;min-width:0;
+}
+#intent #step1 {display:flex;align-items:center;gap:14px;font-size:13px;letter-spacing:.18em;font-weight:500}
+#step1::after {content:"";height:1px;flex:1;background:linear-gradient(90deg,var(--line),transparent)}
+#readView #intentTitle {font-size:clamp(22px,1.92vw,30px);margin:14px 0 7px;letter-spacing:.025em}
+#readView #intentSub {color:var(--muted);margin:0 0 10px;font-size:15px}
+#intent #topics {display:flex;flex-wrap:wrap;gap:0 15px}
+#intent .chip {
+  padding:7px 0;border:0;border-bottom:1px solid transparent;
+  border-radius:0;box-shadow:none;background:none;color:var(--muted);
+  font-size:15px;font-weight:400;min-height:36px;opacity:1;
+}
+#intent .chip:is(.active,:hover:not(:disabled)) {color:var(--gold);border-color:currentColor}
+#intent .chip.active {font-weight:600}
+#readView #intent .field {font-size:14px;letter-spacing:.09em;margin:20px 0 4px;color:var(--gold);font-weight:500}
+#readView #intent :is(#question,#spreadOpts select) {
+  border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;
+  color:var(--text);padding:8px 0;box-shadow:none;font-size:17px;line-height:1.6;opacity:1
+}
+#readView #intent #question {min-height:60px;height:66px;resize:vertical;display:block}
+#intent #question::placeholder {font-family:inherit;color:var(--muted);opacity:.85}
+#intent #spreadOpts {gap:12px}
+#intent #plan {font-size:14px;gap:14px}
+#intent #plan svg {width:60px}
+#intent #plan rect {fill:var(--back-ink);stroke:var(--foil)}
+#intent #plan b {font-weight:500;font-size:16px}
+#readView #intent :is(#browse,#jointTools button.ghost) {
+  display:block;margin:0;padding:7px 0;background:none;box-shadow:none;
+  font-size:15px;border:none;text-decoration:none;color:var(--gold);text-align:left
+}
+#intent #jointTools {margin:6px 0 12px;padding-top:6px;border-top:1px solid var(--line)}
+#intent #privateNote {font-size:13px;letter-spacing:.03em}
+@media(min-width:851px){
+  #intent::after {content:"";position:absolute;right:clamp(-23px,-1.5vw,-9px);top:0;bottom:0;width:1px;background:linear-gradient(transparent,var(--line) 16% 82%,transparent)}
+}
+@media(max-width:850px){
+  #intent .chip {min-height:44px}
+  #intent #topics {column-gap:18px}
 }

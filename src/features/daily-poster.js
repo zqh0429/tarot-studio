@@ -4,10 +4,14 @@ import { tr } from '../core/i18n.js';
 import { deckStyle } from './tarot/decks.js';
 const site = 'https://myarcana.cc.cd';
 const serif = 'Baskerville, Georgia, "Songti SC", "Noto Serif CJK SC", serif';
-const ink = '#542238', rose = '#923954', gold = '#ad7953';
+
 
 // Draw only the public daily reading. No HTML capture or upload is involved.
 export async function makePoster(model) {
+  // Read the active palette each time a new share image is made.
+  const palette = getComputedStyle(document.documentElement);
+  const color = key => palette.getPropertyValue('--' + key).trim();
+  const ink = color('text'), accent = color('gold'), gold = color('muted');
   const image = new Image();
   const style = deckStyle;
   image.src = `art/${style.offset + model.id}.webp`;
@@ -16,9 +20,9 @@ export async function makePoster(model) {
   canvas.width = 1080; canvas.height = 1440;
   const ctx = canvas.getContext('2d');
   const bg = ctx.createRadialGradient(540,550,140,540,630,980);
-  bg.addColorStop(0,'#fffaf0'); bg.addColorStop(.63,'#f9e8dc'); bg.addColorStop(1,'#e9c0bc');
+  bg.addColorStop(0,color('panel')); bg.addColorStop(.63,color('bg')); bg.addColorStop(1,color('wash'));
   ctx.fillStyle = bg; ctx.fillRect(0,0,1080,1440);
-  ctx.strokeStyle = '#b67d6b';ctx.lineWidth=2;
+  ctx.strokeStyle = gold;ctx.lineWidth=2;
   ctx.strokeRect(38,38,1004,1364);ctx.lineWidth=1;ctx.strokeRect(48,48,984,1344);
   function star(x,y,r) {
     ctx.save();ctx.translate(x,y);ctx.fillStyle=gold;ctx.beginPath();ctx.moveTo(0,-r);
@@ -33,9 +37,9 @@ export async function makePoster(model) {
   ctx.textAlign='center';ctx.fillStyle=ink;
   ctx.font='84px "Great Vibes", Georgia, serif';
   ctx.fillText('Daily Tarot',540,144);
-  label(`A R C A N A     /     ${model.date.replaceAll('-',' · ')}`,191,29,rose);
+  label(`A R C A N A     /     ${model.date.replaceAll('-',' · ')}`,191,29,accent);
   for (const [x,y] of [[80,80],[1000,80],[80,1360],[1000,1360]])star(x,y,20);
-  ctx.strokeStyle='#b8866780';ctx.lineWidth=1.6;
+  ctx.strokeStyle=color('line');ctx.lineWidth=1.6;
   for(const a of [-.44,0,.44]){
     ctx.beginPath();ctx.ellipse(540,548,365,232,a,0,Math.PI*2);ctx.stroke();
   }
@@ -43,12 +47,12 @@ export async function makePoster(model) {
   const scale=Math.min(395/image.naturalWidth,630/image.naturalHeight);
   const w=image.naturalWidth*scale,h=image.naturalHeight*scale;
   ctx.save();ctx.translate(540,548);if(model.rev)ctx.rotate(Math.PI);
-  ctx.shadowColor='#64243455';ctx.shadowBlur=36;ctx.shadowOffsetY=12;
-  ctx.fillStyle='#fffaf0';ctx.fillRect(-w/2-7,-h/2-7,w+14,h+14);ctx.shadowColor='transparent';
+  ctx.shadowColor=color('line');ctx.shadowBlur=36;ctx.shadowOffsetY=12;
+  ctx.fillStyle=color('panel');ctx.fillRect(-w/2-7,-h/2-7,w+14,h+14);ctx.shadowColor='transparent';
   if (style.id === 'midnight') ctx.filter = 'url(#midnightTint)';
   ctx.drawImage(image,-w/2,-h/2,w,h);ctx.restore();
   label(model.title,971,69);
-  label(`—   ${model.orientation}   —`,1037,36,rose);
+  label(`—   ${model.orientation}   —`,1037,36,accent);
   const zh=model.language==='zh';
   const tokens=zh?Array.from(model.message):model.message.split(' ');
   let lines,size=zh?42:41;
@@ -66,7 +70,7 @@ export async function makePoster(model) {
   }while(size>=24);
   lines.forEach((line,i)=>label(line,1182+(i-(lines.length-1)/2)*size*1.42,size));
   ctx.beginPath();ctx.moveTo(325,1300);ctx.lineTo(755,1300);ctx.stroke();
-  label('myarcana.cc.cd',1361,40,rose);
+  label('myarcana.cc.cd',1361,40,accent);
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('PNG')),'image/png'));
 }
 

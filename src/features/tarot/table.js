@@ -40,6 +40,17 @@ let mixing = false,
 let path, activePointer = null;
 const hit = document.createElement('button');
 hit.className = 'arc-hit';
+// Only the number floats above the fan. Cards retain their original paint order.
+const badge = document.createElement('span');
+badge.className = 'fanNumber';
+badge.setAttribute('aria-hidden', 'true');
+function updateBadge() {
+  badge.hidden = hot < 0;
+  if (badge.hidden) return;
+  const leaf = leaves[hot];
+  badge.dataset.number = leaf.dataset.number;
+  badge.style.setProperty('--pose', leaf.style.getPropertyValue('--pose'));
+}
 const confirmTouch = document.createElement('button');
 confirmTouch.className = 'touchConfirm';
 confirmTouch.hidden = true;
@@ -120,6 +131,7 @@ function layoutFan(resizing = false) {
     );
     el.style.setProperty('--pose', n < 0 ? arc : slot(n));
   });
+  updateBadge();
   if (resizing) {
     void table.offsetWidth;
     table.classList.remove('resizing');
@@ -134,6 +146,7 @@ function focusLeaf(i) {
     confirmTouch.hidden = true;
   }
   if (i >= 0) leaves[i].classList.add('hot');
+  updateBadge();
   hit.setAttribute(
     'aria-label',
     lang === 'zh'
@@ -246,7 +259,7 @@ function renderDeck() {
       places.push(space);
       table.append(space);
     }
-    table.append(hit);
+    table.append(hit, badge);
     pool().forEach((_, i) => {
       const el = document.createElement('button');
       el.className = 'leaf';

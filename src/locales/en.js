@@ -36,9 +36,6 @@ export default {
   results: 'Your reading',
   save: 'Save to journal',
   saved: 'Saved ✓',
-  copy: 'Copy reading',
-  copied: 'Reading copied.',
-  copyFail: 'Could not copy. You can select the reading text manually.',
   saveFail: 'Storage unavailable. Reading not saved.',
   resetConfirm: 'Start a new reading? Unsaved results will be lost.',
   dailyTitle: 'Your card of the day',
@@ -54,7 +51,7 @@ export default {
   deleteConfirm: 'Delete this reading?',
   open: 'Open',
   footer:
-    'For entertainment and self-reflection. Tarot is not a prediction or a substitute for professional advice. Readings use matched card meanings. Copy a prompt to continue in GPT.',
+    'For entertainment and self-reflection. Tarot is not a prediction or a substitute for professional advice. Readings use matched card meanings.',
   upright: 'Upright',
   reversed: 'Reversed',
   positions: ['Situation', 'Challenge', 'Guidance'],
@@ -113,7 +110,6 @@ export default {
     chart: 'Natal chart',
   },
   settings: {
-    copyPrompt: 'Copy prompt for GPT',
   },
   library: {
     spreads: 'Spread gallery',

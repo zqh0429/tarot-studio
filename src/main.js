@@ -11,7 +11,7 @@ import { Weave } from './features/tarot/interactions.js';
 import { initLibrary, renderLibrary } from './features/tarot/library.js';
 import { Reasoning } from './features/tarot/reasoning.js';
 import { ArcanaAI } from './features/tarot/reading-ai.js';
-import { copy, renderResults, synthesis } from './features/tarot/results.js';
+import { renderResults, synthesis } from './features/tarot/results.js';
 import { renderControls, begin, renderDeck, reset, reveal, save } from './features/tarot/table.js';
 
 const views = ['read', 'answers', 'guide', 'daily', 'sky', 'journal', 'profile'];
@@ -75,7 +75,6 @@ function renderLabels() {
     reset: 'reset',
     step3: 'step3',
     resultsTitle: 'results',
-    copy: 'copy',
     journalStep: 'journalStep',
     journalTitle: 'journalTitle',
     journalSub: 'journalSub',
@@ -87,7 +86,6 @@ function renderLabels() {
   fitMenu();
   set('lang', lang === 'en' ? '中文' : 'EN');
   $('question').placeholder = a.qPlaceholder;
-  set('prompt', t().settings.copyPrompt);
   set('save', state.saved ? a.saved : a.save);
   if (notes.length) { renderControls(); renderDeck(); }
   if (state.revealed) renderResults();
@@ -163,7 +161,6 @@ $('shuffle').onclick = begin;
 $('reveal').onclick = reveal;
 $('reset').onclick = reset;
 $('save').onclick = save;
-$('copy').onclick = copy;
 views.forEach((n) => ($(n + 'Nav').onclick = () => navigate(n)));
 renderLabels();
 $('shuffle').disabled = true;

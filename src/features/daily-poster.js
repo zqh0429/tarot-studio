@@ -1,3 +1,4 @@
+import { frame, orbits } from './poster-frame.js';
 import { $, set } from '../core/dom.js';
 import { tr } from '../core/i18n.js';
 
@@ -23,13 +24,8 @@ export async function makePoster(model) {
   const bg = ctx.createRadialGradient(540,550,140,540,630,980);
   bg.addColorStop(0,color('panel')); bg.addColorStop(.63,color('bg')); bg.addColorStop(1,color('wash'));
   ctx.fillStyle = bg; ctx.fillRect(0,0,1080,1440);
-  ctx.strokeStyle = gold;ctx.lineWidth=2;
-  ctx.strokeRect(38,38,1004,1364);ctx.lineWidth=1;ctx.strokeRect(48,48,984,1344);
-  function star(x,y,r) {
-    ctx.save();ctx.translate(x,y);ctx.fillStyle=gold;ctx.beginPath();ctx.moveTo(0,-r);
-    for(let i=0;i<4;i++){ctx.quadraticCurveTo(0,0,r,0);ctx.rotate(Math.PI/2)}
-    ctx.fill();ctx.restore();
-  }
+  frame(ctx,1440);
+  orbits(ctx,548,205);
   function label(text,y,size,color=ink,italic=false) {
     ctx.fillStyle=color;ctx.textAlign='center';ctx.font=`${italic?'italic ':''}${size}px ${serif}`;
     ctx.fillText(text,540,y,875);
@@ -39,12 +35,7 @@ export async function makePoster(model) {
   ctx.font='84px "Great Vibes", Georgia, serif';
   ctx.fillText('Daily Tarot',540,144);
   label(`A R C A N A     /     ${model.date.replaceAll('-',' · ')}`,191,29,accent);
-  for (const [x,y] of [[80,80],[1000,80],[80,1360],[1000,1360]])star(x,y,20);
-  ctx.strokeStyle=color('line');ctx.lineWidth=1.6;
-  for(const a of [-.44,0,.44]){
-    ctx.beginPath();ctx.ellipse(540,548,365,232,a,0,Math.PI*2);ctx.stroke();
-  }
-  for(const [x,y,r] of [[175,548,32],[905,548,32],[253,383,15],[827,713,15],[795,382,10],[285,712,10]])star(x,y,r);
+  ctx.strokeStyle=gold;ctx.lineWidth=1.6;
   const scale=Math.min(395/image.naturalWidth,630/image.naturalHeight);
   const w=image.naturalWidth*scale,h=image.naturalHeight*scale;
   ctx.save();ctx.translate(540,548);if(model.rev)ctx.rotate(Math.PI);
@@ -61,7 +52,7 @@ export async function makePoster(model) {
     lines=[];let line='';ctx.font=`${size}px ${serif}`;
     for(const token of tokens){
       const next=line+(line&&!zh?' ':'')+token;
-      if(line&&ctx.measureText(next).width>833&&!/^[，。！？、」]$/.test(token)){
+      if(line&&ctx.measureText(next).width>774&&!/^[，。！？、」]$/.test(token)){
         lines.push(line);line=token;
       }else line=next;
     }
@@ -71,7 +62,7 @@ export async function makePoster(model) {
   }while(size>=24);
   lines.forEach((line,i)=>label(line,1182+(i-(lines.length-1)/2)*size*1.42,size));
   ctx.beginPath();ctx.moveTo(325,1300);ctx.lineTo(755,1300);ctx.stroke();
-  drawQR(ctx,886,1248);
+  drawQR(ctx,817,1254);
   label('myarcana.cc.cd',1361,40,accent);
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('PNG')),'image/png'));
 }

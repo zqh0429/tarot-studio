@@ -186,13 +186,15 @@ export const ArcanaAI=(()=>{
   body.append(hint,journalCards(r));
   const note=document.createElement('p');note.className='notice';
   note.textContent=r.cosmic?t().ai.jointNotice:t().ai.notice;body.append(note);
-  button(text('分享牌阵','Share spread'),()=>$('shareSpread').click());
+  const shareButton=button(text('分享牌阵','Share spread'),()=>$('shareSpread').click());
   button(t().ai.retry,()=>interpret(opts,true));
   const saveButton=button(state.saved?t().saved:t().save,()=>{
    opts.save();saveButton.disabled=state.saved;
    saveButton.textContent=state.saved?t().saved:t().saveFail;
   },true);
   saveButton.disabled=state.saved;
+  const pair=document.createElement('div');
+  pair.className='reportPair';pair.append(shareButton,saveButton);actions.prepend(pair);
  }
  async function interpret(opts,refresh=false){
   if(!state.revealed||active)return;

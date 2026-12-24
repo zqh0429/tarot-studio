@@ -1,3 +1,4 @@
+import { frame, orbits } from '../poster-frame.js';
 import { lang, t, tr } from '../../core/i18n.js';
 import { drawQR } from '../site-qr.js';
 import { cards, citation, name } from './catalog.js';
@@ -20,8 +21,8 @@ function layout(r){
   const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
   const left=Math.min(...xs),top=Math.min(...ys);
   const width=Math.max(...xs)-left,height=Math.max(...ys)-top;
-  const w=Math.floor(Math.min(290,912/(width+1),980/(height+1.9)));
-  return {w,height:(height+1.95)*w,centers:points.map(([x,y])=>[540+(x-left-width/2)*w,208+(y-top+.85)*w])};
+  const w=Math.floor(Math.min(290,862/(width+1),980/(height+1.9)));
+  return {w,height:(height+1.95)*w,centers:points.map(([x,y])=>[540+(x-left-width/2)*w,226+(y-top+.85)*w])};
 }
 
 function content(r,summary,mode,ai,question){
@@ -53,22 +54,29 @@ async function posters(r,images,parts,mode,current){
   const canvas=document.createElement('canvas');
   canvas.width=1080;
   const ctx=canvas.getContext('2d'),spread=layout(r);
-  const pages=[{y:Math.ceil(240+spread.height),lines:[]}];
+  const pages=[{y:Math.ceil(274+spread.height),lines:[]}];
   for(const {value,heading} of parts){
-    ctx.font=font(heading?36:34);
+    const size=heading?39:36;
+    ctx.font=font(size);
+    const section=heading&&value.startsWith('✦');
+    const centered=heading&&(section||r.picks.length===1);
+    const first=pages.at(-1);
+    if(first.lines.length)first.y+=section?38:heading?22:8;
+    // Reserve space for the first paragraph after a title.
+    if(heading&&first.y>1960)pages.push({y:246,lines:[]});
     let line='';
     function push(){
       let page=pages.at(-1);
       if(page.y>2080){
-        page={y:220,lines:[]};
+        page={y:246,lines:[]};
         pages.push(page);
       }
-      page.lines.push({line,y:page.y,heading});
-      page.y+=54;
+      page.lines.push({line:line.trim(),y:page.y,heading,centered,section,size});
+      page.y+=60;
       line='';
     }
     for(const token of String(value).match(/[a-zA-Z0-9'’-]{1,30}|./gsu)||[]){
-      if(token==='\n'||ctx.measureText(line+token).width>900)push();
+      if(token==='\n'||(ctx.measureText(line+token).width>832&&!/^[，。？！：、；」）》]/.test(token)))push();
       if(token!=='\n')line+=token;
     }
     if(line)push();
@@ -77,32 +85,39 @@ async function posters(r,images,parts,mode,current){
   const files=[];
   for(const [index,page] of pages.entries()){
     if(!current())return [];
-    const h=canvas.height=Math.max(1080,page.y+202);
+    const h=canvas.height=Math.max(980,page.y+228);
     const paper=ctx.createLinearGradient(0,0,1080,h);
     paper.addColorStop(0,'#f6e4d9');paper.addColorStop(.52,'#fffaf0');paper.addColorStop(1,'#f4dedb');
     ctx.fillStyle=paper;ctx.fillRect(0,0,1080,h);
-    ctx.strokeStyle='#c59c75';ctx.lineWidth=2;
-    ctx.strokeRect(32,32,1016,h-64);ctx.strokeRect(42,42,996,h-84);
+    frame(ctx,h);
+    if(!index)orbits(ctx,226+spread.height*.46,Math.min(235,spread.height*.32));
     function label(s,x,y,size,color,align='center'){
       ctx.textAlign=align;ctx.fillStyle=color;ctx.font=font(size);ctx.fillText(s,x,y,910);
     }
-    label('✦     A R C A N A     ✦',540,98,32,gold);
-    label(titleOf(r),540,165,52,wine);
+    label('✦     A R C A N A     ✦',540,110,30,gold);
+    label(titleOf(r),540,181,54,wine);
     if(!index)spread.centers.forEach(([x,y],i)=>{
       const w=spread.w;
       ctx.save();ctx.translate(x,y);
       if(r.picks[i].rev)ctx.rotate(Math.PI);
       ctx.shadowColor='#56243450';ctx.shadowBlur=14;ctx.shadowOffsetY=6;
+      if(deckStyle.id==='midnight')ctx.filter='url(#midnightTint)';
       ctx.drawImage(images[i],-w/2,-w*.84,w,w*1.68);
       ctx.restore();
       ctx.beginPath();ctx.arc(x,y+w*.84,20,0,Math.PI*2);ctx.fillStyle=wine;ctx.fill();
       label(i+1,x,y+w*.84+9,26,'white');
     });
-    for(const {line,y,heading} of page.lines)label(line,90,y,heading?36:34,heading?wine:'#412b30','left');
-    ctx.fillStyle='#cca780';ctx.fillRect(90,h-193,900,2);
-    label(tr(modes[mode])+'    ·    '+(index+1)+' / '+pages.length,90,h-130,30,wine,'left');
-    label('myarcana.cc.cd',90,h-78,37,gold,'left');
-    drawQR(ctx,858,h-182);
+    for(const {line,y,heading,centered,section,size} of page.lines){
+      if(section){
+        ctx.fillStyle='#bf995e';
+        ctx.fillRect(155,y-14,155,2);ctx.fillRect(770,y-14,155,2);
+      }
+      label(line,centered?540:120,y,size,heading?wine:'#412b30',centered?'center':'left');
+    }
+    ctx.fillStyle='#cca780';ctx.fillRect(124,h-221,832,2);
+    label(tr(modes[mode])+'    ·    '+(index+1)+' / '+pages.length,153,h-156,30,wine,'left');
+    label('myarcana.cc.cd',153,h-105,37,gold,'left');
+    drawQR(ctx,811,h-209);
     const blob=await new Promise(resolve=>canvas.toBlob(resolve));
     if(!blob)throw Error('PNG');
     files.push(new File([blob],'Arcana-'+(index+1)+'.png',{type:'image/png'}));

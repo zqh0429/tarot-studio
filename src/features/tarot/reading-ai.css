@@ -160,3 +160,6 @@ body:has(#spreadNotes[open], #readingDialog[open]) { overflow: hidden; }
   #aiCardDialog .aiCardArt {width:min(31vw,132px);margin:0 16px 14px 0}
   #aiCardContent section:first-of-type {padding-top:6px}
 }
+
+#readingActions .reportPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:1 1 285px}
+#readingActions .reportPair button{padding-inline:5px;min-width:0}

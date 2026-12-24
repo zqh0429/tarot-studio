@@ -1,7 +1,7 @@
 import { collectCards } from '../card-album.js';
 import { dateKey } from '../archive-data.js';
 
-import { cardPath, nearestCard } from '../card-path.js';
+import { fanAngle, fanIndex } from '../card-path.js';
 import { $, reduceMotion, set } from '../../core/dom.js';
 import { lang, t, tr } from '../../core/i18n.js';
 import { rand } from '../../core/random.js';
@@ -41,7 +41,7 @@ let mixing = false,
   centerY = 0,
   angleLimit = 0,
   revealTimer;
-let path, activePointer = null;
+let activePointer = null;
 const hit = document.createElement('button');
 hit.className = 'arc-hit';
 // Only the number floats above the fan. Cards retain their original paint order.
@@ -84,8 +84,7 @@ function layoutFan(resizing = false) {
   angleLimit = 0.78;
   radius = (w * 0.49 - width * 0.97) / Math.sin(angleLimit);
   centerY = radius + height * 0.91;
-  path = cardPath(w, leaves.length, matchMedia('(any-pointer: coarse)').matches);
-  const edge = path?.extent ??
+  const edge = 
     centerY -
     radius * Math.cos(angleLimit) +
     (height * Math.cos(angleLimit) + width * Math.sin(angleLimit)) / 2;
@@ -108,7 +107,7 @@ function layoutFan(resizing = false) {
   const showSlots = state.session && state.selected.length > 0;
   table.style.height = (showSlots ? edge + 18 + (depth + 1) * pitch : edge + 12) + 'px';
   hit.style.height = edge + 5 + 'px';
-  pile.hidden=!!path || mixing || state.selected.length>0;
+  pile.hidden=mixing || state.selected.length>0;
   pile.style.top=(edge-36)+'px';
   pile.title=tr('轻点牌堆重新洗牌|Tap the pile to shuffle');
   pile.setAttribute('aria-label',pile.title);
@@ -132,9 +131,8 @@ function layoutFan(resizing = false) {
   });
   leaves.forEach((el, i) => {
     const n = state.selected.indexOf(i),
-      a = ((2 * i) / (leaves.length - 1) - 1) * angleLimit;
-    const point = path?.points[i];
-    const arc = point ? pose(point.x - w / 2, point.y - height / 2, point.angle * 180 / Math.PI, path.width / width) : pose(
+      a = fanAngle(i,leaves.length,angleLimit);
+    const arc = pose(
       radius * Math.sin(a),
       centerY - radius * Math.cos(a) - height / 2,
       (a * 180) / Math.PI,
@@ -177,10 +175,7 @@ function target(e) {
   const rect = table.getBoundingClientRect(),
     x = e.clientX - rect.left - rect.width / 2,
     y = centerY - (e.clientY - rect.top);
-  if (path) return nearestCard(path, e.clientX - rect.left, e.clientY - rect.top, state.selected);
-  const a = Math.atan2(x, y),
-    i = Math.round(((a / angleLimit + 1) * (leaves.length - 1)) / 2);
-  const nearest = Math.max(0, Math.min(leaves.length - 1, i));
+  const nearest = fanIndex(Math.atan2(x,y), leaves.length, angleLimit);
   if (Math.abs(Math.hypot(x, y) - radius) > parseFloat(table.style.getPropertyValue('--h')) * 0.73)
     return -1;
   return available(nearest, nearest > leaves.length / 2 ? -1 : 1);
@@ -420,7 +415,7 @@ async function begin() {
     });
   if (!reduceMotion.matches) {
     const h = parseFloat(table.style.getPropertyValue('--h')),
-      stack = path?.stack ? path.extent / 2 - h / 2 : centerY - radius - h / 2;
+      stack = centerY - radius - h / 2;
     const motions = leaves.map((el, i) => {
       const side = i % 2 ? 1 : -1,
         offset = i / leaves.length,

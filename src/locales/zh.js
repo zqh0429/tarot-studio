@@ -36,9 +36,6 @@ export default {
   results: '你的塔罗解读',
   save: '保存到记录',
   saved: '已保存 ✓',
-  copy: '复制解读',
-  copied: '已复制解读。',
-  copyFail: '复制失败，可以手动选中解读文字。',
   saveFail: '本地存储不可用，未能保存。',
   resetConfirm: '开始新的抽牌？未保存的解读将丢失。',
   dailyTitle: '你的今日塔罗',
@@ -54,7 +51,7 @@ export default {
   deleteConfirm: '删除这条记录？',
   open: '查看',
   footer:
-    '仅供娱乐与自我反思，不预测确定的未来，也不能替代专业意见。网页按牌面匹配释义。复制提示词后可在 GPT 中继续解读。',
+    '仅供娱乐与自我反思，不预测确定的未来，也不能替代专业意见。网页按牌面匹配释义。',
   upright: '正位',
   reversed: '逆位',
   positions: ['现状', '阻碍', '建议'],
@@ -112,7 +109,6 @@ export default {
     chart: '本命星盘',
   },
   settings: {
-    copyPrompt: '复制给 GPT 解读',
   },
   library: {
     spreads: '牌阵广场',

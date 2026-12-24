@@ -2,7 +2,7 @@ import { $, esc, set } from '../../core/dom.js';
 import { lang, t, tr } from '../../core/i18n.js';
 import { getReading, state } from '../../core/state.js';
 import { Cosmos } from '../astrology/cosmos.js';
-import { cards, citation, keywords, name, noteBlock } from './catalog.js';
+import { cards, keywords, name, noteBlock } from './catalog.js';
 import { portrait } from './decks.js';
 import { Weave } from './interactions.js';
 import { Reasoning } from './reasoning.js';
@@ -76,7 +76,6 @@ function renderResults() {
     <p>${esc(compact(overview))}</p><p>${esc(compact(advice))}</p>`;
   $('showNotes').hidden = !(r.cosmic || r.weave || r.reasoning);
   set('showNotes', tr('查看联读依据|Reading notes'));
-  set('prompt', t().settings.copyPrompt);
   set('save', state.saved ? t().saved : t().save);
   $('save').disabled = state.saved;
 }
@@ -92,69 +91,4 @@ $('showNotes').onclick = () => {
 $('closeNotes').onclick = () => notesDialog.close();
 notesDialog.onclick = (event) => { if (event.target === notesDialog) notesDialog.close(); };
 notesDialog.onclose = () => $('spreadNotesBody').replaceChildren();
-$('prompt').onclick = () => copy(true);
-async function copy(forGPT = false) {
-  if (!state.revealed) return;
-  const r = getReading();
-  if (
-    forGPT === true &&
-    !confirm(
-      tr(
-        '将复制问题、牌阵、牌义和解读提示。若启用联读，还包括相关星座、宫位和行运文字，不含出生日期、时间、地点。仅复制到剪贴板，粘贴发送后才会交给外部服务。继续吗？|Copy your question, spread, meanings and prompt? Chart readings include selected signs, houses and transits but no birth date, time or place. Only pasting and sending shares this with an external service.',
-      ),
-    )
-  )
-    return;
-  const s = [
-    `ARCANA — ${titleOf(r)}`,
-    r.question,
-    ...r.picks.map((p, i) => {
-      const label = `${i + 1} · ${position(r, i)}: ${name(cards[p.id])}${orientation(p)}`;
-      if (r.plan === 'yn') return label + ' · ' + tr('不分正逆位|No orientation');
-      return `${label} — ${keywords(p)} ${prompts[r.plan] ? tr(prompts[r.plan][i]) : ''}\n${citation(p).label} · ${citation(p).body}`;
-    }),
-    synthesis(r),
-    t().actions[r.topic],
-    Weave.clip(r),
-    Reasoning.clip(r),
-    Cosmos.clip(r),
-  ]
-    .filter(Boolean)
-    .join('\n');
-  try {
-    const msg =
-      forGPT === true
-        ? [
-            lang === 'zh'
-              ? '区分现代与韦特两种读法，有差异时分开说明，不将传统牌义当作事实。请用中文结合问题、牌位与给出的牌面信息，解释每张牌与问题的联系，串联牌面，给出一个具体可行的反思问题。不要预测确定结果或臆测他人想法。'
-              : 'Distinguish modern and historical readings and explain differences without treating them as facts. Interpret the supplied tarot keywords in context. Explain each position, connect the cards and suggest one practical reflection. Avoid predictions and mind-reading.',
-            t().topics[r.topic],
-            s,
-          ].join('\n')
-        : s;
-    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(msg);
-    else {
-      const a = document.createElement('textarea');
-      a.value = msg;
-      a.style.position = 'fixed';
-      a.style.opacity = '0';
-      document.body.append(a);
-      a.select();
-      const ok = document.execCommand('copy');
-      a.remove();
-      if (!ok) throw Error('copy');
-    }
-    set(
-      'toast',
-      forGPT === true
-        ? lang === 'zh'
-          ? '已复制，在 ChatGPT 中粘贴并发送即可。'
-          : 'Paste the copied prompt into ChatGPT.'
-        : t().copied,
-    );
-  } catch {
-    set('toast', t().copyFail);
-  }
-}
-
-export { cardHTML, copy, renderResults, synthesis };
+export { cardHTML, renderResults, synthesis };

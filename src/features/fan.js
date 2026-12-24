@@ -1,4 +1,3 @@
-import { cardPath, nearestCard } from './card-path.js';
 import {rand} from '../core/random.js';
 export function mountFan(host,en,draw){
 const root=host.shadowRoot||host.attachShadow({mode:'open'});
@@ -67,23 +66,20 @@ async function animateShuffle() {
 }
 function choose(){flush();if(focusIndex<0)return;draw(deck[focusIndex])}
 function populate(){fan.replaceChildren(...deck.map(()=>{let img=document.createElement('span');img.className='leaf';return img}));fan.setAttribute('aria-valuemax',deck.length);layout()}
-let path, top, cardHeight, frame, pending, width, height;
+let cardHeight, frame, pending, width, height;
 function layout(){
  const w=fan.clientWidth,h=fan.clientHeight;
  if(!w||!h)return;
  width=w; height=h;
  fan.inert=motions.length>0;
- path=cardPath(w,deck.length,matchMedia('(any-pointer: coarse)').matches);
- top=path ? (h-path.extent)/2+42 : 0;
- const cw=path?.width ?? Math.min(w*.159,h*.245);
+ const cw=Math.min(w*.159,h*.245);
  cardHeight=cw*31/18;
  const span=w-cw*1.85,amp=Math.min(w*.14,h*.18);
  centers=[...fan.children].map((el,j)=>{
    const u=(j/(deck.length-1)-.5)/.5;
-   const p=path?.points[j];
-   const x=p?.x ?? (cw*.925+span*j/(deck.length-1));
-   const y=p ? p.y+top : h*.54+amp*u*u;
-   const angle=p?.angle ?? Math.atan(2*amp*u/(.5*span));
+   const x=(cw*.925+span*j/(deck.length-1));
+   const y=h*.54+amp*u*u;
+   const angle=Math.atan(2*amp*u/(.5*span));
    el.style.cssText='width:'+cw+'px;left:'+x+'px;top:'+y+'px;z-index:'+(j+1);
    el.dataset.index=j;
    return {x,y,angle,sin:Math.sin(angle),cos:Math.cos(angle),el};
@@ -93,7 +89,7 @@ function layout(){
 function updateFocus(previous,all=false){
  let anchor;
  centers.forEach(({x,y,angle,sin,cos,el},j)=>{
-   const d=Math.abs(j-focusIndex),radius=path?0:8;
+   const d=Math.abs(j-focusIndex),radius=8;
    if(!all && d>radius && Math.abs(j-previous)>radius)return;
    const active=j===focusIndex;
    const lift=focusIndex<0||d>radius?0:cardHeight*(active ? .33 : 0);
@@ -124,11 +120,7 @@ function cancelFrame(){
 }
 $('locate').onsubmit=e=>{e.preventDefault();let n=Number($('number').value),j=deck.findIndex(c=>c.no===n);if(j<0){$('note').textContent=chosen.some(c=>c.no===n)?'这张已抽出，请换个号码':(en?'Enter 1–78':'请输入 1 至 78 的整数');return}set(j);$('number').value=deck[j].no;$('note').textContent='';$('number').blur()};
 function target(e){
- if(!path && e.pointerType!=='mouse'){const r=fan.getBoundingClientRect();return Math.max(0,Math.min(77,Math.round((e.clientX-r.left-centers[0].x)*77/(centers[77].x-centers[0].x))))}
- if(path){
-   const rect=fan.getBoundingClientRect();
-   return nearestCard(path,e.clientX-rect.left,e.clientY-rect.top-top);
- }
+ if(e.pointerType!=='mouse'){const r=fan.getBoundingClientRect();return Math.max(0,Math.min(77,Math.round((e.clientX-r.left-centers[0].x)*77/(centers[77].x-centers[0].x))))}
  return e.target.classList.contains('leaf')?Number(e.target.dataset.index):-1}
 fan.onpointerdown=e=>{cancelFrame();const rect=fan.getBoundingClientRect();
  const again=e.pointerType!=='mouse' && lastTouch && lastTouch.index===focusIndex &&
@@ -136,7 +128,7 @@ fan.onpointerdown=e=>{cancelFrame();const rect=fan.getBoundingClientRect();
  if(!e.target.classList.contains('leaf'))return;let j=again||e.target.classList.contains('hot')?focusIndex:target(e);if(j<0||pointer||!e.isPrimary||e.button!==0)return;pointer={id:e.pointerId,y:e.clientY,x:e.clientX,start:j,was:focusIndex,again:lastTouch?.index===j};fan.setPointerCapture(e.pointerId);set(j)};
 fan.onpointermove=e=>{if(!pointer){if(lastTouch)return;if(e.pointerType!=='mouse')return;if(!e.movementX&&!e.movementY)return;let j=target(e);if(j>=0)queueFocus(j);return}
  if(pointer.id!==e.pointerId)return;
- if(path||e.pointerType!=='mouse'){
+ if(e.pointerType!=='mouse'){
    if(Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>9)pointer.drag=true;
    const i=target(e);
    if(pointer.drag&&i>=0)queueFocus(i);

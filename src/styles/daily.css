@@ -58,9 +58,11 @@ body:has(#dailyPoster[open]){overflow:hidden}
 .dailyLabel {font:clamp(44px,5vw,63px)/1.15 var(--script);letter-spacing:0}
 #dailyResult .dailyCopy h2 {font:normal clamp(29px,3.4vw,43px)/1.3 var(--reading);margin:20px 0 8px}
 .dailyCopy time {font:15px var(--serif);letter-spacing:.06em}
-.messageBox {position:relative;margin:19px 0 14px;border-radius:9px;overflow:hidden}
-.dailyMessage {font:19px/1.65 var(--reading);margin:0;padding:12px 5px;min-height:66px;border:0;display:grid;align-items:center}
-.messageBox canvas {position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;transition:opacity .48s}
+.messageBox {position:relative;margin:19px 0 14px;border-radius:10px;overflow:visible;isolation:isolate}
+.messageBox.sealed {touch-action:none;cursor:pointer}
+.messageBox.sealed .dailyMessage {user-select:none}
+.dailyMessage {font:19px/1.65 var(--reading);margin:0;padding:16px 14px;min-height:74px;border:0;display:grid;align-items:center;position:relative;z-index:0}
+.messageBox canvas.burnCanvas {position:absolute;left:-24px;top:-46px;width:calc(100% + 48px);height:calc(100% + 68px);z-index:2;pointer-events:none;transition:opacity .52s ease}
 .messageBox .rubbed {opacity:0;pointer-events:none}
 #unseal,#toCalendar,#dailyCalendar button {background:none;border:0;color:var(--gold);font:15px var(--serif);padding:10px}
 #unseal {padding:6px 0 10px;text-decoration:underline;text-underline-offset:4px}

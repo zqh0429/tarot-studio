@@ -179,7 +179,7 @@ function renderDaily(){
   art.onpointerleave=()=>{cancelAnimationFrame(tiltFrame);tiltFrame=0;portrait.style.removeProperty('--ry');portrait.style.removeProperty('--rx')};
   if(sealed){
     const reveal=coverMessage(result.querySelector('.messageBox'),
-      tr('划开今日寄语|Brush to reveal'),()=>{
+      tr('轻触或划过，燃开今日寄语|Touch or brush to ignite'),()=>{
         put('dailyOpened',date);
         dailyKey=[date,lang,p.id,p.rev,date].join('/');
         $('unseal').hidden=true;

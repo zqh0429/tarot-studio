@@ -24,8 +24,8 @@ export const tourSteps = [
   ],
   [
     '#shuffle',
-    '重新洗牌即解锁修改|Shuffle to unlock edits',
-    '随时点击「重新洗牌」，牌组会重新洗匀，并自动解锁更换问题或牌阵。|Click “Shuffle again” anytime to reshuffle and automatically unlock editing your question or spread.',
+    '随时重新洗牌|Shuffle anytime',
+    '随时点击「重新洗牌」开始新一轮；也可以随时直接改问题或换牌阵，确认后自动重新开始。|Click “Shuffle again” anytime for a fresh round, or edit your question/spread directly to restart.',
   ],
   [
     '#styles',

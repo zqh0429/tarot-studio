@@ -1,5 +1,6 @@
 import { $, esc } from '../../core/dom.js';
 import { lang, tr } from '../../core/i18n.js';
+import { mountStarJar } from '../star-jar.js';
 import { recommendSpread } from './solo.js';
 import { mountTables, releaseTables } from './table.js';
 import { button, setup, updateQuestion, header, draw, reveal, home } from './views.js';
@@ -8,6 +9,13 @@ import { poster } from './poster.js';
 const form = { question: {text:'',source:'pair'}, plan: 'three', mode: 'private' };
 let manualPlan = false;
 let current, timer, recovery = '', cachedSession = null, warmingSession = null;
+let pairJar = null, pairJarHost = null;
+function stopPairJar() {
+  pairJar?.destroy();
+  pairJar = null;
+  pairJarHost?.remove();
+  pairJarHost = null;
+}
 const messages = {
   BAD_CODE: '恢复码无效，请核对。|Invalid recovery code.',
   CLOSED: '邀请已截止或已有人完成配对。|This invitation is closed or already taken.',
@@ -62,8 +70,26 @@ function render() {
   const fallbackSession = !s.id && !s.session ? { account: false, history: [], warming: true } : s.session;
   const body = s.failed ? button('refresh','重试|Retry') + (s.id ? home() : '') : (s.id && (!s.session || !s.room)) ? ''
     : s.room ? roomView(s) : s.drawing ? draw(form,false) : setup(form,fallbackSession,recovery);
-  $('pairView').innerHTML = `<div class="panel"><div class="eyebrow">ARCANA · DUET</div><h2>${tr('双人合盘|Paired tarot')}</h2><div ${s.busy && !s.silent ? 'inert' : ''}>${body}</div><div role="status">${esc(tr(s.message || '|'))}</div></div>`;
+  const waiting = (s.busy && !s.silent) || Boolean(resultOf(s)?.busy) || Boolean(fallbackSession?.warming);
+  $('pairView').innerHTML = `<div class="panel"><div class="eyebrow">ARCANA · DUET</div><h2>${tr('双人合盘|Paired tarot')}</h2><div ${s.busy && !s.silent ? 'inert' : ''}>${body}</div><div role="status">${esc(tr(s.message || '|'))}</div><div class="pairJarSlot"></div></div>`;
   updateQuestion($('pairView'),form,recovery);
+  const slot = $('pairView').querySelector('.pairJarSlot');
+  if (waiting && slot) {
+    if (!pairJar) {
+      pairJarHost = document.createElement('div');
+      slot.append(pairJarHost);
+      pairJar = mountStarJar(pairJarHost, { compact: true });
+    } else {
+      slot.append(pairJarHost);
+    }
+    pairJar.setHint(
+      resultOf(s)?.busy || s.message?.includes('对照')
+        ? tr('AI 正在对照两组牌 · 移动鼠标接住星星|Comparing both draws · Catch stars while waiting')
+        : tr('正在加载合盘 · 移动鼠标接住星星|Loading paired tarot · Catch stars while waiting'),
+    );
+  } else {
+    stopPairJar();
+  }
   mountTables($('pairView'), s, (s.room || form).plan, resultOf(s));
 }
 function schedule(s) {
@@ -155,6 +181,7 @@ function open(id = '',room = null,session = null) {
   } else { render(); schedule(s); }
 }
 function leave() {
+  stopPairJar();
   releaseTables(current);
   current = null;
   clearTimeout(timer);

@@ -6,20 +6,33 @@ import { cards } from './catalog.js';
 import { pool } from './rules.js';
 import { plans, themes } from './spreads.js';
 
-function renderPlan(locked, selectPlan) {
+function renderPlan({ selectPlan, confirmRestart, restartWith }) {
   const box = $('spreadOpts'),
     menu = document.createElement('select');
   set('spreadLabel', t().library.select);
   set('browse', t().library.browse + ' ↗');
   $('browse').disabled = !cards.length;
   menu.setAttribute('aria-labelledby', 'spreadLabel');
-  menu.disabled = locked;
+  menu.disabled = false;
   for (const id of themes[state.topic]) {
     const [label, , points] = plans[id];
     menu.add(new Option(`${tr(label)} · ${points.length}`, id));
   }
   menu.value = state.plan;
   menu.onchange = () => {
+    if (menu.value === state.plan) return;
+    if (state.session) {
+      if (
+        confirmRestart(
+          tr('更换牌阵将重新开始本次抽牌，是否继续？|Changing the spread will start a new draw. Continue?'),
+        )
+      ) {
+        restartWith({ plan: menu.value });
+      } else {
+        menu.value = state.plan;
+      }
+      return;
+    }
     selectPlan(menu.value);
     box.firstChild.focus();
   };
@@ -28,30 +41,37 @@ function renderPlan(locked, selectPlan) {
   info.innerHTML = `${diagramFor(state.plan)}<span><b>${lang === 'zh' ? `从 ${pool().length} 张中取 ${state.spread} 张` : `${state.spread} of ${pool().length} cards`}</b>${tr(plans[state.plan][1])}</span>`;
   box.replaceChildren(menu, info);
 }
-function renderControls(selectPlan) {
-  const locked = !!state.session;
+function renderControls(handlers) {
+  const { selectPlan, confirmRestart, restartWith } = handlers;
   $('topics').replaceChildren();
   t().topics.forEach((s, i) => {
     const b = document.createElement('button');
     b.className = 'chip' + (state.topic === i ? ' active' : '');
     b.textContent = s;
-    b.disabled = locked;
+    b.disabled = false;
     b.setAttribute('aria-pressed', String(state.topic === i));
     b.onclick = () => {
-      if (i !== state.topic) {
-        state.topic = i;
-        selectPlan(themes[i][0]);
+      if (i === state.topic) return;
+      if (state.session) {
+        if (
+          confirmRestart(
+            tr('更换主题将重新开始本次抽牌，是否继续？|Changing the topic will start a new draw. Continue?'),
+          )
+        ) {
+          restartWith({ topic: i, plan: themes[i][0] });
+        }
+        return;
       }
+      state.topic = i;
+      selectPlan(themes[i][0]);
     };
     $('topics').append(b);
   });
-  renderPlan(locked, selectPlan);
+  renderPlan(handlers);
   Cosmos.tools();
-  $('question').disabled = locked;
+  $('question').disabled = false;
   $('shuffle').disabled = !cards.length;
-  $('shuffle').title = locked
-    ? tr('重新洗牌并自动解锁更换问题或牌阵|Shuffle again and unlock question & spread')
-    : '';
+  $('shuffle').title = '';
   set('shuffle', tr('重新洗牌|Shuffle again'));
 }
 function diagramFor(id) {

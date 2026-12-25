@@ -45,3 +45,16 @@ test('light-theme joint toggle track remains distinct from its knob and card sur
   assert.ok(track && knob, 'Expected #jointToggle and #jointToggle:before background declarations');
   assert.notEqual(track[1].trim().toLowerCase(), knob[1].trim().toLowerCase());
 });
+
+test('astrology reflection avoids blunt no-direct-match copy and intent controls stay unlocked', () => {
+  const cosmos = read('src/features/astrology/cosmos.js');
+  assert.doesNotMatch(cosmos, /主题对照 · 无直接对应|相关星体没有直接对应/);
+  const controls = read('src/features/tarot/controls.js');
+  assert.match(controls, /menu\.disabled = false/);
+  assert.match(controls, /b\.disabled = false/);
+  assert.match(controls, /\$\('question'\)\.disabled = false/);
+  const starJar = read('src/features/star-jar.js');
+  for (const tone of ['rose:', 'blue:', 'sand:']) {
+    assert.ok(starJar.includes(tone), `Missing ${tone} palette in star-jar.js`);
+  }
+});

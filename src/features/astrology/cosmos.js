@@ -604,14 +604,12 @@ const Cosmos = (() => {
       ? tr('联读数据暂不可用，请刷新重试。|Chart unavailable. Refresh to retry.')
       : !book
         ? tr('正在加载联读数据…|Loading…')
-        : drawing
-          ? tr('本次抽牌进行中，设置已锁定|Locked while drawing')
-          : revealed
-            ? tr('调整后点「重新洗牌」生效|Changes apply on next shuffle')
-            : tr('仅影响本次抽牌|This draw only');
-    box.innerHTML = `<div class="orbitControl"><label class="toggleLine"><span><strong>☽ ${tr('星盘联读|Chart reading')}</strong><small>${hint}</small></span><input type="checkbox" role="switch" id="jointToggle" ${on ? 'checked' : ''} ${drawing || !book ? 'disabled' : ''}></label>
- <div class="orbitProfileBar"><span class="orbitSummary" title="${esc(profile.city)}">${esc(chartSummary(chart))}</span><button type="button" class="orbitEdit" ${drawing ? 'disabled' : ''}>${tr('编辑星盘|Edit chart')} ↗</button></div>
- <div id="orbitSettings" ${on ? '' : 'hidden'}><label for="jointFocus">${tr('解读方向|Reading focus')}</label><select id="jointFocus" ${drawing ? 'disabled' : ''}><option value=""></option></select><small id="jointPreview"></small>
+        : revealed
+          ? tr('切换后实时更新本次联读|Updates this reading immediately')
+          : tr('仅影响本次抽牌|This draw only');
+    box.innerHTML = `<div class="orbitControl"><label class="toggleLine"><span><strong>☽ ${tr('星盘联读|Chart reading')}</strong><small>${hint}</small></span><input type="checkbox" role="switch" id="jointToggle" ${on ? 'checked' : ''} ${!book ? 'disabled' : ''}></label>
+ <div class="orbitProfileBar"><span class="orbitSummary" title="${esc(profile.city)}">${esc(chartSummary(chart))}</span><button type="button" class="orbitEdit">${tr('编辑星盘|Edit chart')} ↗</button></div>
+ <div id="orbitSettings" ${on ? '' : 'hidden'}><label for="jointFocus">${tr('解读方向|Reading focus')}</label><select id="jointFocus"><option value=""></option></select><small id="jointPreview"></small>
  ${(drawing ? pending?.chart || chart : chart).timeKnown ? '' : `<small>${tr('时间未知，仅参考当天未换座的星体。|Time unknown. Only stable signs are used.')}</small>`}</div></div>`;
     box.querySelector('.orbitEdit').onclick = () => {
       fromTarot = true;
@@ -623,11 +621,21 @@ const Cosmos = (() => {
     $('jointFocus').value = drawing ? pending?.topic || '' : manual;
     $('jointFocus').onchange = (e) => {
       manual = e.target.value;
+      if (drawing) start();
+      else if (revealed && use) {
+        attachToReading(true).then(() => renderResults());
+        return;
+      }
       preview();
     };
     $('jointToggle').onchange = (e) => {
       use = e.target.checked;
       $('orbitSettings').hidden = !use;
+      if (drawing) start();
+      else if (revealed) {
+        attachToReading(use).then(() => renderResults());
+        return;
+      }
       preview();
     };
     preview();
@@ -1142,7 +1150,7 @@ const Cosmos = (() => {
       if (!matches.length)
         bridge.push(
           word(
-            '相关星体没有直接对应，以下仅作主题对照。|No direct correspondence here; compare themes only.',
+            '结合议题主星与牌面象征，从本命习惯切入理解此牌。|Read this card alongside your topic planets as a personal lens.',
           ),
         );
       if (ranked.length) {
@@ -1183,7 +1191,7 @@ const Cosmos = (() => {
           planet: '行星对应|Shared planet',
           range: '黄经落在牌面区间|Within the card’s sector',
           sign: '星座对应|Shared sign',
-        }[links[0]?.kind] || '主题对照 · 无直接对应|Thematic · no direct match',
+        }[links[0]?.kind] || '星盘视角|Natal chart lens',
       );
       const anchor = main
         ? `${planet(main.body)} · ${z(main.d)}${main.h ? ' · ' + home(main.h) : ''}`

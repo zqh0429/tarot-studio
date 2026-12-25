@@ -1,5 +1,6 @@
 import { $ } from '../core/dom.js';
 import { lang } from '../core/i18n.js';
+import { mountStarJar } from './star-jar.js';
 
 function prewarmImage(src) {
   return new Promise((resolve) => {
@@ -33,6 +34,7 @@ export async function runOpeningRitual(stages) {
   let targetPct = 18;
   let raf = 0;
   let closed = false;
+  const coverJar = reduced ? null : mountStarJar(cover, { overlay: true });
 
   function setProgress(pct, label) {
     targetPct = Math.max(targetPct, Math.min(100, pct));
@@ -90,11 +92,13 @@ export async function runOpeningRitual(stages) {
   if (fill) fill.style.transform = 'scaleX(1)';
 
   if (reduced) {
+    coverJar?.destroy();
     cover.classList.add('gone');
     return;
   }
   cover.classList.add('leaving');
   setTimeout(() => {
+    coverJar?.destroy();
     cover.classList.add('gone');
   }, 520);
 }

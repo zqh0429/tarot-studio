@@ -1,4 +1,5 @@
 import { suggestPair } from '../pair/prompt.js';
+import { mountStarJar } from '../star-jar.js';
 import { journalCards } from './reading-detail.js';
 import { $, esc, set } from '../../core/dom.js';
 import { lang, t, tr } from '../../core/i18n.js';
@@ -17,6 +18,12 @@ export const ArcanaAI=(()=>{
  const endpoint='/api/reading';
  let accessCode='';
  let active=null;
+ let jarGame=null;
+ function stopJar(){
+  const n=jarGame?.getFilled()||0;
+  jarGame?.destroy();jarGame=null;
+  return n;
+ }
  const text=(zh, en)=>lang==='zh'?zh:en;
  function cardInput(r){
   return spreadSlots(r.plan,r.picks).map(({label,prompt},i)=>{
@@ -294,10 +301,13 @@ export const ArcanaAI=(()=>{
      :text('正在完成最终校验…','Finalizing reading…'));
  }
  function live(reading,data,astro){
+  stopJar();
   const meta=data.cards.map(({position,card,orientation})=>({position,card,orientation}));
   show(`<div class="streamStatus" role="status" aria-live="polite"><i aria-hidden="true"></i><span></span></div>`+
-   buildRitual(reading,astro)+
+   `<div class="streamJarSlot"></div>`+
+   `<details class="ritualFold"><summary>✦ ${text('能量罗盘与牌面线索（可边等边点）','Energy compass & card clues')}</summary>${buildRitual(reading,astro)}</details>`+
    render({},{meta,live:true,joint:data.route==='tarot_and_natal_chart',astro}));
+  jarGame=mountStarJar(body.querySelector('.streamJarSlot'));
   wireRitual(reading,astro);
   progress();
   button(text('停止解读','Stop'),()=>dialog.close());
@@ -340,6 +350,7 @@ export const ArcanaAI=(()=>{
   progress();
  }
  function cancel(){
+  stopJar();
   active?.abort();active=null;
   if(dialog.open)dialog.close();
   $('aiRead').disabled=false;set('aiStatus','');
@@ -361,11 +372,13 @@ export const ArcanaAI=(()=>{
   if(dialog.open)return;
   cancel();body.replaceChildren();actions.replaceChildren();
  });
- function report(opts,keepScroll=false){
+ function report(opts,keepScroll=false,jarsFilled=0){
+  stopJar();
   const r=getReading();
   const isJoint=Boolean(r.ai?.route==='tarot_and_natal_chart'||r.ai?.astro_lens);
   const astro=isJoint&&r.cosmic?Cosmos.spreadAstroProfile(r,true):null;
-  show(render(r.ai,{joint:isJoint,astro}),keepScroll);
+  const badge=jarsFilled>0?`<p class="jarMemoryBadge">✦ ${text(`等待期间共接满 ${jarsFilled} 瓶主题星光`,`Filled ${jarsFilled} star ${jarsFilled>1?'jars':'jar'} while waiting`)}</p>`:'';
+  show(badge+render(r.ai,{joint:isJoint,astro}),keepScroll);
   const hintEl=document.createElement('p');hintEl.className='readingLabel';
   hintEl.textContent=text('点击牌面，查看单张完整解读','Select a card for its full interpretation');
   body.append(hintEl,journalCards(r));
@@ -390,11 +403,13 @@ export const ArcanaAI=(()=>{
   pair.className='reportPair';pair.append(shareButton,saveButton);actions.prepend(pair);
  }
  function failure(opts,current,code){
+  stopJar();
   const msg=esc(message(code));
   const partial=body.querySelector('.live [data-k]:not(:empty), .live [data-i]:not(.inkPending)');
   if(partial){
    // Keep every finished paragraph on screen; only the unfinished slots dim.
    body.querySelector('.streamStatus')?.remove();
+   body.querySelector('.streamJarSlot')?.remove();
    body.querySelectorAll('.inkStreaming').forEach(el=>el.classList.remove('inkStreaming'));
    body.querySelector('.live')?.classList.add('halted');
    body.insertAdjacentHTML('afterbegin',`<div class="streamError" role="alert"><strong>${text('解读没有写完','Reading incomplete')}</strong><p>${msg}</p></div>`);
@@ -424,8 +439,9 @@ export const ArcanaAI=(()=>{
     if(active===controller&&dialog.open)apply(event);
    });
    if(active!==controller||current!==state.session||!dialog.open)return;
+   const jarsFilled=stopJar();
    current.ai={...bindReading(reading,result),route:data.route,created_at:new Date().toISOString()};
-   state.saved=false;set('toast','');opts.renderDeck();opts.renderResults();report(opts,true);
+   state.saved=false;set('toast','');opts.renderDeck();opts.renderResults();report(opts,true,jarsFilled);
   }catch(e){
    if(active!==controller||!dialog.open)return;
    failure(opts,current,controller.signal.aborted?'TIMEOUT':e.message);

@@ -3,7 +3,7 @@ import { dateKey } from '../archive-data.js';
 
 import { createDrawTable } from './draw-table.js';
 import { $, reduceMotion, set } from '../../core/dom.js';
-import { t } from '../../core/i18n.js';
+import { t, tr } from '../../core/i18n.js';
 import { rand } from '../../core/random.js';
 import { getReading, state } from '../../core/state.js';
 import { get, put } from '../../core/storage.js';
@@ -35,8 +35,41 @@ function ensureMultiSources() {
     readingSources = Promise.all([Weave.load(renderResults), Reasoning.load(renderResults)]);
   }
 }
+function confirmRestart(message) {
+  if (!state.session) return true;
+  const unsaved =
+    state.revealed && !state.saved
+      ? tr(' 未保存的解读将丢失。| Unsaved reading will be lost.')
+      : '';
+  return confirm(message + unsaved);
+}
+function restartWith({ topic, plan, shuffle = true } = {}) {
+  clearRound(true);
+  if (topic !== undefined) state.topic = topic;
+  if (plan !== undefined) selectPlan(plan);
+  else renderControls();
+  if (shuffle && cards.length && !drawTable.mixing) drawTable.shuffle();
+}
+function handleQuestionChange(e) {
+  if (e?.isComposing || !state.session) return;
+  const next = $('question').value.trim();
+  if (next === (state.session.question || '')) return;
+  if (
+    confirmRestart(
+      tr('更换问题将重新开始本次抽牌，是否继续？|Changing your question will start a new draw. Continue?'),
+    )
+  ) {
+    restartWith({ shuffle: true });
+  } else {
+    $('question').value = state.session.question || '';
+    $('question').blur();
+  }
+}
+$('question').addEventListener('input', handleQuestionChange);
+$('question').addEventListener('compositionend', handleQuestionChange);
+
 function renderControls() {
-  drawControls(selectPlan);
+  drawControls({ selectPlan, confirmRestart, restartWith });
 }
 let revealTimer;
 const drawTable = createDrawTable($('deck').closest('.tabletop'), state, {

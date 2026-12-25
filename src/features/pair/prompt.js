@@ -1,5 +1,6 @@
 import { esc } from '../../core/dom.js';
 import { lang, tr } from '../../core/i18n.js';
+import { mountStarJar } from '../star-jar.js';
 import { api, invitation, messages } from './pair.js';
 import { canPair, validHand } from './solo.js';
 import { spreadTitle } from './catalog.js';
@@ -28,6 +29,10 @@ export function suggestPair(body, session, {question, plan, picks}, close) {
   async function generate() {
     create.disabled = true;
     status.textContent = tr('正在生成链接…|Creating link…');
+    const jar = mountStarJar(panel, {
+      compact: true,
+      hint: tr('正在生成合盘链接 · 移动鼠标接住星星|Creating paired link · Catch stars while waiting'),
+    });
     try {
       if (!invites.has(session)) {
         const language = lang;
@@ -57,6 +62,8 @@ export function suggestPair(body, session, {question, plan, picks}, close) {
       invites.delete(session);
       create.disabled = false;
       status.textContent = tr(messages[e.message] || '生成失败，请重试。|Try again.');
+    } finally {
+      jar.destroy();
     }
   }
   const create = add('生成合盘邀请链接|Create paired link',generate);

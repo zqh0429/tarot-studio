@@ -1,3 +1,4 @@
+import { fanLayer } from '../fan-order.js';
 import { fanAngle, fanIndex } from '../card-path.js';
 import { reduceMotion } from '../../core/dom.js';
 import { lang, t, tr } from '../../core/i18n.js';
@@ -164,10 +165,10 @@ export function createDrawTable(root, state, { begin, createSession, reveal, ope
       centerY -
       radius * Math.cos(angleLimit) +
       (height * Math.cos(angleLimit) + width * Math.sin(angleLimit)) / 2;
-    const slot = layoutSpread(table, state, size, edge, legends, places);
+    const slot = layoutSpread(table, state, size, edge + (state.selected.length ? 0 : 36), legends, places);
     hit.style.height = edge + 5 + 'px';
     pile.hidden=mixing || state.selected.length>0;
-    pile.style.top=(edge-36)+'px';
+    pile.style.top=(edge-25)+'px';
     pile.title=tr('轻点牌堆重新洗牌|Tap the pile to shuffle');
     pile.setAttribute('aria-label',pile.title);
     leaves.forEach((el, i) => {
@@ -381,7 +382,7 @@ export function createDrawTable(root, state, { begin, createSession, reveal, ope
       const n = state.selected.indexOf(i),
         picked = n >= 0;
       if(!picked && el.hasAttribute('aria-hidden') && !el.classList.contains('drawn'))return;
-      el.style.zIndex = picked ? String(100 + n) : String(i + 1);
+      el.style.zIndex = fanLayer(i, picked ? n : -1);
       el.classList.toggle('drawn', picked);
       el.classList.toggle('turned', state.revealed && picked);
       el.classList.toggle('dealing', state.plan === 'triangle' && picked);

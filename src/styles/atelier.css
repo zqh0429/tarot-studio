@@ -3,7 +3,7 @@ body {--ink-paper:color-mix(in srgb,var(--panel) 92%,transparent)}
 body>header {background:linear-gradient(var(--ink-paper),var(--ink-paper)),var(--ill-paper) center/cover}
 .tiltAdvice {display:none}
 main .hero .starline, #pairView>.panel>.eyebrow::before, #resultsTitle::before,
-#styles::before, #journalTitle::after, #bookFoot::before {
+#styles::before, #journalTitle::after {
   content:""; display:block; pointer-events:none; margin:0 auto 8px;
   width:180px; height:40px; background:var(--ill-arch) center/contain no-repeat;
 }
@@ -13,18 +13,15 @@ main .hero .starline::before, main .hero .starline::after {display:none}
 #styles::before {grid-column:1/-1}
 #resultsTitle::before, #styles::before {background-image:var(--ill-knot);height:32px}
 #journalTitle::after {width:136px;height:46px;margin:6px 0;background-image:var(--ill-bough)}
-#journalView::after,#dailyResult::before {
+#journalView::after {
   content:"";position:absolute;inset:9px 9px auto auto;width:48px;height:48px;
   background:var(--ill-corner) center/contain no-repeat;pointer-events:none;opacity:.85;transform:none;
 }
 #journalView::before {display:none}
-#dailyResult::before {width:38px;height:38px}
 #skyView .skyEmpty .orb {background:var(--ill-ring) center/contain no-repeat;box-shadow:none;border:none;font-size:46px}
 #profileView #birthPanel summary::before {content:"";width:32px;height:32px;background:var(--ill-sprig) center/contain no-repeat}
 #profileView #birthPanel summary {display:flex;align-items:center;gap:10px;min-height:46px}
 #personalLabel {flex:1}
-#answersView #bookFoot {position:relative;padding-bottom:24px}
-#answersView #bookFoot::before {position:absolute;left:5px;bottom:0;width:52px;height:52px;margin:0;background-image:var(--ill-book)}
 body[data-view=journal] .hero {display:none}
 #journalView {margin:clamp(16px,4vw,52px) auto}
 #guideView .guideTabs {flex-wrap:wrap}
@@ -108,7 +105,6 @@ body[data-view=journal] .hero {display:none}
   #skyView .skyEmpty .orb {width:132px;margin-bottom:0}
   #skyView .skyEmpty p {margin:4px auto}
   #answersView {border-radius:6px}
-  #answersView #bookFoot::before {width:36px;height:36px}
   #answersView #bookControls {flex-wrap:wrap}
   #dailyResult {margin:0 auto;gap:18px}
   #journalTitle {padding-right:36px}
@@ -119,25 +115,10 @@ body[data-view=journal] .hero {display:none}
   .tiltAdvice {display:block;text-align:center;font:13px/1.4 var(--serif);color:var(--muted);margin:0 0 3px}
 }
 
-/* A full column for the portrait, rather than squeezing it into the outer gutter. */
-@media (min-width: 1200px) and (orientation: landscape) {
-  body[data-view=read] main {max-width: 1570px; padding-inline: 3vw}
-  #readView .layout {
-    --portrait-width: clamp(188px, 16vw, 264px);
-    padding-left: calc(var(--portrait-width) + 1.6vw);
-    grid-template-columns: minmax(282px, 32%) minmax(0, 1fr);
-    gap: clamp(24px, 2.6vw, 44px);
-  }
-  #readView #intent::before {
-    position: absolute;
-    right: calc(100% + 1.6vw);
-    top: 0;
-    width: var(--portrait-width);
-    height: auto;
-    aspect-ratio: 1/2;
-    background-image: var(--ill-portrait);
-    pointer-events: none;
-  }
+@media (min-width:1200px) {
+  body[data-view=read] main {max-width:1380px;padding-inline:4vw}
+  #readView .layout {grid-template-columns:clamp(310px,29vw,400px) minmax(0,1fr);gap:4vw}
+  #readView #intent::before {height:clamp(94px,8vw,124px);background-position:left}
 }
 @media (min-width:851px) and (orientation:landscape) {
   #readView #step2::before {width:clamp(220px,22vw,342px);height:clamp(60px,7vw,100px)}
@@ -195,4 +176,68 @@ body[data-view=journal] .hero {display:none}
   #guideView #gallery {grid-template-columns:repeat(2,minmax(0,1fr))}
   #guideView #gallery .spreadTile {gap:10px}
   #pairView .pairFields {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Shared with the daily shadow root. */
+:root {--pile-width:clamp(74px,7vw,96px)}
+@media(orientation:landscape) and (max-height:540px) {
+  :root {--pile-width:66px}
+}
+:root:lang(zh) {--serif:Baskerville,"Times New Roman","Arcana Song","Songti SC",STSong,"Noto Serif CJK SC",serif}
+html:lang(zh) #answersView {--song:var(--serif)}
+html:lang(zh) #dailyView {--reading:var(--serif)}
+html:lang(zh) body,html:lang(zh) main :is(p,label,summary,input,textarea,select,button,small,h1,h2,h3,.field,.sub,.chip,.notice),html:lang(zh) header nav button {font-family:var(--serif)}
+
+/* Fade the print into the page, keeping the central reading area quiet. */
+body {--print:linear-gradient(color-mix(in srgb,var(--bg) 84%,transparent),color-mix(in srgb,var(--bg) 84%,transparent)),var(--ill-paper) center/520px auto repeat}
+#dailyView #dailyResult,main #answersView,#answersView #bookTheater,
+main #journalView,main #skyView,#pairView>.panel {
+  background:transparent;box-shadow:none;border:0;outline:0;border-radius:0
+}
+#dailyView,#answersView #bookTheater,main #journalView,#pairView>.panel,main #skyView {
+  position:relative;isolation:isolate
+}
+#dailyView::before,#answersView #bookTheater::before,main #journalView::before,
+#pairView>.panel::before,main #skyView::before {
+  content:"";display:block;position:absolute;inset:0;width:auto;height:auto;pointer-events:none;
+  background:var(--print);mask-image:radial-gradient(ellipse,transparent 16%,#000 56%,transparent 72%);
+  z-index:-1;transform:none;border:none;opacity:1
+}
+#dailyView #dailyResult::before,#dailyView #dailyResult::after {content:none}
+#dailyResult .dailyArt::before {
+  content:"";position:absolute;width:165%;aspect-ratio:1;z-index:-1;pointer-events:none;
+  background:var(--ill-ring) center/contain no-repeat;opacity:.85
+}
+#answersView #bookFoot {position:relative;padding-bottom:12px}
+#answersView #bookFoot::before {
+  content:"";display:block;width:min(76%,370px);height:86px;margin:0 auto 8px;
+  background:var(--ill-duet) center/contain no-repeat;pointer-events:none
+}
+#answersView #bookTheater::after {
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:var(--ill-book) left bottom/27% auto no-repeat,var(--ill-sprig) right bottom/24% auto no-repeat
+}
+@media(max-width:850px) {
+  main #journalView,main #skyView,#pairView>.panel,#readView #results,#guideView .guide {
+    padding:16px 3px;background:none;border:0;outline:none;border-radius:0;box-shadow:none
+  }
+  main :is(#profileView,#pairView,#skyView,#journalView,#guideView,#readView #intent) :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea),
+  #readView #intent #question,#readView #intent #spreadOpts select {
+    background-color:color-mix(in srgb,var(--panel) 48%,transparent);
+    border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;
+    padding:10px;min-height:46px;color:var(--text);max-width:100%;min-width:0;font-size:16px
+  }
+  #pairView .pairNotice {background:none;border:0;border-left:2px solid var(--line);border-radius:0}
+  #answersView #bookFoot::before {height:58px}
+  #answersView #bookTheater::after {background-size:23% auto,20% auto}
+  #dailyView #dailyResult {padding:44px 4px 24px}
+  #dailyResult .dailyCopy {text-align:center}
+  #dailyResult .dailyMessage {text-align:left}
+}
+main #answersView #bookFoot {flex-wrap:wrap;gap:4px 16px;padding-bottom:10px}
+main #answersView #bookFoot::before {flex:0 0 100%;margin:0 auto}
+#dailyResult .dailyArt::before {width:133%;max-width:94vw;top:50%;left:50%;transform:translate(-50%,-50%)}
+#dailyResult .skyRings {opacity:.38}
+@media(max-width:850px) {
+  #answersView #bookTheater::after, #pairView>.panel::after,main #skyView::after,main #journalView::after {content:none}
 }

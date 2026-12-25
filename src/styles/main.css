@@ -921,7 +921,6 @@ textarea,
   border-color: #eac99599;
 }
 .deck .leaf.hot {
-  z-index: 90;
   transition-duration: 0.12s;
   transform: var(--pose) translateY(-19%);
 }

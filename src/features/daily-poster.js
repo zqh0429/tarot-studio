@@ -3,7 +3,7 @@ import { $, set } from '../core/dom.js';
 import { tr } from '../core/i18n.js';
 
 import { deckStyle } from './tarot/decks.js';
-import { loadBrush, footer, albumAvailable, saveToAlbum } from './poster-type.js';
+import { footer, albumAvailable, saveToAlbum } from './poster-type.js';
 const site = 'https://myarcana.cc.cd';
 const serif = 'Baskerville, Georgia, "Songti SC", "Noto Serif CJK SC", serif';
 
@@ -17,7 +17,7 @@ export async function makePoster(model) {
   const image = new Image();
   const style = deckStyle;
   image.src = `art/${style.offset + model.id}.webp`;
-  await Promise.all([image.decode(),loadBrush()]);
+  await image.decode();
   const canvas = document.createElement('canvas');
   canvas.width = 1080; canvas.height = 1670;
   const ctx = canvas.getContext('2d');

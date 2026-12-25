@@ -1,6 +1,6 @@
 import { frame, orbits } from '../poster-frame.js';
 import { lang, t, tr } from '../../core/i18n.js';
-import { loadBrush, footer, albumAvailable, saveToAlbum } from '../poster-type.js';
+import { songti, footer, albumAvailable, saveToAlbum } from '../poster-type.js';
 import { cards, citation, name } from './catalog.js';
 import { deckStyle } from './decks.js';
 import { keyOf, orientation, position, titleOf } from './rules.js';
@@ -58,7 +58,7 @@ async function poster(r,images,summary,mode,ai,question){
       raw=raw.replace(/^#{1,6}\s*|^>\s*|^[-*+] |^\d+[.)、]\s*/,'')
         .replace(/!?\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/`/g,'');
       const size=script?40:center?42:head?39:style==='note'?30:36;
-      const face=script&&zh?'40px ArcanaBrush, STKaiti, KaiTi, serif':font(size);
+      const face=script&&zh?`40px ${songti}`:font(size);
       const indent=bullet||quote?55:0;
       let line=[],used=0,first=true;
       function flush(){
@@ -68,7 +68,6 @@ async function poster(r,images,summary,mode,ai,question){
           c.save();c.translate(start,base);c.textAlign='left';
           if(mark)label(/^\d/.test(mark[1])?mark[1].trim():'✦',-31,0,28,gold);
           if(quote){c.fillStyle='#cba775';c.fillRect(-34,-size,4,57)}
-          if(script)c.transform(1,0,-.16,1,0,0);
           let x=0;
           for(const run of runs){
             c.fillStyle=run.strong||center||head?wine:style==='note'||quote?'#795849':'#402d30';
@@ -207,7 +206,7 @@ export function showShare(r,summary){
     save.disabled=true;send.hidden=true;
     status.textContent=tr('正在绘制…|Preparing…');
     try{
-      const [art]=await Promise.all([images,loadBrush()]);
+      const art=await images;
       if(!current())return;
       const file=await poster(r,art,summary,mode,include,question.checked);
       if(!current())return;

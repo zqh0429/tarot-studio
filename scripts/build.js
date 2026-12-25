@@ -17,6 +17,7 @@ const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)" \/>/g)];
 const deferredSet = new Set([
   './src/features/astrology/cosmos.css',
   './src/features/tarot/reading-ai.css',
+  './src/features/tableau/tableau.css',
   './src/features/answers/answers.css',
 ]);
 const coreSheets = sheets.map((m) => m[1]).filter((href) => !deferredSet.has(href));
@@ -151,7 +152,7 @@ writeFileSync(
     '  Cache-Control: public, max-age=31536000, immutable',
     '/arcana-*.css',
     '  Cache-Control: public, max-age=31536000, immutable',
-    '/great-vibes-*.woff2',
+    '/*.woff2',
     '  Cache-Control: public, max-age=31536000, immutable',
     '/art/*',
     '  Cache-Control: public, max-age=604800, stale-while-revalidate=86400',

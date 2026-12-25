@@ -1,0 +1,345 @@
+/* Grand Hall Tableau Collection & Export Poster UI */
+#cardAlbum.tableauMode {
+  width: min(1080px, 96vw);
+  height: min(880px, 92dvh);
+}
+.albumModeBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.albumModeGroup {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 84%, transparent);
+}
+.albumModeGroup button {
+  min-height: 34px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: 500 13px/1.2 var(--serif);
+}
+.albumModeGroup button[aria-pressed='true'] {
+  background: var(--back-ink);
+  color: #fff7ed;
+}
+#albumExportBtn {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font: 600 13px/1.2 var(--serif);
+}
+
+#albumTableau {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#albumTableau[hidden],
+#albumGrid[hidden],
+.albumPager[hidden] {
+  display: none !important;
+}
+.tableauControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+.tableauZones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.tableauZones button,
+.tableauZoom button {
+  min-height: 30px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font: 500 12px/1.2 var(--serif);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.tableauZones button[aria-pressed='true'] {
+  color: #fff7ed;
+  background: var(--back-ink);
+  border-color: var(--gold);
+}
+.tableauZoom {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.tableauViewport {
+  position: relative;
+  flex: 1;
+  min-height: 260px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--gold) 36%, transparent);
+  background: var(--bg);
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tableauViewport.zoomed {
+  cursor: grab;
+}
+.tableauViewport.zoomed:active {
+  cursor: grabbing;
+}
+.tableauCanvasWrap {
+  position: relative;
+  width: min(100%, calc((100dvh - 290px) * 4 / 3));
+  max-width: 100%;
+  aspect-ratio: 4 / 3;
+  transform-origin: center center;
+  will-change: transform;
+}
+.tableauCanvasWrap.smooth {
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tableauHallLayer {
+  position: absolute;
+  overflow: hidden;
+}
+.tableauSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.tableauHallLayer.hasHover .tableauColorLit {
+  opacity: 0.78;
+  transition: opacity 0.2s ease;
+}
+.tableauColorLit {
+  transition: opacity 0.2s ease;
+}
+.tableauFrameImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  z-index: 2;
+}
+.tableauHit {
+  fill: transparent;
+  stroke: none;
+}
+.tableauHit.lit {
+  cursor: pointer;
+}
+.tableauHit.lit:focus-visible {
+  outline: none;
+  stroke: #fff7d6;
+  stroke-width: 3;
+}
+.tableauHoverPop {
+  transform: scale(1.055);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tableauGlowRing {
+  fill: none;
+  stroke: #fff5cc;
+  stroke-width: 2.2;
+  stroke-dasharray: 6 4;
+  opacity: 0.92;
+  filter: drop-shadow(0 0 6px #df9e38);
+}
+
+.tableauTooltip {
+  position: absolute;
+  z-index: 10;
+  pointer-events: none;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  color: var(--text);
+  box-shadow: 0 8px 22px rgba(24, 10, 18, 0.22);
+  font: 500 13px/1.35 var(--serif);
+  text-align: center;
+  backdrop-filter: blur(6px);
+  white-space: nowrap;
+}
+.tableauTooltip strong {
+  display: block;
+  color: var(--gold);
+  font-size: 14px;
+}
+.tableauTooltip small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+.tableauTooltip.unlit {
+  border-style: dashed;
+  color: var(--muted);
+  font-size: 12px;
+}
+.tableauHint {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* Single-card album modal orientation switcher & Book T box */
+.albumOrientTabs {
+  display: inline-flex;
+  gap: 6px;
+  margin: -8px 0 14px;
+}
+.albumOrientTabs button {
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+}
+.albumOrientTabs button[aria-pressed='true'] {
+  background: var(--back-ink);
+  color: #fff7ed;
+  border-color: var(--gold);
+}
+.albumAstroBox {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border-left: 2px solid var(--gold);
+  background: color-mix(in srgb, var(--gold) 9%, transparent);
+}
+
+/* Export preview sheet inside #cardAlbum */
+.tableauExportSheet {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 20px;
+  background: color-mix(in srgb, var(--bg) 96%, var(--panel));
+  overflow-y: auto;
+}
+.tableauExportSheet[hidden] {
+  display: none !important;
+}
+.exportTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.exportTop h3 {
+  margin: 0;
+  font: 600 18px/1.3 var(--serif);
+  color: var(--text);
+}
+.exportOptions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+.exportThemes {
+  display: inline-flex;
+  gap: 6px;
+}
+.exportThemes button {
+  min-height: 34px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font: 500 13px/1.2 var(--serif);
+}
+.exportThemes button[aria-pressed='true'] {
+  background: var(--back-ink);
+  color: #fff7ed;
+  border-color: var(--gold);
+}
+.exportToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 13px/1.3 var(--serif);
+  color: var(--text);
+  cursor: pointer;
+}
+.exportPreviewBox {
+  flex: 1;
+  min-height: 220px;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 65%, transparent);
+}
+.exportPreviewBox img {
+  max-width: 100%;
+  max-height: min(56dvh, 520px);
+  border-radius: 10px;
+  box-shadow: 0 14px 36px rgba(28, 12, 22, 0.2);
+  object-fit: contain;
+}
+.exportActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.exportActions a.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 8px 22px;
+  border-radius: 999px;
+  text-decoration: none;
+  font: 600 14px/1.2 var(--serif);
+}
+.exportTip {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+@media (max-width: 720px) {
+  #cardAlbum.tableauMode {
+    width: 98vw;
+    height: 94dvh;
+  }
+  .tableauCanvasWrap {
+    width: 100%;
+  }
+  .tableauZones {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    padding-bottom: 2px;
+  }
+  .tableauZones button {
+    flex: none;
+  }
+}

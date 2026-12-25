@@ -132,3 +132,31 @@ test('reshuffle button stands alone in readView and guided tour starts at questi
     else globalThis.matchMedia = prevMatchMedia;
   }
 });
+
+test('tableau layout maps all 78 tarot cards uniquely and all three theme frames exist', () => {
+  const layout = data('tableau-layout');
+  assert.equal(layout.cards.length, 78);
+  const ids = new Set(layout.cards.map((c) => c.id));
+  assert.equal(ids.size, 78);
+  for (let id = 0; id < 78; id++) {
+    assert.ok(ids.has(id), `Missing card ${id} in tableau-layout.json`);
+  }
+  for (const item of layout.cards) {
+    assert.ok(item.cx >= 0 && item.cx <= layout.viewBox.w, `cx out of bounds for card ${item.id}`);
+    assert.ok(item.cy >= 0 && item.cy <= layout.viewBox.h, `cy out of bounds for card ${item.id}`);
+    assert.ok(item.rx > 0 && item.ry > 0, `invalid radius for card ${item.id}`);
+  }
+  for (const file of [
+    'art/tableau/hall-master.webp',
+    'art/tableau/frame-rose.webp',
+    'art/tableau/frame-blue.webp',
+    'art/tableau/frame-sand.webp',
+  ]) {
+    assert.ok(existsSync(new URL('../' + file, import.meta.url)), `Missing ${file}`);
+  }
+  const exporter = read('src/features/tableau/export.js');
+  assert.match(exporter, /drawQR\(/);
+  for (const tone of ['rose:', 'blue:', 'sand:']) {
+    assert.ok(exporter.includes(tone), `Missing ${tone} export palette`);
+  }
+});

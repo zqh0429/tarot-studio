@@ -34,9 +34,9 @@ const rows = [
   '000000000000000000000000000000000',
   '000000000000000000000000000000000',
 ];
-export function drawQR(ctx,x,y,size=4){
+export function drawQR(ctx,x,y,size=4,color='#231622'){
   ctx.save();
-  ctx.fillStyle='#231622';
+  ctx.fillStyle=color;
   rows.forEach((row,j)=>{
     for(let i=0;i<row.length;i++)if(row[i]==='1')ctx.fillRect(x+i*size,y+j*size,size,size);
   });

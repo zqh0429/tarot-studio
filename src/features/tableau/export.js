@@ -1,6 +1,5 @@
 import { tr } from '../../core/i18n.js';
 import { drawQR } from '../site-qr.js';
-import { loadTableauLayout } from './scene.js';
 
 const THEMES = {
   rose: {
@@ -29,8 +28,16 @@ const THEMES = {
   },
 };
 
+let layoutPromise = null;
+export function loadTableauLayout() {
+  return (layoutPromise ??= fetch('./data/tableau-layout.json', { credentials: 'omit' }).then((r) => {
+    if (!r.ok) throw Error('tableau-layout');
+    return r.json();
+  }));
+}
+
 const imageCache = new Map();
-function loadImage(src) {
+export function loadTableauImage(src) {
   if (imageCache.has(src)) return imageCache.get(src);
   const p = new Promise((resolve, reject) => {
     const img = new Image();
@@ -44,20 +51,19 @@ function loadImage(src) {
   return p;
 }
 
-// Safari-safe monochrome stone-grey etching layer (does not rely on ctx.filter).
+// Safari-safe monochrome stone-grey etching layer (computed once and cached forever).
 let grayHallCache = null;
-function buildGrayHall(img) {
+export function getGrayHall(hallImg) {
   if (grayHallCache) return grayHallCache;
   const c = document.createElement('canvas');
-  c.width = img.naturalWidth || 1600;
-  c.height = img.naturalHeight || 1200;
+  c.width = hallImg.naturalWidth || 1600;
+  c.height = hallImg.naturalHeight || 1200;
   const ctx = c.getContext('2d');
-  ctx.drawImage(img, 0, 0, c.width, c.height);
+  ctx.drawImage(hallImg, 0, 0, c.width, c.height);
   const data = ctx.getImageData(0, 0, c.width, c.height);
   const px = data.data;
   for (let i = 0; i < px.length; i += 4) {
     const lum = px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114;
-    // Soft antique stone-grey parchment wash
     const g = Math.min(255, lum * 0.78 + 52);
     px[i] = g;
     px[i + 1] = g * 0.985;
@@ -68,76 +74,34 @@ function buildGrayHall(img) {
   return c;
 }
 
-export async function renderTableauPoster({
-  entries,
-  tone = 'rose',
-  period = '',
-  showLocked = true,
-  siteUrl = 'myarcana.cc.cd',
-}) {
-  const pal = THEMES[tone] || THEMES.rose;
-  const [layout, hallImg, frameImg] = await Promise.all([
-    loadTableauLayout(),
-    loadImage('./art/tableau/hall-master.webp'),
-    loadImage(`./art/tableau/frame-${tone}.webp`),
-  ]);
+// Pre-composite the entire Grand Hall (stone-grey locked + soft-feathered full-color unlocked)
+// onto a single bitmap ONCE per state change so live pan/zoom/hover runs at 60fps.
+export function buildHallComposite(layout, hallImg, unlockedIds, { bg = '#f5e2dc', showLocked = true } = {}) {
+  const w = hallImg.naturalWidth || 1600;
+  const h = hallImg.naturalHeight || 1200;
+  const out = document.createElement('canvas');
+  out.width = w;
+  out.height = h;
+  const ctx = out.getContext('2d');
 
-  // Crisp 2x Retina poster: 4:3 framed Grand Hall + generous centered footer margin outside frame.
-  const W = 2200;
-  const H = 1880;
-  const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
 
-  // 1) Outer theme parchment background with gentle radial warmth
-  const bgGrad = ctx.createRadialGradient(W / 2, H * 0.44, 120, W / 2, H * 0.5, W * 0.74);
-  bgGrad.addColorStop(0, pal.bg);
-  bgGrad.addColorStop(1, pal.vignette);
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, W, H);
-
-  // Subtle decorative outer hairline border on parchment sheet
-  ctx.strokeStyle = pal.line + '55';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(24, 24, W - 48, H - 48);
-
-  // 2) Framed Grand Hall rectangle (exact 4:3)
-  const fx = 60;
-  const fy = 44;
-  const fw = 2080;
-  const fh = 1560;
-  const win = layout.window;
-  const wx = fx + win.left * fw;
-  const wy = fy + win.top * fh;
-  const ww = win.width * fw;
-  const wh = win.height * fh;
-
-  // Base locked etching or soft parchment wash inside window
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(wx, wy, ww, wh);
-  ctx.clip();
-
-  ctx.fillStyle = pal.bg;
-  ctx.fillRect(wx, wy, ww, wh);
-  const grayHall = buildGrayHall(hallImg);
-  ctx.globalAlpha = showLocked ? 0.66 : 0.16;
-  ctx.drawImage(grayHall, wx, wy, ww, wh);
+  const gray = getGrayHall(hallImg);
+  ctx.globalAlpha = showLocked ? 0.68 : 0.16;
+  ctx.drawImage(gray, 0, 0, w, h);
   ctx.globalAlpha = 1;
 
-  // 3) Unlocked full-color feathered composite
-  const unlocked = new Set(entries.filter((e) => e.first).map((e) => e.id));
-  if (unlocked.size > 0) {
-    const maskCanvas = document.createElement('canvas');
-    maskCanvas.width = Math.round(ww);
-    maskCanvas.height = Math.round(wh);
-    const mctx = maskCanvas.getContext('2d');
-    const sx = maskCanvas.width / layout.viewBox.w;
-    const sy = maskCanvas.height / layout.viewBox.h;
+  if (unlockedIds.size > 0) {
+    const mask = document.createElement('canvas');
+    mask.width = w;
+    mask.height = h;
+    const mctx = mask.getContext('2d');
+    const sx = w / layout.viewBox.w;
+    const sy = h / layout.viewBox.h;
 
     for (const item of layout.cards) {
-      if (!unlocked.has(item.id)) continue;
+      if (!unlockedIds.has(item.id)) continue;
       const cx = item.cx * sx;
       const cy = item.cy * sy;
       const rx = item.rx * sx * 1.12;
@@ -157,18 +121,73 @@ export async function renderTableauPoster({
     }
 
     mctx.globalCompositeOperation = 'source-in';
-    mctx.drawImage(hallImg, 0, 0, maskCanvas.width, maskCanvas.height);
-    ctx.drawImage(maskCanvas, wx, wy, ww, wh);
+    mctx.drawImage(hallImg, 0, 0, w, h);
+    ctx.drawImage(mask, 0, 0, w, h);
   }
+  return out;
+}
+
+export async function renderTableauPoster({
+  entries,
+  tone = 'rose',
+  period = '',
+  showLocked = true,
+  siteUrl = 'myarcana.cc.cd',
+}) {
+  const pal = THEMES[tone] || THEMES.rose;
+  const [layout, hallImg, frameImg] = await Promise.all([
+    loadTableauLayout(),
+    loadTableauImage('./art/tableau/hall-master.webp'),
+    loadTableauImage(`./art/tableau/frame-${tone}.webp`),
+  ]);
+
+  // Crisp 2x Retina poster: 4:3 framed Grand Hall + centered URL & transparent QR outside bottom of frame.
+  const W = 2200;
+  const H = 1880;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // 1) Outer theme parchment background
+  const bgGrad = ctx.createRadialGradient(W / 2, H * 0.44, 120, W / 2, H * 0.5, W * 0.74);
+  bgGrad.addColorStop(0, pal.bg);
+  bgGrad.addColorStop(1, pal.vignette);
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = pal.line + '55';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(24, 24, W - 48, H - 48);
+
+  // 2) Pre-composited Grand Hall inside the bespoke theme frame window
+  const fx = 60;
+  const fy = 44;
+  const fw = 2080;
+  const fh = 1560;
+  const win = layout.window;
+  const wx = fx + win.left * fw;
+  const wy = fy + win.top * fh;
+  const ww = win.width * fw;
+  const wh = win.height * fh;
+
+  const unlocked = new Set(entries.filter((e) => e.first).map((e) => e.id));
+  const composite = buildHallComposite(layout, hallImg, unlocked, { bg: pal.bg, showLocked });
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(wx, wy, ww, wh);
+  ctx.clip();
+  ctx.drawImage(composite, wx, wy, ww, wh);
   ctx.restore();
 
-  // 4) Bespoke theme Mucha decorative frame overlay
+  // 3) Theme Mucha decorative frame (ONLY in export poster!)
   ctx.drawImage(frameImg, fx, fy, fw, fh);
 
-  // 5) Centered outer-bottom lockup OUTSIDE the frame: transparent QR + website URL + collection count
+  // 4) Centered outer-bottom lockup OUTSIDE the frame: transparent QR + website URL + count
   const footerCenterY = fy + fh + (H - (fy + fh)) / 2;
   const qrModule = 5;
-  const qrSize = 33 * qrModule; // 165px (includes 4-module quiet zone, 100% transparent bg!)
+  const qrSize = 33 * qrModule;
   const gap = 30;
   const count = unlocked.size;
   const titleLine = siteUrl;
@@ -190,7 +209,6 @@ export async function renderTableauPoster({
   const startX = Math.round((W - lockupWidth) / 2);
   const qrY = Math.round(footerCenterY - qrSize / 2);
 
-  // Subtle decorative divider stars flanking the centered footer lockup
   ctx.strokeStyle = pal.line + '66';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -200,10 +218,8 @@ export async function renderTableauPoster({
   ctx.lineTo(startX + lockupWidth + 150, footerCenterY);
   ctx.stroke();
 
-  // Transparent-background QR code directly onto parchment in theme ink!
   drawQR(ctx, startX, qrY, qrModule, pal.ink);
 
-  // Centered-group typography right beside QR
   const textX = startX + qrSize + gap;
   ctx.fillStyle = pal.ink;
   ctx.font = '600 44px Georgia, "Songti SC", "STSong", serif';

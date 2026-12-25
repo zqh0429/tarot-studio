@@ -148,13 +148,14 @@ function journalCards(reading) {
   return grid;
 }
 
-// Open an unlocked album card with the same fly-out card modal as draw-table single cards.
-async function openAlbumCard(entries, startIndex, { source = null, originRect = null, period = '' } = {}) {
+// Open an unlocked album card immediately (0ms!) with the same fly-out card modal as draw-table cards.
+function openAlbumCard(entries, startIndex, { source = null, originRect = null, period = '' } = {}) {
   if (!entries.length || !entries[startIndex]) return;
-  const [, bookT] = await Promise.all([ensureNotes(), loadBookT()]);
   let index = startIndex;
   let rev = false;
   let stop = () => {};
+  let bookT = null;
+  let closed = false;
   const labels = t().ai;
   const dialog = $('aiCardDialog');
   const content = $('aiCardContent');
@@ -235,8 +236,13 @@ async function openAlbumCard(entries, startIndex, { source = null, originRect = 
   prev.onclick = () => show(index - 1);
   next.onclick = () => show(index + 1);
   close.onclick = () => dialog.close();
+  let downOnBackdrop = false;
+  dialog.onpointerdown = (event) => {
+    downOnBackdrop = event.target === dialog;
+  };
   dialog.onclick = (event) => {
-    if (event.target === dialog) dialog.close();
+    if (downOnBackdrop && event.target === dialog) dialog.close();
+    downOnBackdrop = false;
   };
   dialog.onkeydown = (event) => {
     if (event.key === 'ArrowLeft') show(index - 1);
@@ -244,13 +250,21 @@ async function openAlbumCard(entries, startIndex, { source = null, originRect = 
   };
   dialog.onclose = () => {
     if (dialog.open) return;
+    closed = true;
     stop();
     content.replaceChildren();
-    prev.onclick = next.onclick = dialog.onkeydown = null;
+    prev.onclick = next.onclick = dialog.onkeydown = dialog.onpointerdown = null;
   };
   show(index);
   if (!dialog.open) dialog.showModal();
   stop = lift(dialog, source, originRect);
+
+  // Hydrate full Waite notes & Book T asynchronously without ever delaying dialog open!
+  Promise.all([ensureNotes().catch(() => null), loadBookT()]).then(([, bt]) => {
+    if (closed || !dialog.open) return;
+    bookT = bt;
+    show(index, true);
+  });
 }
 
 export { journalCards, openAlbumCard, openCard };

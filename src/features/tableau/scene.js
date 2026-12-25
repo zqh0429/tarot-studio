@@ -2,38 +2,35 @@ import { esc } from '../../core/dom.js';
 import { tr } from '../../core/i18n.js';
 import { cards, name } from '../tarot/catalog.js';
 import { openAlbumCard } from '../tarot/reading-detail.js';
-
-const SVG_NS = 'http://www.w3.org/2000/svg';
-let layoutPromise = null;
-
-export function loadTableauLayout() {
-  return (layoutPromise ??= fetch('./data/tableau-layout.json', { credentials: 'omit' }).then((r) => {
-    if (!r.ok) throw Error('tableau-layout');
-    return r.json();
-  }));
-}
-
-function activeTone() {
-  const t = document.documentElement.dataset.tone;
-  return t === 'blue' || t === 'sand' ? t : 'rose';
-}
+import { buildHallComposite, loadTableauImage, loadTableauLayout } from './export.js';
 
 export function createTableauScene(host) {
   let layout = null;
-  let albumEntries = [];
+  let hallImg = null;
+  let composite = null;
+  let hitList = [];
   let unlockedEntries = [];
   let unlockedMap = new Map();
   let periodLabel = '';
-  let tone = activeTone();
-  let hoveredId = null;
+  let hovered = null;
 
-  // Pan & zoom state (1.0 = full hall view)
-  let scale = 1;
-  let tx = 0;
-  let ty = 0;
+  // Camera state: baseScale fills the viewport completely (no outer frame in live viewer!)
+  let zoom = 1;
+  let panX = 0;
+  let panY = 0;
+  let targetZoom = 1;
+  let targetPanX = 0;
+  let targetPanY = 0;
+  let animFrame = 0;
   let activeZone = 'all';
-  let drag = null;
-  let didDrag = false;
+
+  let vw = 800;
+  let vh = 520;
+  let dpr = Math.min(2, window.devicePixelRatio || 1);
+
+  let pointerDown = null;
+  let isDragging = false;
+  let suppressClick = false;
 
   host.innerHTML = `
     <div class="tableauControls">
@@ -45,137 +42,215 @@ export function createTableauScene(host) {
       </div>
     </div>
     <div class="tableauViewport">
-      <div class="tableauCanvasWrap">
-        <div class="tableauHallLayer"></div>
-        <img class="tableauFrameImg" alt="" aria-hidden="true" draggable="false" />
-      </div>
+      <canvas class="tableauStageCanvas"></canvas>
       <div class="tableauTooltip" hidden role="status"></div>
     </div>
-    <p class="tableauHint">${tr('✦ 彩色为已解锁、灰稿为未解锁 · 悬停已解锁人物发光，点击展开完整卡面与牌义，滚轮或双指可缩放细看|✦ Color = unlocked, monochrome = locked · Hover unlocked figures to glow, click to inspect full card & meaning')}</p>
+    <p class="tableauHint">${tr('✦ 彩色为已解锁、灰稿为未解锁 · 悬停已解锁人物描边发光，点击展开单张卡面与详解，滚轮可放大拖拽|✦ Color = unlocked, monochrome = locked · Hover unlocked figures to glow, click to inspect full card & meaning')}</p>
   `;
 
   const zonesEl = host.querySelector('.tableauZones');
   const viewport = host.querySelector('.tableauViewport');
-  const canvasWrap = host.querySelector('.tableauCanvasWrap');
-  const hallLayer = host.querySelector('.tableauHallLayer');
-  const frameImg = host.querySelector('.tableauFrameImg');
+  const canvas = host.querySelector('.tableauStageCanvas');
   const tooltip = host.querySelector('.tableauTooltip');
+  const ctx = canvas.getContext('2d');
 
-  function clampTransform() {
-    const maxPanX = ((scale - 1) * viewport.clientWidth) / 2;
-    const maxPanY = ((scale - 1) * viewport.clientHeight) / 2;
-    tx = Math.max(-maxPanX, Math.min(maxPanX, tx));
-    ty = Math.max(-maxPanY, Math.min(maxPanY, ty));
+  // Always fill 100% of the viewport edge-to-edge (true cover) with zero borders!
+  function baseMetrics() {
+    const imgW = 1000;
+    const imgH = 750;
+    const base = Math.max(vw / imgW, vh / imgH);
+    return { base, imgW, imgH };
   }
 
-  function applyTransform(animate = false) {
-    clampTransform();
-    canvasWrap.classList.toggle('smooth', animate);
-    canvasWrap.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
-    viewport.classList.toggle('zoomed', scale > 1.03);
+  function clampPan(z, px, py) {
+    const { base, imgW, imgH } = baseMetrics();
+    const drawnW = imgW * base * z;
+    const drawnH = imgH * base * z;
+    const maxX = Math.max(0, (drawnW - vw) / 2);
+    const maxY = Math.max(0, (drawnH - vh) / 2);
+    return {
+      x: Math.max(-maxX, Math.min(maxX, px)),
+      y: Math.max(-maxY, Math.min(maxY, py)),
+    };
   }
 
-  function focusZone(zoneId) {
-    if (!layout) return;
-    activeZone = zoneId;
-    zonesEl.querySelectorAll('button').forEach((b) => {
-      b.setAttribute('aria-pressed', String(b.dataset.zone === zoneId));
-    });
-    if (zoneId === 'all') {
-      scale = 1;
-      tx = 0;
-      ty = 0;
-      applyTransform(true);
+  function hallToScreen(hx, hy) {
+    const { base, imgW, imgH } = baseMetrics();
+    const s = base * zoom;
+    return {
+      x: vw / 2 + panX + (hx - imgW / 2) * s,
+      y: vh / 2 + panY + (hy - imgH / 2) * s,
+      s,
+    };
+  }
+
+  function screenToHall(sx, sy) {
+    const { base, imgW, imgH } = baseMetrics();
+    const s = base * zoom;
+    return {
+      hx: (sx - vw / 2 - panX) / s + imgW / 2,
+      hy: (sy - vh / 2 - panY) / s + imgH / 2,
+    };
+  }
+
+  function draw() {
+    if (!vw || !vh) return;
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, vw, vh);
+    if (!composite || !layout) {
+      ctx.restore();
       return;
     }
-    const z = layout.zones.find((item) => item.id === zoneId);
-    if (!z) return;
-    const win = layout.window;
-    const vw = viewport.clientWidth;
-    const vh = viewport.clientHeight;
-    if (!vw || !vh) return;
-    // Map zone center from hall viewBox (0..1000, 0..750) into outer frame space (0..1, 0..1)
-    const cxNorm = win.left + ((z.x + z.w / 2) / layout.viewBox.w) * win.width;
-    const cyNorm = win.top + ((z.y + z.h / 2) / layout.viewBox.h) * win.height;
-    const targetScale = Math.min(
-      2.4,
-      Math.max(1.45, Math.min(layout.viewBox.w / (z.w * 1.12), layout.viewBox.h / (z.h * 1.15))),
-    );
-    scale = targetScale;
-    tx = (0.5 - cxNorm) * vw * scale;
-    ty = (0.5 - cyNorm) * vh * scale;
-    applyTransform(true);
+
+    const { base, imgW, imgH } = baseMetrics();
+    const s = base * zoom;
+    const drawW = imgW * s;
+    const drawH = imgH * s;
+    const ox = vw / 2 + panX - drawW / 2;
+    const oy = vh / 2 + panY - drawH / 2;
+
+    // 1) Single GPU-accelerated blit of the entire pre-composited Grand Hall (~0.3ms!)
+    ctx.drawImage(composite, ox, oy, drawW, drawH);
+
+    // 2) Hover glow highlight: ONLY redraw the single hovered figure/prop locally (60fps!)
+    if (hovered && unlockedMap.has(hovered.id) && hallImg) {
+      // Subtle stage vignette so the hovered character pops vividly
+      ctx.fillStyle = 'rgba(26, 12, 20, 0.16)';
+      ctx.fillRect(ox, oy, drawW, drawH);
+
+      const cx = ox + hovered.cx * s;
+      const cy = oy + hovered.cy * s;
+      const rx = hovered.rx * s * 1.08;
+      const ry = hovered.ry * s * 1.08;
+
+      // Soft luminous outer golden aura + rim glow
+      ctx.save();
+      ctx.shadowColor = '#f4c055';
+      ctx.shadowBlur = 20;
+      ctx.strokeStyle = '#fff9df';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Slight 1.06x pop-out of the crisp full-color character clipped smoothly to its contour
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.clip();
+      const pop = 1.06;
+      const pOx = cx - hovered.cx * s * pop;
+      const pOy = cy - hovered.cy * s * pop;
+      ctx.drawImage(hallImg, pOx, pOy, drawW * pop, drawH * pop);
+      ctx.restore();
+
+      // Delicate inner gilded double rim ring
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 246, 210, 0.92)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.restore();
   }
 
-  host.querySelectorAll('[data-zoom]').forEach((btn) => {
-    btn.onclick = () => {
-      const action = btn.dataset.zoom;
-      if (action === 'reset') return focusZone('all');
-      scale = Math.max(1, Math.min(2.6, scale * (action === 'in' ? 1.32 : 1 / 1.32)));
-      if (scale <= 1.02) {
-        scale = 1;
-        tx = 0;
-        ty = 0;
+  function animateCamera() {
+    cancelAnimationFrame(animFrame);
+    const step = () => {
+      const dz = targetZoom - zoom;
+      const dx = targetPanX - panX;
+      const dy = targetPanY - panY;
+      if (Math.abs(dz) < 0.004 && Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) {
+        zoom = targetZoom;
+        panX = targetPanX;
+        panY = targetPanY;
+        animFrame = 0;
+        draw();
+        return;
       }
-      applyTransform(true);
+      zoom += dz * 0.24;
+      panX += dx * 0.24;
+      panY += dy * 0.24;
+      draw();
+      animFrame = requestAnimationFrame(step);
     };
-  });
+    animFrame = requestAnimationFrame(step);
+  }
 
-  viewport.addEventListener(
-    'wheel',
-    (e) => {
-      if (!layout) return;
-      e.preventDefault();
-      const factor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
-      const nextScale = Math.max(1, Math.min(2.6, scale * factor));
-      if (nextScale === scale) return;
-      const rect = viewport.getBoundingClientRect();
-      const px = e.clientX - rect.left - rect.width / 2;
-      const py = e.clientY - rect.top - rect.height / 2;
-      const ratio = nextScale / scale;
-      tx = px - (px - tx) * ratio;
-      ty = py - (py - ty) * ratio;
-      scale = nextScale;
-      if (scale <= 1.02) {
-        scale = 1;
-        tx = 0;
-        ty = 0;
-      }
-      applyTransform(false);
-    },
-    { passive: false },
-  );
-
-  viewport.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || scale <= 1.02) return;
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, tx, ty };
-    didDrag = false;
-    viewport.setPointerCapture(e.pointerId);
-  });
-  viewport.addEventListener('pointermove', (e) => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const dx = e.clientX - drag.x;
-    const dy = e.clientY - drag.y;
-    if (Math.hypot(dx, dy) > 6) didDrag = true;
-    tx = drag.tx + dx;
-    ty = drag.ty + dy;
-    applyTransform(false);
-  });
-  const endDrag = (e) => {
-    if (drag && e.pointerId === drag.id) {
-      drag = null;
-      setTimeout(() => {
-        didDrag = false;
-      }, 40);
+  function setCamera(z, px, py, smooth = false) {
+    const nextZ = Math.max(1, Math.min(2.8, z));
+    const clamped = clampPan(nextZ, px, py);
+    targetZoom = nextZ;
+    targetPanX = clamped.x;
+    targetPanY = clamped.y;
+    viewport.classList.toggle('zoomed', nextZ > 1.02);
+    if (smooth) {
+      animateCamera();
+    } else {
+      cancelAnimationFrame(animFrame);
+      animFrame = 0;
+      zoom = targetZoom;
+      panX = targetPanX;
+      panY = targetPanY;
+      draw();
     }
-  };
-  viewport.addEventListener('pointerup', endDrag);
-  viewport.addEventListener('pointercancel', endDrag);
+  }
 
-  function positionTooltip(clientX, clientY, html, isLit) {
+  function resize() {
     const rect = viewport.getBoundingClientRect();
-    tooltip.innerHTML = html;
-    tooltip.className = `tableauTooltip ${isLit ? 'lit' : 'unlit'}`;
+    if (!rect.width || !rect.height) return;
+    vw = Math.round(rect.width);
+    vh = Math.round(rect.height);
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(vw * dpr);
+    canvas.height = Math.round(vh * dpr);
+    const clamped = clampPan(zoom, panX, panY);
+    panX = targetPanX = clamped.x;
+    panY = targetPanY = clamped.y;
+    draw();
+  }
+  const resizeObserver = new ResizeObserver(resize);
+  resizeObserver.observe(viewport);
+
+  function hitTest(clientX, clientY) {
+    if (!hitList.length) return null;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    const { hx, hy } = screenToHall(clientX - rect.left, clientY - rect.top);
+    let fallbackLocked = null;
+    // Prefer unlocked items when ellipses slightly touch so clickable figures are effortless to hit
+    for (const item of hitList) {
+      const nx = (hx - item.cx) / (item.rx * 1.06);
+      const ny = (hy - item.cy) / (item.ry * 1.06);
+      if (nx * nx + ny * ny <= 1) {
+        if (unlockedMap.has(item.id)) return item;
+        if (!fallbackLocked) fallbackLocked = item;
+      }
+    }
+    return fallbackLocked;
+  }
+
+  function updateTooltip(item, clientX, clientY) {
+    if (!item) {
+      tooltip.hidden = true;
+      return;
+    }
+    const rect = viewport.getBoundingClientRect();
+    const entry = unlockedMap.get(item.id);
+    const card = cards[item.id];
+    if (entry) {
+      const when = entry.first?.day ? entry.first.day.slice(5).replace('-', '/') : '';
+      tooltip.className = 'tableauTooltip lit';
+      tooltip.innerHTML = `<strong>${card.num ? esc(card.num) + ' · ' : ''}${esc(name(card))}</strong><small>✦ ${esc(when)} · ${tr('点击查看卡面与详解|Click for card details')}</small>`;
+    } else {
+      tooltip.className = 'tableauTooltip unlit';
+      tooltip.innerHTML = `<span class="ttLock">?? · ${tr('尚未解锁|Locked')}</span>`;
+    }
     tooltip.hidden = false;
     const tw = tooltip.offsetWidth;
     const th = tooltip.offsetHeight;
@@ -186,179 +261,148 @@ export function createTableauScene(host) {
   }
 
   function clearHover() {
-    hoveredId = null;
+    const hadHover = Boolean(hovered);
+    hovered = null;
     tooltip.hidden = true;
-    const pop = hallLayer.querySelector('.tableauHoverLayer');
-    if (pop) pop.replaceChildren();
-    hallLayer.classList.remove('hasHover');
+    canvas.style.cursor = '';
+    if (hadHover) draw();
   }
 
-  function showHover(item, clientX, clientY) {
-    const entry = unlockedMap.get(item.id);
-    const card = cards[item.id];
-    if (!entry) {
-      clearHover();
-      positionTooltip(
-        clientX,
-        clientY,
-        `<span class="ttLock">?? · ${tr('尚未解锁|Locked')}</span>`,
-        false,
-      );
+  function openCardAt(item, clientX, clientY) {
+    if (!item || !unlockedMap.has(item.id)) return;
+    const idx = unlockedEntries.findIndex((entry) => entry.id === item.id);
+    if (idx < 0) return;
+    const rect = canvas.getBoundingClientRect();
+    const pt = hallToScreen(item.cx, item.cy);
+    const w = Math.max(44, item.rx * pt.s * 1.6);
+    const h = Math.max(68, item.ry * pt.s * 1.8);
+    const originRect = {
+      left: rect.left + pt.x - w / 2,
+      top: rect.top + pt.y - h / 2,
+      width: w,
+      height: h,
+    };
+    openAlbumCard(unlockedEntries, idx, { originRect, period: periodLabel });
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    pointerDown = { id: e.pointerId, x: e.clientX, y: e.clientY, panX, panY };
+    isDragging = false;
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (pointerDown && e.pointerId === pointerDown.id) {
+      const dx = e.clientX - pointerDown.x;
+      const dy = e.clientY - pointerDown.y;
+      if (!isDragging && Math.hypot(dx, dy) > 7) {
+        isDragging = true;
+        clearHover();
+        try {
+          canvas.setPointerCapture(e.pointerId);
+        } catch {}
+      }
+      if (isDragging) {
+        setCamera(zoom, pointerDown.panX + dx, pointerDown.panY + dy, false);
+        return;
+      }
+    }
+    const hit = hitTest(e.clientX, e.clientY);
+    const isLit = Boolean(hit && unlockedMap.has(hit.id));
+    canvas.style.cursor = isLit ? 'pointer' : zoom > 1.02 ? 'grab' : 'default';
+    if (hit !== hovered) {
+      hovered = isLit ? hit : null;
+      draw();
+    }
+    updateTooltip(hit, e.clientX, e.clientY);
+  });
+
+  canvas.addEventListener('pointerup', (e) => {
+    if (!pointerDown || e.pointerId !== pointerDown.id) return;
+    suppressClick = isDragging;
+    pointerDown = null;
+    isDragging = false;
+  });
+
+  canvas.addEventListener('click', (e) => {
+    if (suppressClick) {
+      suppressClick = false;
       return;
     }
-    const when = entry.first?.day ? entry.first.day.slice(5).replace('-', '/') : '';
-    positionTooltip(
-      clientX,
-      clientY,
-      `<strong>${card.num ? esc(card.num) + ' · ' : ''}${esc(name(card))}</strong><small>✦ ${esc(when)} · ${tr('点击看卡面详解|Click for details')}</small>`,
-      true,
-    );
-    if (hoveredId === item.id) return;
-    hoveredId = item.id;
-    hallLayer.classList.add('hasHover');
+    const hit = hitTest(e.clientX, e.clientY);
+    if (hit && unlockedMap.has(hit.id)) {
+      openCardAt(hit, e.clientX, e.clientY);
+    }
+  });
 
-    const pop = hallLayer.querySelector('.tableauHoverLayer');
-    if (!pop) return;
-    pop.replaceChildren();
+  canvas.addEventListener('pointercancel', () => {
+    pointerDown = null;
+    isDragging = false;
+  });
+  canvas.addEventListener('pointerleave', clearHover);
 
-    const g = document.createElementNS(SVG_NS, 'g');
-    g.setAttribute('class', 'tableauHoverPop');
-    g.style.transformOrigin = `${item.cx}px ${item.cy}px`;
+  canvas.addEventListener(
+    'wheel',
+    (e) => {
+      if (!composite) return;
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+      const nextZoom = Math.max(1, Math.min(2.8, zoom * factor));
+      if (nextZoom === zoom) return;
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left - vw / 2;
+      const py = e.clientY - rect.top - vh / 2;
+      const ratio = nextZoom / zoom;
+      const nextPanX = px - (px - panX) * ratio;
+      const nextPanY = py - (py - panY) * ratio;
+      setCamera(nextZoom, nextZoom <= 1.02 ? 0 : nextPanX, nextZoom <= 1.02 ? 0 : nextPanY, false);
+    },
+    { passive: false },
+  );
 
-    // Glowing clipped figure cutout from full-color master painting
-    const imgWrap = document.createElementNS(SVG_NS, 'g');
-    imgWrap.setAttribute('filter', 'url(#tableauRimGlow)');
-    const img = document.createElementNS(SVG_NS, 'image');
-    img.setAttribute('href', './art/tableau/hall-master.webp');
-    img.setAttribute('width', String(layout.viewBox.w));
-    img.setAttribute('height', String(layout.viewBox.h));
-    img.setAttribute('clip-path', `url(#tclip-${item.id})`);
-    imgWrap.append(img);
-
-    // Subtle luminous golden Mucha contour ring around figure
-    const ring = document.createElementNS(SVG_NS, 'ellipse');
-    ring.setAttribute('class', 'tableauGlowRing');
-    ring.setAttribute('cx', String(item.cx));
-    ring.setAttribute('cy', String(item.cy));
-    ring.setAttribute('rx', String(item.rx));
-    ring.setAttribute('ry', String(item.ry));
-
-    g.append(imgWrap, ring);
-    pop.append(g);
-  }
-
-  function renderSVG() {
+  function focusZone(zoneId) {
     if (!layout) return;
-    const win = layout.window;
-    Object.assign(hallLayer.style, {
-      left: (win.left * 100).toFixed(2) + '%',
-      top: (win.top * 100).toFixed(2) + '%',
-      width: (win.width * 100).toFixed(2) + '%',
-      height: (win.height * 100).toFixed(2) + '%',
+    activeZone = zoneId;
+    zonesEl.querySelectorAll('button').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.zone === zoneId));
     });
-
-    const sorted = [...layout.cards].sort((a, b) => (a.z || 0) - (b.z || 0));
-    const maskEllipses = sorted
-      .filter((item) => unlockedMap.has(item.id))
-      .map(
-        (item) =>
-          `<ellipse cx="${item.cx}" cy="${item.cy}" rx="${(item.rx * 1.06).toFixed(1)}" ry="${(item.ry * 1.06).toFixed(1)}" fill="#fff"/>`,
-      )
-      .join('');
-    const clipDefs = sorted
-      .map(
-        (item) =>
-          `<clipPath id="tclip-${item.id}"><ellipse cx="${item.cx}" cy="${item.cy}" rx="${item.rx}" ry="${item.ry}"/></clipPath>`,
-      )
-      .join('');
-    const hitNodes = sorted
-      .map((item) => {
-        const lit = unlockedMap.has(item.id);
-        const card = cards[item.id];
-        const label = lit
-          ? `${card.num ? card.num + ' · ' : ''}${name(card)}`
-          : tr('未解锁卡牌|Locked card');
-        return `<ellipse class="tableauHit ${lit ? 'lit' : 'unlit'}" data-id="${item.id}" cx="${item.cx}" cy="${item.cy}" rx="${item.rx}" ry="${item.ry}" ${
-          lit ? `tabindex="0" role="button" aria-label="${esc(label)}"` : 'aria-hidden="true"'
-        }/>`;
-      })
-      .join('');
-
-    hallLayer.innerHTML = `<svg class="tableauSvg" viewBox="0 0 ${layout.viewBox.w} ${layout.viewBox.h}" preserveAspectRatio="none">
-      <defs>
-        <filter id="tableauGray">
-          <feColorMatrix type="saturate" values="0.06"/>
-          <feComponentTransfer>
-            <feFuncR type="linear" slope="0.88" intercept="0.1"/>
-            <feFuncG type="linear" slope="0.86" intercept="0.1"/>
-            <feFuncB type="linear" slope="0.83" intercept="0.1"/>
-          </feComponentTransfer>
-        </filter>
-        <filter id="tableauFeather" x="-15%" y="-15%" width="130%" height="130%">
-          <feGaussianBlur stdDeviation="5.5"/>
-        </filter>
-        <filter id="tableauRimGlow" x="-25%" y="-25%" width="150%" height="150%">
-          <feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#fff8d6" flood-opacity="0.95"/>
-          <feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#d89d3e" flood-opacity="0.9"/>
-        </filter>
-        <mask id="tableauLitMask">
-          <rect width="${layout.viewBox.w}" height="${layout.viewBox.h}" fill="#000"/>
-          <g filter="url(#tableauFeather)">${maskEllipses}</g>
-        </mask>
-        ${clipDefs}
-      </defs>
-      <image class="tableauGrayBase" href="./art/tableau/hall-master.webp" width="${layout.viewBox.w}" height="${layout.viewBox.h}" filter="url(#tableauGray)" opacity="0.62"/>
-      <image class="tableauColorLit" href="./art/tableau/hall-master.webp" width="${layout.viewBox.w}" height="${layout.viewBox.h}" mask="url(#tableauLitMask)"/>
-      <g class="tableauHoverLayer" pointer-events="none"></g>
-      <g class="tableauHits">${hitNodes}</g>
-    </svg>`;
-
-    const byId = new Map(layout.cards.map((c) => [c.id, c]));
-    hallLayer.querySelectorAll('.tableauHit').forEach((el) => {
-      const item = byId.get(Number(el.dataset.id));
-      el.addEventListener('pointerenter', (e) => {
-        if (!drag) showHover(item, e.clientX, e.clientY);
-      });
-      el.addEventListener('pointermove', (e) => {
-        if (!drag) showHover(item, e.clientX, e.clientY);
-      });
-      el.addEventListener('pointerleave', clearHover);
-      el.addEventListener('focus', () => {
-        const rect = el.getBoundingClientRect();
-        showHover(item, rect.left + rect.width / 2, rect.top + rect.height / 2);
-      });
-      el.addEventListener('blur', clearHover);
-      const activate = () => {
-        if (didDrag || !unlockedMap.has(item.id)) return;
-        const idx = unlockedEntries.findIndex((entry) => entry.id === item.id);
-        if (idx < 0) return;
-        const rect = el.getBoundingClientRect();
-        openAlbumCard(unlockedEntries, idx, { originRect: rect, period: periodLabel });
-      };
-      el.addEventListener('click', activate);
-      el.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          activate();
-        }
-      });
-    });
+    if (zoneId === 'all') {
+      setCamera(1, 0, 0, true);
+      return;
+    }
+    const z = layout.zones.find((item) => item.id === zoneId);
+    if (!z || !vw || !vh) return;
+    const { base, imgW, imgH } = baseMetrics();
+    const targetZ = Math.min(2.5, Math.max(1.45, Math.min(vw / (z.w * base * 1.08), vh / (z.h * base * 1.1))));
+    const zcx = z.x + z.w / 2;
+    const zcy = z.y + z.h / 2;
+    const s = base * targetZ;
+    setCamera(targetZ, (imgW / 2 - zcx) * s, (imgH / 2 - zcy) * s, true);
   }
 
-  function setTheme(nextTone = activeTone()) {
-    tone = nextTone === 'blue' || nextTone === 'sand' ? nextTone : 'rose';
-    frameImg.src = `./art/tableau/frame-${tone}.webp`;
-    host.dataset.tone = tone;
-  }
+  host.querySelectorAll('[data-zoom]').forEach((btn) => {
+    btn.onclick = () => {
+      const action = btn.dataset.zoom;
+      if (action === 'reset') return focusZone('all');
+      const next = Math.max(1, Math.min(2.8, zoom * (action === 'in' ? 1.35 : 1 / 1.35)));
+      setCamera(next, next <= 1.02 ? 0 : panX, next <= 1.02 ? 0 : panY, true);
+    };
+  });
 
   async function update(entries, period) {
-    albumEntries = entries;
     periodLabel = period || '';
     unlockedEntries = entries.filter((e) => e.first);
     unlockedMap = new Map(unlockedEntries.map((e) => [e.id, e]));
-    setTheme(activeTone());
-    if (!layout) {
-      layout = await loadTableauLayout();
+    hovered = null;
+    tooltip.hidden = true;
+
+    if (!layout || !hallImg) {
+      [layout, hallImg] = await Promise.all([
+        loadTableauLayout(),
+        loadTableauImage('./art/tableau/hall-master.webp'),
+      ]);
+      // Sort descending by z so front props hit first
+      hitList = [...layout.cards].sort((a, b) => (b.z || 0) - (a.z || 0));
       zonesEl.innerHTML = layout.zones
         .map(
           (z) =>
@@ -369,16 +413,19 @@ export function createTableauScene(host) {
         b.onclick = () => focusZone(b.dataset.zone);
       });
     }
-    clearHover();
-    renderSVG();
-    applyTransform(false);
+
+    const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#f5e2dc';
+    composite = buildHallComposite(layout, hallImg, new Set(unlockedMap.keys()), { bg, showLocked: true });
+    resize();
+    draw();
   }
 
   return {
     update,
-    setTheme,
     resetView: () => focusZone('all'),
-    getTone: () => tone,
-    destroy: clearHover,
+    destroy() {
+      cancelAnimationFrame(animFrame);
+      clearHover();
+    },
   };
 }

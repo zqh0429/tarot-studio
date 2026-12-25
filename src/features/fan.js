@@ -24,8 +24,8 @@ main .leaf.hot{box-shadow:0 0 16px #efb353ba,0 9px 16px #38132350;animation:drif
 `;
 style.textContent += `
 @media(min-width:851px) {
-  #intro::before{content:"";position:absolute;right:103%;top:-35px;width:clamp(100px,10vw,155px);aspect-ratio:1/2;background:var(--ill-portrait) center/contain no-repeat}
-  main #intro{left:15%;top:9%;width:33%}
+  #intro::before{content:"";position:absolute;right:103%;top:-4svh;width:min(15vw,18svh,178px);aspect-ratio:1/2;background:var(--ill-portrait) center/contain no-repeat}
+  main #intro{left:19%;top:9%;width:34%}
   main #heading{font-size:clamp(38px,4vw,66px)}
 }
 @media(max-width:850px) and (orientation:portrait){
@@ -37,6 +37,18 @@ style.textContent += `
   main footer{bottom:3%;gap:6px;justify-content:center}
   main footer button{min-height:44px}
   #locate input{font-size:16px}
+}
+@media(orientation:landscape) and (max-height:540px){
+  main{height:max(320px,calc(100svh - 66px))}
+  main #intro{top:1%;left:2%;width:74%;height:28%;display:grid;align-content:center;
+    padding-left:34vw;background:var(--ill-banner) left center/min(31vw,68svh) auto no-repeat}
+  main #intro::before,main #label,main #hint{display:none}
+  main #heading{font:400 clamp(19px,3vw,32px)/1.25 var(--serif);margin:0;letter-spacing:.04em}
+  main #past{top:4%;right:3%;font-size:14px}
+  main footer{bottom:1%;justify-content:center;gap:3vw;font-size:14px}
+  main footer #locate{width:auto}
+  main footer button{min-height:40px}
+  main .miniPile{top:77%}
 }
 `;
 root.append(style);

@@ -471,11 +471,29 @@
           <div id="gallery"></div>
         </div>
         <div class="guide panel" id="reference" hidden>
+          <svg class="refOrnaments" aria-hidden="true" width="0" height="0">
+            <defs><g id="refBloom" fill="none" stroke="currentColor" stroke-width="1.2">
+              <path d="M9 99V44Q9 9 44 9H128M13 95C14 52 35 14 91 14Q110 15 109 26Q108 35 99 30Q95 27 99 24M16 71Q17 25 69 17"/>
+              <g fill="var(--muted)" fill-opacity=".52"><path d="M38 24Q53 11 74 18Q52 19 38 24M23 37Q10 56 16 77Q17 52 23 37M48 21Q57 30 76 25Q63 20 48 21"/></g>
+              <g transform="translate(24 24)" fill="var(--gold)" fill-opacity=".78">
+                <ellipse id="refPetal" cy="-9" rx="4.6" ry="8"/><use href="#refPetal" transform="rotate(45)"/><use href="#refPetal" transform="rotate(90)"/><use href="#refPetal" transform="rotate(135)"/><use href="#refPetal" transform="rotate(180)"/><use href="#refPetal" transform="rotate(225)"/><use href="#refPetal" transform="rotate(270)"/><use href="#refPetal" transform="rotate(315)"/><circle r="5" fill="var(--panel)"/><circle r="2" fill="currentColor"/>
+              </g>
+            </g></defs>
+          </svg>
+          <svg class="refCorner tl" viewBox="0 0 130 100" aria-hidden="true"><use href="#refBloom"/></svg>
+          <svg class="refCorner tr" viewBox="0 0 130 100" aria-hidden="true"><use href="#refBloom"/></svg>
+          <svg class="refCorner bl" viewBox="0 0 130 100" aria-hidden="true"><use href="#refBloom"/></svg>
+          <svg class="refCorner br" viewBox="0 0 130 100" aria-hidden="true"><use href="#refBloom"/></svg>
           <label for="lookup" id="guideLabel"></label>
-          <select aria-labelledby="guideLabel" id="lookup"></select>
-          <div id="guidePortrait"></div>
-          <div id="both"></div>
-          <p id="guideInfo"></p>
+          <div class="refPicker">
+            <button id="refPrev" type="button">←</button>
+            <div class="refSelect"><select aria-labelledby="guideLabel" id="lookup"></select></div>
+            <button id="refNext" type="button">→</button>
+          </div>
+          <div class="refGrid">
+            <div id="guidePortrait"></div>
+            <div id="both" aria-live="polite"></div>
+          </div>
           <div id="bookInfo"></div>
         </div>
       </section>

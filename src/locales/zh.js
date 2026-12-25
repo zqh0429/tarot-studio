@@ -124,7 +124,6 @@ export default {
     use: '选用',
     useSpread: '选用此牌阵',
     choose: '选择一张牌',
-    info: '按上传版 PDF 页序标注，摘要仅选取部分传统释义。',
     select: '选择牌阵',
     browse: '浏览本主题牌阵',
   },

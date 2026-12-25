@@ -2,7 +2,7 @@ import { $, esc, set } from '../../core/dom.js';
 import { lang, t, tr } from '../../core/i18n.js';
 import { state } from '../../core/state.js';
 import { CosmosBridge as Cosmos } from '../astrology/bridge.js';
-import { cards, keywords, name, noteBlock } from './catalog.js';
+import { cards, keywords, name, citation } from './catalog.js';
 import { diagramFor } from './controls.js';
 import { selectPlan } from './table.js';
 import { portrait } from './decks.js';
@@ -13,25 +13,28 @@ function showGuide() {
   const id = Number($('lookup').value) || 0;
   set('guideLabel', t().library.choose);
 
-  set('guideInfo', t().library.info);
+  $('refPrev').setAttribute('aria-label', t().ai.previous);
+  $('refNext').setAttribute('aria-label', t().ai.next);
   $('lookup').replaceChildren(...cards.map((c, i) => new Option(name(c), i)));
   $('lookup').value = id;
   $('guidePortrait').innerHTML = portrait({ id });
   Cosmos.reference();
-  $('both').innerHTML = [false, true]
-    .map(
-      (rev) =>
-        '<div><b>' +
-        (rev ? t().reversed : t().upright) +
-        '</b><p class="keyline">' +
-        esc(keywords({ id, rev })) +
-        '</p>' +
-        noteBlock({ id, rev }) +
-        '</div>',
-    )
-    .join('');
+  $('both').innerHTML = [false, true].map((rev) => {
+    const p = { id, rev };
+    return `<section class="refMeaning">
+      <h3><span aria-hidden="true">${rev ? '↓' : '↑'}</span>${rev ? t().reversed : t().upright}</h3>
+      <p class="keyline">${esc(keywords(p))}</p>
+      <p class="refText">${esc(citation(p).body)}</p>
+    </section>`;
+  }).join('') + `<small class="refCredit">${tr('传统释义 · A. E. 韦特|Traditional meanings · A. E. Waite')}</small>`;
 }
 $('lookup').onchange = showGuide;
+for (const [control, step] of [['refPrev', -1], ['refNext', 1]]) {
+  $(control).onclick = () => {
+    $('lookup').selectedIndex = ($('lookup').selectedIndex + step + cards.length) % cards.length;
+    showGuide();
+  };
+}
 let guideTopic = -1,
   meanings = false,
   wired = false;

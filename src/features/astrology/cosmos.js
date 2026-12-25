@@ -983,18 +983,18 @@ const Cosmos = (() => {
     if (!classics) return '';
     const alt = classics.cards[row.id];
     const comparison = alt
-      ? `<h3>PAPUS · ${esc(alt.attribution[lang])}</h3><p>${esc(classics.method[lang])}</p><p class="fine">${alt.section} · ${pageLink('papus', alt.pdf_page)}</p>`
+      ? `<h3>PAPUS · ${esc(alt.attribution[lang])}</h3><p>${esc(classics.method[lang])}</p>`
       : '';
-    const refs = Object.entries(classics.sources)
+    const refs = Object.values(classics.sources)
       .map(
-        ([key, b]) =>
-          `<p><b>${esc(b.author)} · ${b.year}</b><br>${esc(b.title)}<br>${esc(b.chapter)} · ${pageLink(key, key === 'papus' ? 269 : 36)}</p>`,
+        (b) =>
+          `<p><b>${esc(b.author)} · ${b.year}</b><br>${esc(b.title)}<br>${esc(b.chapter)} · <a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">${tr('查阅原书|View source')} ↗</a></p>`,
       )
       .join('');
     const aspectsHtml = Object.values(classics.aspects)
       .map(
         (a) =>
-          `<p><b>${tr(aspects[a.angle])} · ${a.angle}°</b> — ${esc(a.summary[lang])}<br>${a.pdf_pages.map((n) => pageLink('zadkiel', n)).join(' · ')}<br>ARCANA · ${esc(a.arcana_prompt[lang])}</p>`,
+          `<p><b>${tr(aspects[a.angle])} · ${a.angle}°</b> — ${esc(a.summary[lang])}<br>ARCANA · ${esc(a.arcana_prompt[lang])}</p>`,
       )
       .join('');
     return `<details id="classicNotes"><summary>${tr('历史对读与相位释义|Historic sources & aspects')}</summary>${comparison}${refs}<p class="fine">${tr('历史象征，不作吉凶预言。反思问题由 ARCANA 编写。|Historical symbolism, not predictions. Reflection prompts by ARCANA.')}</p>${aspectsHtml}</details>`;
@@ -1009,24 +1009,27 @@ const Cosmos = (() => {
       );
     if (!book) return;
     const row = book.cards[Number($('lookup').value) || 0];
-    $('bookInfo').innerHTML =
-      `<h3>✧ Book T · ${esc(row.attribution[lang])}</h3><p>${esc(row.meaning[lang])}</p><p class="fine">${esc(sourceText(row))}</p><details><summary>${tr('来源与体系差异|Sources & system differences')}</summary>${book.systems.map((s) => `<p>${esc(s[lang])}</p>`).join('')}</details>`;
-    $('bookInfo').insertAdjacentHTML('beforeend', historical(row));
+    const comparisons = [
+      tr('Book T 以牌名对应力量与狮子座、正义与天秤座；不同版本的牌序可能不同。|Book T links Strength to Leo and Justice to Libra by name. Numbering varies by edition.'),
+      tr('宫廷牌按牌名对照：侍从对应公主，骑士对应骑马的王，王后对应后，国王对应战车王子。按阶位对照时，骑士与国王的归属会交换。|By title, Page maps to Princess, Knight to mounted King, Queen to Queen, and King to chariot Prince. Rank-based mappings swap Knight and King.'),
+      tr('数字牌二至十对应黄道的 36 个十度区。王牌和宫廷牌的天区不等于生日范围。|Twos through Tens span the 36 decans. Ace and court sectors are not birthday ranges.'),
+      tr('Book T 还会参考邻牌与元素关系。元素强弱不等同于韦特牌的正逆位。|Book T considers adjacent cards and elements. Elemental strength is distinct from Waite reversals.'),
+    ];
+    let modern = '';
     if (row.kind === 'major') {
       const body = modernPlanets[row.id] || row.planet;
       const symbol = body ? label(body) : tr(zodiac[signCards.indexOf(row.id)]);
-      $('bookInfo').insertAdjacentHTML(
-        'beforeend',
-        '<h3>Kenner · ' +
-          esc(symbol) +
-          '</h3><p class="fine">' +
-          esc(kennerSource) +
-          (modernPlanets[row.id]
-            ? tr(' · 此处用现代行星，Book T 保留元素。| · Modern planet here, element in Book T.')
-            : '') +
-          '</p>',
-      );
+      modern = `<section><h3>Kenner · ${esc(symbol)}</h3><p>${modernPlanets[row.id]
+        ? tr('现代占星以行星对照此牌，Book T 则保留元素对应。|The modern planetary reading differs from the elemental attribution in Book T.')
+        : tr('现代占星对照与 Book T 一致。|The modern correspondence agrees with Book T.')}</p></section>`;
     }
+    $('bookInfo').innerHTML = `
+      <div class="refDivider">${tr('占星对应|Astrological correspondences')}</div>
+      <div class="refSystems"><section><h3>Book T · ${esc(row.attribution[lang])}</h3><p>${esc(row.meaning[lang])}</p></section>${modern}</div>
+      <details><summary>${tr('来源与体系差异|Sources & system differences')}</summary>
+        <p>A. E. Waite · The Pictorial Key to the Tarot<br>The Golden Dawn · Book T<br>Corrine Kenner · Tarot and Astrology</p>
+        ${comparisons.map((line) => `<p>${esc(line)}</p>`).join('')}
+      </details>${historical(row)}`;
   }
   function resolveTopic(r) {
     const text = r.question

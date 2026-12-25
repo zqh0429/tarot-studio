@@ -1,0 +1,40 @@
+/* Artwork slots shared by the page and the daily fan shadow root. */
+:root {
+  --ill-portrait: url("/art/atelier/rose/portrait.webp");
+  --ill-banner: url("/art/atelier/rose/banner.webp");
+  --ill-duet: url("/art/atelier/rose/duet.webp");
+  --ill-arch: url("/art/atelier/rose/arch.webp");
+  --ill-bough: url("/art/atelier/rose/bough.webp");
+  --ill-book: url("/art/atelier/rose/book.webp");
+  --ill-ring: url("/art/atelier/rose/ring.webp");
+  --ill-sprig: url("/art/atelier/rose/sprig.webp");
+  --ill-corner: url("/art/atelier/rose/corner.webp");
+  --ill-paper: url("/art/atelier/rose/paper.webp");
+  --ill-knot: url("/art/atelier/rose/knot.webp");
+}
+:root[data-tone="blue"] {
+  --ill-portrait: url("/art/atelier/blue/portrait.webp");
+  --ill-banner: url("/art/atelier/blue/banner.webp");
+  --ill-duet: url("/art/atelier/blue/duet.webp");
+  --ill-arch: url("/art/atelier/blue/arch.webp");
+  --ill-bough: url("/art/atelier/blue/bough.webp");
+  --ill-book: url("/art/atelier/blue/book.webp");
+  --ill-ring: url("/art/atelier/blue/ring.webp");
+  --ill-sprig: url("/art/atelier/blue/sprig.webp");
+  --ill-corner: url("/art/atelier/blue/corner.webp");
+  --ill-paper: url("/art/atelier/blue/paper.webp");
+  --ill-knot: url("/art/atelier/blue/knot.webp");
+}
+:root[data-tone="sand"] {
+  --ill-portrait: url("/art/atelier/sand/portrait.webp");
+  --ill-banner: url("/art/atelier/sand/banner.webp");
+  --ill-duet: url("/art/atelier/sand/duet.webp");
+  --ill-arch: url("/art/atelier/sand/arch.webp");
+  --ill-bough: url("/art/atelier/sand/bough.webp");
+  --ill-book: url("/art/atelier/sand/book.webp");
+  --ill-ring: url("/art/atelier/sand/ring.webp");
+  --ill-sprig: url("/art/atelier/sand/sprig.webp");
+  --ill-corner: url("/art/atelier/sand/corner.webp");
+  --ill-paper: url("/art/atelier/sand/paper.webp");
+  --ill-knot: url("/art/atelier/sand/knot.webp");
+}

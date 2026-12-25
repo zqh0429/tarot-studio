@@ -6,7 +6,7 @@ import { button, setup, header, draw, reveal, home } from './views.js';
 import { poster } from './poster.js';
 
 const form = { question: 'needs', plan: 'three', mode: 'private' };
-let current, timer, recovery = '';
+let current, timer, recovery = '', cachedSession = null, warmingSession = null;
 const messages = {
   BAD_CODE: '恢复码无效，请核对。|Invalid recovery code.',
   CLOSED: '邀请已截止或已有人完成配对。|This invitation is closed or already taken.',
@@ -43,12 +43,25 @@ function roomView(s) {
   return `${header(r)}${host}${result ? reveal(r,result,s.session.restricted) + `<p>${tr('结果保留至 |Available until ')}${new Date(result.until).toLocaleString()}</p>` : !r.owner ? `<p>${tr(messages.CLOSED)}</p>` : ''}
     <div class="actions">${button('refresh','刷新状态|Refresh')}${r.owner ? home() : button('home','我也要发起邀请|Host my own',true)}</div>`;
 }
+function warm() {
+  if (cachedSession) return Promise.resolve(cachedSession);
+  return (warmingSession ??= api('session')
+    .then((info) => {
+      cachedSession = info;
+      return info;
+    })
+    .catch(() => null)
+    .finally(() => {
+      warmingSession = null;
+    }));
+}
 function render() {
   const s = current;
   if (!s) return;
-  const body = s.failed ? button('refresh','重试|Retry') + (s.id ? home() : '') : !s.session || (s.id && !s.room) ? ''
-    : s.room ? roomView(s) : s.drawing ? draw(form,false) : setup(form,s.session,recovery);
-  $('pairView').innerHTML = `<div class="panel"><div class="eyebrow">ARCANA · DUET</div><h2>${tr('双人合盘|Paired tarot')}</h2><div ${s.busy ? 'inert' : ''}>${body}</div><div role="status">${esc(tr(s.message || '|'))}</div></div>`;
+  const fallbackSession = !s.id && !s.session ? { account: false, history: [], warming: true } : s.session;
+  const body = s.failed ? button('refresh','重试|Retry') + (s.id ? home() : '') : (s.id && (!s.session || !s.room)) ? ''
+    : s.room ? roomView(s) : s.drawing ? draw(form,false) : setup(form,fallbackSession,recovery);
+  $('pairView').innerHTML = `<div class="panel"><div class="eyebrow">ARCANA · DUET</div><h2>${tr('双人合盘|Paired tarot')}</h2><div ${s.busy && !s.silent ? 'inert' : ''}>${body}</div><div role="status">${esc(tr(s.message || '|'))}</div></div>`;
   mountTables($('pairView'), s, (s.room || form).plan, resultOf(s));
 }
 function schedule(s) {
@@ -67,29 +80,41 @@ function schedule(s) {
     if (s === current) schedule(s);
   },8000);
 }
-async function run(s, action) {
+async function run(s, action, silent = false) {
   if (s.busy) return;
   clearTimeout(timer);
   const code = $('pairCode')?.value.trim(), access = $('pairAccess')?.value.trim();
   const payload = {id:s.id, result:resultOf(s)?.id};
   s.busy = true;
-  s.message = action === 'read' ? '正在对照两组牌，请稍候…|Comparing both draws…' : '请稍候…|Please wait…';
-  render();
+  s.silent = silent;
+  if (!silent) {
+    s.message = action === 'read' ? '正在对照两组牌，请稍候…|Comparing both draws…' : '请稍候…|Please wait…';
+    render();
+  }
   try {
-    s.message = '';
+    if (!silent) s.message = '';
     if (action === 'refresh') {
-      s.session = await api('session');
+      const nextSession = await (warmingSession || api('session'));
+      if (nextSession) {
+        cachedSession = nextSession;
+        s.session = nextSession;
+      } else if (!s.session) {
+        s.session = await api('session');
+        cachedSession = s.session;
+      }
       if (s.id) s.room = await api('room',{id:s.id});
       s.failed = false;
     } else if (['register','login','logout'].includes(action)) {
       const info = await api(action,{code});
       recovery = info.code || '';
       delete info.code;
+      cachedSession = info;
       s.session = info;
     } else if (action === 'submit') {
       if (s.id) s.room = await api('join',{id:s.id,selected:s.table.state.selected});
       else {
         const room = await api('create',{...form, selected:s.table.state.selected, language:lang});
+        cachedSession = null;
         if (current === s) open(room.id,room,s.session);
       }
     } else if (action === 'copy' || action === 'copyCode') {
@@ -99,13 +124,15 @@ async function run(s, action) {
     else if (action === 'poster') s.poster = await poster(s.room,(await api('poster',{id:s.id})).qr);
     else if (action === 'cancel') {
       await api('cancel',{id:s.id});
+      cachedSession = null;
       if (s === current) open();
     } else if (action === 'share' || action === 'read') s.room = await api(action,payload,access);
   } catch (error) {
     if (!s.session || (s.id && !s.room)) s.failed = true;
-    if (error.name !== 'AbortError') s.message = messages[error.message] || (action.startsWith('copy') ? messages.SHARE_REQUIRED : '操作未完成，请稍后重试。|Could not complete. Please try again.');
+    if (!silent && error.name !== 'AbortError') s.message = messages[error.message] || (action.startsWith('copy') ? messages.SHARE_REQUIRED : '操作未完成，请稍后重试。|Could not complete. Please try again.');
   } finally {
     s.busy = false;
+    s.silent = false;
     if (current === s) {
       render();
       if (!s.message && ['submit','read'].includes(action)) window.scrollTo(0,0);
@@ -116,11 +143,14 @@ async function run(s, action) {
 function open(id = '',room = null,session = null) {
   clearTimeout(timer);
   releaseTables(current);
-  const s = current = {id,room,session};
+  const initialSession = session || (!id ? cachedSession : null);
+  const s = current = {id,room,session:initialSession};
   history.replaceState(null,'',id ? '#pair/'+encodeURIComponent(id) : '#pair');
   window.scrollTo(0,0);
-  if (!room) run(s,'refresh');
-  else { render(); schedule(s); }
+  if (!room) {
+    render();
+    run(s,'refresh', Boolean(!id));
+  } else { render(); schedule(s); }
 }
 function leave() {
   releaseTables(current);
@@ -153,5 +183,5 @@ $('pairView').onclick = event => {
   render();
   schedule(s);
 };
-export const Pair = {open,leave,render};
+export const Pair = {open,leave,render,warm};
 export { api, invitation, messages };

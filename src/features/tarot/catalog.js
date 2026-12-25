@@ -37,7 +37,14 @@ function validateNotes(base, obj) {
   return obj.cards;
 }
 function citation(p) {
-  const n = notes[p.id][p.rev ? 'reversed' : 'upright'];
+  const entry = notes[p.id];
+  if (!entry) {
+    return {
+      label: lang === 'zh' ? '韦特牌义摘要' : 'Waite · paraphrase',
+      body: keywords(p),
+    };
+  }
+  const n = entry[p.rev ? 'reversed' : 'upright'];
   return {
     label:
       (lang === 'zh' ? '韦特牌义摘要' : 'Waite · paraphrase') +
@@ -52,15 +59,40 @@ function noteBlock(p) {
   const n = citation(p);
   return '<div class="waite"><div>' + esc(n.label) + '</div>' + esc(n.body) + '</div>';
 }
+let notesPromise = null;
+function ensureNotes() {
+  if (notes.length) return Promise.resolve(notes);
+  if (!cards.length) return loadDeck().then(ensureNotes);
+  return (notesPromise ??= fetch('./data/waite.json', { credentials: 'omit' })
+    .then((res) => {
+      if (!res.ok) throw Error('Notes unavailable');
+      return res.json();
+    })
+    .then((meanings) => {
+      notes = validateNotes(cards, meanings);
+      return notes;
+    })
+    .catch((err) => {
+      notesPromise = null;
+      throw err;
+    }));
+}
+let deckPromise = null;
 async function loadDeck() {
-  const [deck, meanings] = await Promise.all(['cards', 'waite'].map(async key => {
-    const response = await fetch(`./data/${key}.json`, { credentials: 'omit' });
-    if (!response.ok) throw Error('Deck unavailable');
-    return response.json();
-  }));
-  const base = valid(deck);
-  notes = validateNotes(base, meanings);
-  cards = base;
+  if (cards.length) return cards;
+  return (deckPromise ??= fetch('./data/cards.json', { credentials: 'omit' })
+    .then((response) => {
+      if (!response.ok) throw Error('Deck unavailable');
+      return response.json();
+    })
+    .then((deck) => {
+      cards = valid(deck);
+      return cards;
+    })
+    .catch((err) => {
+      deckPromise = null;
+      throw err;
+    }));
 }
 function name(c) {
   return c[lang];
@@ -69,4 +101,4 @@ function keywords(p) {
   const c = cards[p.id];
   return c[lang === 'zh' ? (p.rev ? 'zrev' : 'zup') : p.rev ? 'rev' : 'up'];
 }
-export { cards, citation, keywords, loadDeck, name, noteBlock, notes };
+export { cards, citation, ensureNotes, keywords, loadDeck, name, noteBlock, notes };

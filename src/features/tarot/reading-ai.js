@@ -1,3 +1,4 @@
+import { suggestPair } from '../pair/prompt.js';
 import { journalCards } from './reading-detail.js';
 import { $, esc, set } from '../../core/dom.js';
 import { lang, t, tr } from '../../core/i18n.js';
@@ -40,11 +41,11 @@ export const ArcanaAI=(()=>{
    }:{})
   };
  }
+ const headers=extra=>({...extra,...(accessCode?{'X-Reading-Code':accessCode}:{})});
  async function api(data,signal){
   const response=await fetch(endpoint,{
    cache:'no-store',redirect:'error',mode:'same-origin',signal,
-   ...(data?{method:'POST',headers:{'Content-Type':'application/json',
-    ...(accessCode?{'X-Reading-Code':accessCode}:{})},body:JSON.stringify(data)}:{})
+   ...(data?{method:'POST',headers:headers({'Content-Type':'application/json'}),body:JSON.stringify(data)}:{})
   });
   if(!response.headers.get('content-type')?.includes('application/json'))throw Error('SDK');
   const body=await response.json().catch(error=>{
@@ -54,8 +55,43 @@ export const ArcanaAI=(()=>{
   if(!response.ok)throw Error(body.error||'HTTP '+response.status);
   return body;
  }
- async function request(data,signal){
-  const {content}=await api(data,signal);
+ // The service streams one NDJSON event per finished section. Older servers
+ // that only answer with JSON still work; they simply show everything at once.
+ async function stream(data,signal,onEvent){
+  const response=await fetch(endpoint,{
+   cache:'no-store',redirect:'error',mode:'same-origin',signal,method:'POST',
+   headers:headers({'Content-Type':'application/json',Accept:'application/x-ndjson, application/json'}),
+   body:JSON.stringify(data)
+  });
+  const type=response.headers.get('content-type')||'';
+  if(type.includes('application/json')){
+   const body=await response.json().catch(()=>{throw Error('INVALID_RESPONSE')});
+   if(!response.ok)throw Error(body.error||'HTTP '+response.status);
+   return parseReading(body.content,data);
+  }
+  if(!type.includes('ndjson')||!response.body)throw Error(response.ok?'SDK':'HTTP '+response.status);
+  const reader=response.body.getReader(),decoder=new TextDecoder();
+  let pending='',content=null;
+  const handle=line=>{
+   if(!line.trim())return;
+   let event;
+   try{event=JSON.parse(line)}catch{throw Error('INVALID_RESPONSE')}
+   if(event.t==='error')throw Error(event.code||'INVALID_RESPONSE');
+   if(event.t==='done')content=event.content;
+   else onEvent(event);
+  };
+  try{
+   for(;;){
+    const {value,done}=await reader.read();
+    if(done)break;
+    pending+=decoder.decode(value,{stream:true});
+    const lines=pending.split('\n');
+    pending=lines.pop();
+    lines.forEach(handle);
+   }
+   handle(pending+decoder.decode());
+  }finally{reader.cancel().catch(()=>{})}
+  if(content===null)throw Error(signal.aborted?'TIMEOUT':'INTERRUPTED');
   return parseReading(content,data);
  }
  function message(code){
@@ -74,6 +110,7 @@ export const ArcanaAI=(()=>{
    MODEL:text('找不到模型，请检查后台配置。','Model not found. Check the server configuration.'),
    RATE:text('429 · 请求受限，请稍后再试。','429 · Rate limited. Try again later.'),
    LENGTH:text('模型输出被截断，请重试。','The model response was truncated.'),
+   INTERRUPTED:text('连接中断了。已写好的段落保留在上方，可以重试。','The connection dropped. Finished sections are kept above; you can retry.'),
    TIMEOUT:text('解读超时，请稍后再试。','Request timed out. Try again later.')
   })[code]||text('请求失败，请检查服务和网络。','Check the service and network.')+(/^HTTP \d+$/.test(code)?` (${code})`:'');
  }
@@ -98,66 +135,104 @@ export const ArcanaAI=(()=>{
   };
   d.showModal();
  }
- function renderTarot(result){
-  return `<section class="tarotReading">
+ // Every section owns a stable slot (data-k / data-i) so streamed text can
+ // fill it in place, and the final report keeps the same layout and scroll.
+ const unoriented=o=>/^(不分正逆位|No orientation)$/.test(o||'');
+ const items=values=>(values||[]).map(s=>`<li>${esc(s)}</li>`).join('');
+ function cardsSection(meta,rows,joint){
+  if(!meta?.length)return '';
+  return `<div class="readingCards"><h3>${text('逐张解读','Card by card')}</h3><ol>${meta.map((m,i)=>{
+   const row=rows?.[i];
+   const field=(k,tag,cls='')=>`<${tag} data-f="${k}"${cls?` class="${cls}"`:''}>${row?.[k]?esc(row[k]):''}</${tag}>`;
+   return `<li data-i="${i}"${row?'':' class="inkPending"'}><div class="readingPosition">${i+1} · ${esc(m.position)} · ${esc(m.card)}${unoriented(m.orientation)?'':' · '+esc(m.orientation)}</div>${joint?field('interpretation','p')+field('reflection','p','fine'):field('headline','h4')+field('interpretation','p')}</li>`;
+  }).join('')}</ol></div>`;
+ }
+ function renderTarot(r,meta,live){
+  const slot=(tag,k,cls='')=>`<${tag} data-k="${k}"${cls?` class="${cls}"`:''}>${r[k]?esc(r[k]):''}</${tag}>`;
+  return `<section class="tarotReading${live?' live':''}">
    <div class="readingConclusion"><div class="readingLabel">${text('AI 解读 · 结论','AI reading · Conclusion')}</div>
-    <strong>${esc(result.conclusion)}</strong></div>
-   <p class="readingOverview">${esc(result.overview)}</p>
-   ${result.insights.length?`<div class="readingInsights"><h3>${text('关键启示','Key insights')}</h3><ul>${result.insights.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`:''}
-   <div class="readingAdvice"><h3>${text('总结与建议','Summary & advice')}</h3><p>${esc(result.advice)}</p></div>
-   ${result.follow_up?`<div class="readingFollow"><h3>${text('你可能还想问','A question you might ask next')}</h3><p>${esc(result.follow_up)}</p></div>`:''}
+    ${slot('strong','conclusion')}</div>
+   ${slot('p','overview','readingOverview')}
+   ${live||r.insights?.length?`<div class="readingInsights"><h3>${text('关键启示','Key insights')}</h3><ul data-k="insights">${items(r.insights)}</ul></div>`:''}
+   ${cardsSection(meta,r.card_readings,false)}
+   <div class="readingAdvice"><h3>${text('总结与建议','Summary & advice')}</h3>${slot('p','advice')}</div>
+   ${live||r.follow_up?`<div class="readingFollow"><h3>${text('你可能还想问','A question you might ask next')}</h3>${slot('p','follow_up')}</div>`:''}
    <small>${text('象征性解读，仅供自我反思，不是预测或专业建议。','Symbolic reflection, not a prediction or professional advice.')}</small>
   </section>`;
  }
- function render(result){
+ function renderJoint(r,meta,live){
+  const slot=(tag,k,cls='')=>`<${tag} data-k="${k}"${cls?` class="${cls}"`:''}>${r[k]?esc(r[k]):''}</${tag}>`;
+  const cardRows=meta?.length;
+  const fine=`<p class="fine">${text('象征性解读，仅供自我反思，不是预测或专业建议。','Symbolic reflection, not a prediction or professional advice.')}</p>`;
+  return `<section class="aiReport${live?' live':''}"><div class="aiTop"><span>✦ ${text('外部 AI 解读','AI reading')}</span>${slot('b','title')}</div>${live||r.disclaimer?slot('p','disclaimer','fine'):''}${slot('p','overview')}${cardsSection(meta,r.card_readings,true)}${cardRows?`<h3>${text('整合主题','Synthesis')}</h3>`:''}${slot('p','synthesis')}<h3>${cardRows?text('可执行的一步','One practical step'):text('你可以这样做','What you can do')}</h3>${slot('p','action')}${live||r.reflection_questions?.length?`<h3>${text('继续思考','Further reflection')}</h3><ul data-k="reflection_questions">${items(r.reflection_questions)}</ul>`:''}${r.disclaimer?'':fine}</section>`;
+ }
+ function render(result,{meta,live=false,joint}={}){
   if(!result)return '';
-  if(result.conclusion&&result.insights)return renderTarot(result);
-  const cardRows=result.card_readings?.length;
-  const details=cardRows?`<h3>${text('整合主题','Synthesis')}</h3>`:'';
-  return `<section class="aiReport"><div class="aiTop"><span>✦ ${text('外部 AI 解读','AI reading')}</span><b>${esc(result.title)}</b></div>${result.disclaimer?`<p class="fine">${esc(result.disclaimer)}</p>`:''}<p>${esc(result.overview)}</p>${details}<p>${esc(result.synthesis)}</p><h3>${cardRows?text('可执行的一步','One practical step'):text('你可以这样做','What you can do')}</h3><p>${esc(result.action)}</p>${result.reflection_questions?.length?`<h3>${text('继续思考','Further reflection')}</h3><ul>${result.reflection_questions.map(v=>`<li>${esc(v)}</li>`).join('')}</ul>`:''}${result.disclaimer?'':`<p class="fine">${text('象征性解读，仅供自我反思，不是预测或专业建议。','Symbolic reflection, not a prediction or professional advice.')}</p>`}</section>`;
+  joint??=!(result.conclusion&&result.insights);
+  meta??=result.card_readings;
+  return joint?renderJoint(result,meta,live):renderTarot(result,meta,live);
  }
  const dialog=$('readingDialog'),body=$('readingBody'),actions=$('readingActions');
- let frame;
- function stopMoon(){cancelAnimationFrame(frame)}
- function show(markup){
-  stopMoon();
-  body.innerHTML=markup;body.scrollTop=0;actions.replaceChildren();
+ function show(markup,keepScroll=false){
+  const top=body.scrollTop;
+  body.innerHTML=markup;body.scrollTop=keepScroll?top:0;actions.replaceChildren();
   set('readingTitle','☽  '+text('AI 解读','AI reading')+'  ·  '+titleOf(getReading()));
   $('readingClose').setAttribute('aria-label',t().ai.close);
   if(!dialog.open)dialog.showModal();
-  else $('readingClose').focus({preventScroll:true});
+  else if(!keepScroll)$('readingClose').focus({preventScroll:true});
  }
  function button(label,fn,primary=false){
   const b=document.createElement('button');b.type='button';b.className=primary?'primary':'ghost';
   b.textContent=label;b.onclick=fn;actions.append(b);return b;
  }
- function loading(){
-  show(`<div class="lunarLoading" role="status">
-   <svg viewBox="0 0 220 180" aria-hidden="true">
-    <defs><radialGradient id="moonLight" cx="35%" cy="30%"><stop stop-color="#fff9e4"/><stop offset=".7" stop-color="#efd3a0"/><stop offset="1" stop-color="#bd8960"/></radialGradient></defs>
-    <g transform="translate(110 90)" fill="none" stroke="#d5b378">
-     <circle r="75" opacity=".24"/><circle r="66" stroke-dasharray="1 5" opacity=".7"/>
-     <circle r="48" fill="#221c31" stroke-opacity=".55"/><path id="moonPhase" stroke="none" fill="url(#moonLight)"/>
-     <g fill="#f9db9b" stroke="none"><defs><path id="lunarStar" d="M0 -9Q1 -1 8 0Q1 1 0 9Q-1 1 -8 0Q-1 -1 0 -9"/></defs>
-      <use href="#lunarStar" x="-75"/><use href="#lunarStar" x="75"/><circle cy="-75" r="2.5"/><circle cy="75" r="2.5"/></g>
-    </g>
-   </svg>
-   <strong>${text('正在解读你的牌阵','Reading your spread')}</strong>
-   <p>${text('请稍候，完成后将在这里显示。','Your reading will appear here when ready.')}</p>
-  </div>`);
-  const phase=$('moonPhase'),start=performance.now(),motion=matchMedia('(prefers-reduced-motion: reduce)');
-  // A half circle and a projected semicircle trace the illuminated lunar disc.
-  function paint(now){
-   const f=motion.matches ? 0.34 : ((now-start)/8500+.12)%1;
-   const x=48*Math.cos(2*Math.PI*f),side=f<.5?1:0;
-   phase.setAttribute('d',`M0 -48 A48 48 0 0 ${side} 0 48 A${Math.abs(x)} 48 0 0 ${x<0?side:1-side} 0 -48Z`);
-   if(!motion.matches)frame=requestAnimationFrame(paint);
-  }
-  paint(start);
-  button(text('取消等待','Stop waiting'),()=>dialog.close());
+ function progress(note){
+  const el=body.querySelector('.streamStatus span');
+  if(!el)return;
+  const total=body.querySelectorAll('.live [data-i]').length;
+  const done=body.querySelectorAll('.live [data-i]:not(.inkPending)').length;
+  const started=done||body.querySelector('.live [data-k]:not(:empty)');
+  el.textContent=note||(!started
+   ?text('正在读牌，第一段马上出现…','Reading the spread; the first section is on its way…')
+   :done<total
+    ?text(`正在逐段书写 · 已完成 ${done} / ${total} 张`,`Writing section by section · ${done} of ${total} cards`)
+    :text('正在收束总结与建议…','Finishing the summary and advice…'));
+ }
+ function live(data){
+  const meta=data.cards.map(({position,card,orientation})=>({position,card,orientation}));
+  show(`<div class="streamStatus" role="status" aria-live="polite"><i aria-hidden="true"></i><span></span></div>`+
+   render({},{meta,live:true,joint:data.route==='tarot_and_natal_chart'}));
+  progress();
+  button(text('停止解读','Stop'),()=>dialog.close());
+ }
+ function ink(el){
+  el.classList.remove('inkIn');void el.offsetWidth;el.classList.add('inkIn');
+ }
+ function apply(event){
+  const root=body.querySelector('.live');
+  if(!root)return;
+  if(event.t==='field'&&/^[a-z_]+$/.test(event.k)){
+   const el=root.querySelector(`[data-k="${event.k}"]`);
+   if(!el)return;
+   if(Array.isArray(event.v))el.innerHTML=items(event.v);
+   else el.textContent=String(event.v);
+   ink(el);
+  }else if(event.t==='card'&&Number.isInteger(event.i)){
+   const li=root.querySelector(`[data-i="${event.i}"]`);
+   if(!li)return;
+   li.querySelectorAll('[data-f]').forEach(el=>{el.textContent=event.v?.[el.dataset.f]||''});
+   li.classList.remove('inkPending');ink(li);
+  }else if(event.t==='retry'){
+   root.querySelectorAll('[data-i]').forEach(li=>{
+    if(+li.dataset.i<event.from)return;
+    li.classList.add('inkPending');li.querySelectorAll('[data-f]').forEach(el=>el.replaceChildren());
+   });
+   if(event.from===0)root.querySelectorAll('[data-k]').forEach(el=>el.replaceChildren());
+   return progress(text('有一段没通过校验，正在重写这一段…','A section failed validation; rewriting it…'));
+  }else return;
+  progress();
  }
  function cancel(){
-  stopMoon();active?.abort();active=null;
+  active?.abort();active=null;
   if(dialog.open)dialog.close();
   $('aiRead').disabled=false;set('aiStatus','');
  }
@@ -178,13 +253,13 @@ export const ArcanaAI=(()=>{
   if(dialog.open)return;
   cancel();body.replaceChildren();actions.replaceChildren();
  });
- function report(opts){
+ function report(opts,keepScroll=false){
   const r=getReading();
-  show(render(r.ai));
+  show(render(r.ai),keepScroll);
   const hint=document.createElement('p');hint.className='readingLabel';
-  hint.textContent=text('点击牌面，查看单张解读','Select a card for its interpretation');
+  hint.textContent=text('点击牌面，查看单张完整解读','Select a card for its full interpretation');
   body.append(hint,journalCards(r));
-  opts.suggestPair(body,state.session,r,()=>dialog.close());
+  suggestPair(body,state.session,r,()=>dialog.close());
   const note=document.createElement('p');note.className='notice';
   note.textContent=r.cosmic?t().ai.jointNotice:t().ai.notice;body.append(note);
   const shareButton=button(text('分享牌阵','Share spread'),()=>$('shareSpread').click());
@@ -197,27 +272,44 @@ export const ArcanaAI=(()=>{
   const pair=document.createElement('div');
   pair.className='reportPair';pair.append(shareButton,saveButton);actions.prepend(pair);
  }
+ function failure(opts,current,code){
+  const msg=esc(message(code));
+  const partial=body.querySelector('.live [data-k]:not(:empty), .live [data-i]:not(.inkPending)');
+  if(partial){
+   // Keep every finished paragraph on screen; only the unfinished slots dim.
+   body.querySelector('.streamStatus')?.remove();
+   body.querySelector('.live')?.classList.add('halted');
+   body.insertAdjacentHTML('afterbegin',`<div class="streamError" role="alert"><strong>${text('解读没有写完','Reading incomplete')}</strong><p>${msg}</p></div>`);
+   body.scrollTop=0;actions.replaceChildren();
+  }else show(`<div class="lunarLoading" role="alert"><strong>${text('暂时无法生成解读','Reading unavailable')}</strong><p>${msg}</p></div>`);
+  if(current.ai)button(text('上次结果','Previous reading'),()=>report(opts));
+  if(code==='ACCESS_REQUIRED')button(t().ai.settings,openSettings);
+  button(text('重试','Retry'),()=>interpret(opts,true),true);
+ }
  async function interpret(opts,refresh=false){
   if(!state.revealed||active)return;
   if(state.session.ai&&!refresh){report(opts);return}
   const current=state.session,controller=new AbortController();
   active=controller;$('aiRead').disabled=true;set('aiStatus','');
-  loading();
-  const timer=setTimeout(()=>controller.abort(),220000);
+  // Streams stay alive with heartbeats, so only silence counts as a timeout.
+  let idle;
+  const beat=()=>{clearTimeout(idle);idle=setTimeout(()=>controller.abort(),90000)};
+  const cap=setTimeout(()=>controller.abort(),360000);
   try{
    const reading=getReading(),data=inputFor(reading,opts.synthesis);
-   const result=await request(data,controller.signal);
+   live(data);beat();
+   const result=await stream(data,controller.signal,event=>{
+    beat();
+    if(active===controller&&dialog.open)apply(event);
+   });
    if(active!==controller||current!==state.session||!dialog.open)return;
    current.ai={...bindReading(reading,result),route:data.route,created_at:new Date().toISOString()};
-   state.saved=false;set('toast','');opts.renderDeck();opts.renderResults();report(opts);
+   state.saved=false;set('toast','');opts.renderDeck();opts.renderResults();report(opts,true);
   }catch(e){
    if(active!==controller||!dialog.open)return;
-   show(`<div class="lunarLoading" role="alert"><strong>${text('暂时无法生成解读','Reading unavailable')}</strong><p>${esc(message(controller.signal.aborted?'TIMEOUT':e.message))}</p></div>`);
-   if(current.ai)button(text('上次结果','Previous reading'),()=>report(opts));
-   if(e.message==='ACCESS_REQUIRED')button(t().ai.settings,openSettings);
-   button(text('重试','Retry'),()=>interpret(opts,true),true);
+   failure(opts,current,controller.signal.aborted?'TIMEOUT':e.message);
   }finally{
-   clearTimeout(timer);
+   clearTimeout(idle);clearTimeout(cap);
    if(active===controller){active=null;$('aiRead').disabled=false}
   }
  }

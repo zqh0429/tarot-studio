@@ -1,8 +1,8 @@
 import { $, set } from '../../core/dom.js';
 import { lang, t, tr } from '../../core/i18n.js';
 import { state } from '../../core/state.js';
-import { Cosmos } from '../astrology/cosmos.js';
-import { cards, notes } from './catalog.js';
+import { CosmosBridge as Cosmos } from '../astrology/bridge.js';
+import { cards } from './catalog.js';
 import { pool } from './rules.js';
 import { plans, themes } from './spreads.js';
 
@@ -11,7 +11,7 @@ function renderPlan(locked, selectPlan) {
     menu = document.createElement('select');
   set('spreadLabel', t().library.select);
   set('browse', t().library.browse + ' ↗');
-  $('browse').disabled = !notes.length;
+  $('browse').disabled = !cards.length;
   menu.setAttribute('aria-labelledby', 'spreadLabel');
   menu.disabled = locked;
   for (const id of themes[state.topic]) {
@@ -49,8 +49,10 @@ function renderControls(selectPlan) {
   Cosmos.tools();
   $('question').disabled = locked;
   $('shuffle').disabled = !cards.length;
+  $('shuffle').title = locked
+    ? tr('重新洗牌并自动解锁更换问题或牌阵|Shuffle again and unlock question & spread')
+    : '';
   set('shuffle', tr('重新洗牌|Shuffle again'));
-  set('reset', tr('更换问题和牌阵|Edit question & spread'));
 }
 function diagramFor(id) {
   const points = plans[id][2],

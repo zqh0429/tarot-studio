@@ -4,9 +4,25 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#f5e2dc" />
+    <script>
+      (() => {
+        let tone = 'rose';
+        try {
+          const saved = localStorage.getItem('arcana.palette');
+          if (saved === 'blue' || saved === 'sand' || saved === 'rose') tone = saved;
+        } catch {}
+        document.documentElement.dataset.tone = tone;
+        const colors = { rose: '#f5e2dc', blue: '#dae7f1', sand: '#efe2ca' };
+        document.querySelector('meta[name="theme-color"]').content = colors[tone];
+        const link = document.createElement('link');
+        link.rel = 'preload';
+        link.as = 'image';
+        link.fetchPriority = 'high';
+        link.href = `/art/back-${tone}.webp`;
+        document.head.append(link);
+      })();
+    </script>
     <link rel="preload" href="./data/cards.json" as="fetch" crossorigin />
-    <link rel="preload" href="./data/waite.json" as="fetch" crossorigin />
-    <link rel="preload" href="/art/back-rose.webp" as="image" fetchpriority="high" />
     <title>ARCANA — Personal Tarot &amp; Astrology Studio</title>
     <link rel="stylesheet" href="./src/styles/main.css" />
     <link rel="stylesheet" href="./src/features/astrology/cosmos.css" />
@@ -17,11 +33,44 @@
     <link rel="stylesheet" href="./src/styles/daily.css" />
     <link rel="stylesheet" href="./src/features/pair/pair.css" />
     <link rel="stylesheet" href="./src/styles/mucha.css" />
+    <link rel="stylesheet" href="./src/styles/illustrations.css" />
+    <link rel="stylesheet" href="./src/styles/atelier.css" />
   </head>
   <body>
     <div id="cover" aria-hidden="true">
-      <div class="coverCards"><i></i><i></i><i></i></div>
-      <em>Arcana</em>
+      <svg class="muchaArch" viewBox="0 0 600 840" preserveAspectRatio="xMidYMid slice" fill="none">
+        <path class="inkLine slow" pathLength="100" d="M36 804V286C36 142 154 32 300 32C446 32 564 142 564 286V804H36Z" />
+        <path class="inkLine delay1" pathLength="100" d="M52 788V288C52 153 163 48 300 48C437 48 548 153 548 288V788H52Z" />
+        <path class="inkLine delay1" pathLength="100" d="M52 152C52 86 104 48 172 48M548 152C548 86 496 48 428 48M52 696C52 754 96 788 158 788M548 696C548 754 504 788 442 788" />
+        <path class="inkFill" d="M300 18L304 29L315 33L304 37L300 48L296 37L285 33L296 29Z" />
+        <path class="inkFill" d="M74 72L77 80L85 83L77 86L74 94L71 86L63 83L71 80Z" />
+        <path class="inkFill" d="M526 72L529 80L537 83L529 86L526 94L523 86L515 83L523 80Z" />
+      </svg>
+      <div class="muchaCenter">
+        <div class="muchaMedallion">
+          <svg class="muchaHalo" viewBox="-200 -200 400 400" fill="none">
+            <circle class="inkLine" pathLength="100" r="184" />
+            <circle class="inkLine delay1" pathLength="100" r="170" />
+            <circle class="haloOrbit" r="154" stroke-dasharray="2 7" />
+            <path class="inkLine slow" pathLength="100" d="M0 -142C24 -116 42 -116 71 -123C59 -91 68 -75 100 -100C75 -68 91 -59 123 -71C116 -42 116 -24 142 0C116 24 116 42 123 71C91 59 75 68 100 100C68 75 59 91 71 123C42 116 24 116 0 142C-24 116 -42 116 -71 123C-59 91 -68 75 -100 100C-75 68 -91 59 -123 71C-116 42 -116 24 -142 0C-116 -24 -116 -42 -123 -71C-91 -59 -75 -68 -100 -100C-68 -75 -59 -91 -71 -123C-42 -116 -24 -116 0 -142Z" />
+            <circle class="inkLine delay2" pathLength="100" r="118" />
+            <path class="inkLine delay1" pathLength="100" d="M0 -188V-166M0 166V188M-188 0H-166M166 0H188M-133 -133L-117 -117M117 117L133 133M133 -133L117 -117M-117 117L-133 133" />
+            <path class="inkFill" d="M0 -198L3 -188L13 -185L3 -182L0 -172L-3 -182L-13 -185L-3 -188Z" />
+            <path class="inkFill" d="M0 172L3 182L13 185L3 188L0 198L-3 188L-13 185L-3 182Z" />
+            <path class="inkFill" d="M-198 0L-188 -3L-185 -13L-182 -3L-172 0L-182 3L-185 13L-188 3Z" />
+            <path class="inkFill" d="M172 0L182 -3L185 -13L188 -3L198 0L188 3L185 13L182 3Z" />
+          </svg>
+          <div class="coverCards"><i></i><i></i><i></i></div>
+        </div>
+        <div class="coverBrand">
+          <em>Arcana</em>
+          <span class="coverMotto">ATELIER · TAROT &amp; ASTROLOGIA</span>
+        </div>
+        <div class="coverProgress">
+          <div class="coverTrack"><b id="coverFill"></b></div>
+          <small id="coverStatus">✦</small>
+        </div>
+      </div>
     </div>
     <dialog id="tour" aria-labelledby="tourTitle" aria-describedby="tourText">
       <div id="halo"></div>
@@ -297,10 +346,10 @@
               <h2 id="drawTitle"></h2>
               <p class="sub drawSub" id="drawSub"></p>
               <b id="spreadName" class="spreadName"></b>
+              <p class="tiltAdvice" id="tiltAdvice"></p>
               <div id="deck" class="deck"></div>
               <div class="roundTools">
                 <button id="shuffle" class="shuffle primary"></button>
-                <button id="reset" class="reset ghost"></button>
               </div>
               <div id="status" class="status" role="status" aria-live="polite"></div>
               <div class="actions">
@@ -422,11 +471,29 @@
           <div id="gallery"></div>
         </div>
         <div class="guide panel" id="reference" hidden>
+          <svg class="refOrnaments" aria-hidden="true" width="0" height="0">
+            <defs><g id="refBloom" fill="none" stroke="currentColor" stroke-width="1.2">
+              <path d="M9 99V44Q9 9 44 9H128M13 95C14 52 35 14 91 14Q110 15 109 26Q108 35 99 30Q95 27 99 24M16 71Q17 25 69 17"/>
+              <g fill="var(--muted)" fill-opacity=".52"><path d="M38 24Q53 11 74 18Q52 19 38 24M23 37Q10 56 16 77Q17 52 23 37M48 21Q57 30 76 25Q63 20 48 21"/></g>
+              <g transform="translate(24 24)" fill="var(--gold)" fill-opacity=".78">
+                <ellipse id="refPetal" cy="-9" rx="4.6" ry="8"/><use href="#refPetal" transform="rotate(45)"/><use href="#refPetal" transform="rotate(90)"/><use href="#refPetal" transform="rotate(135)"/><use href="#refPetal" transform="rotate(180)"/><use href="#refPetal" transform="rotate(225)"/><use href="#refPetal" transform="rotate(270)"/><use href="#refPetal" transform="rotate(315)"/><circle r="5" fill="var(--panel)"/><circle r="2" fill="currentColor"/>
+              </g>
+            </g></defs>
+          </svg>
+          <svg class="refCorner tl" viewBox="0 0 130 100" aria-hidden="true"><use href="#refBloom"/></svg>
+          <svg class="refCorner tr" viewBox="0 0 130 100" aria-hidden="true"><use href="#refBloom"/></svg>
+          <svg class="refCorner bl" viewBox="0 0 130 100" aria-hidden="true"><use href="#refBloom"/></svg>
+          <svg class="refCorner br" viewBox="0 0 130 100" aria-hidden="true"><use href="#refBloom"/></svg>
           <label for="lookup" id="guideLabel"></label>
-          <select aria-labelledby="guideLabel" id="lookup"></select>
-          <div id="guidePortrait"></div>
-          <div id="both"></div>
-          <p id="guideInfo"></p>
+          <div class="refPicker">
+            <button id="refPrev" type="button">←</button>
+            <div class="refSelect"><select aria-labelledby="guideLabel" id="lookup"></select></div>
+            <button id="refNext" type="button">→</button>
+          </div>
+          <div class="refGrid">
+            <div id="guidePortrait"></div>
+            <div id="both" aria-live="polite"></div>
+          </div>
           <div id="bookInfo"></div>
         </div>
       </section>

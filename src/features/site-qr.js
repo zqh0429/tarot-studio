@@ -36,8 +36,6 @@ const rows = [
 ];
 export function drawQR(ctx,x,y,size=4){
   ctx.save();
-  ctx.fillStyle='#fff';
-  ctx.fillRect(x,y,rows.length*size,rows.length*size);
   ctx.fillStyle='#231622';
   rows.forEach((row,j)=>{
     for(let i=0;i<row.length;i++)if(row[i]==='1')ctx.fillRect(x+i*size,y+j*size,size,size);

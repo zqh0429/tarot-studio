@@ -22,6 +22,35 @@ main .leaf.hot{box-shadow:0 0 16px #efb353ba,0 9px 16px #38132350;animation:drif
 #reset:before{content:"";display:inline-block;width:14px;height:23px;vertical-align:middle;border-radius:2px;margin-right:9px;background:var(--back-art) center/cover;background-color:var(--back-ink);box-shadow:2px 1px var(--foil),4px 2px var(--back-ink)}
 @media(max-width:720px){main{height:clamp(430px,68svh,590px)}footer{justify-content:center;gap:10px}#locate{width:100%;text-align:center}#hint{font-size:13px}}
 `;
+style.textContent += `
+@media(min-width:851px) {
+  #intro::before{content:"";position:absolute;right:103%;top:-4svh;width:min(15vw,18svh,178px);aspect-ratio:1/2;background:var(--ill-portrait) center/contain no-repeat}
+  main #intro{left:19%;top:9%;width:34%}
+  main #heading{font-size:clamp(38px,4vw,66px)}
+}
+@media(max-width:850px) and (orientation:portrait){
+  main{height:clamp(480px,calc(100svh - 110px),740px)}
+  main #intro{top:5%;left:5%;width:90%}
+  main #heading{font:400 30px/1.3 var(--serif);margin:6px 0}
+  main #hint{font:15px/1.5 var(--serif)}
+  main #past{top:4%;min-height:44px}
+  main footer{bottom:3%;gap:6px;justify-content:center}
+  main footer button{min-height:44px}
+  #locate input{font-size:16px}
+}
+@media(orientation:landscape) and (max-height:540px){
+  main{height:max(320px,calc(100svh - 66px))}
+  main #intro{top:1%;left:2%;width:74%;height:28%;display:grid;align-content:center;
+    padding-left:34vw;background:var(--ill-banner) left center/min(31vw,68svh) auto no-repeat}
+  main #intro::before,main #label,main #hint{display:none}
+  main #heading{font:400 clamp(19px,3vw,32px)/1.25 var(--serif);margin:0;letter-spacing:.04em}
+  main #past{top:4%;right:3%;font-size:14px}
+  main footer{bottom:1%;justify-content:center;gap:3vw;font-size:14px}
+  main footer #locate{width:auto}
+  main footer button{min-height:40px}
+  main .miniPile{top:77%}
+}
+`;
 root.append(style);
 let ready=false;
 let lastTouch=null;

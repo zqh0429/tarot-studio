@@ -289,27 +289,8 @@ html :is(button,input,textarea,select,option),
   #profileView #dailyCalendar {border-top:1px solid var(--line)}
 }
 
-#wideDraw {
-  position:fixed; inset:0; margin:0; padding:0; border:0; border-radius:0;
-  width:100dvw; height:100dvh; max-width:none; max-height:none; overflow:hidden;
-  background:radial-gradient(ellipse,var(--panel),var(--bg)); color:var(--text);
-  font:16px var(--serif);
-}
-body:has(#wideDraw[open]) {overflow:hidden}
-#wideDraw button {background:none;border:none;color:var(--gold);font:17px var(--serif);min-width:46px;min-height:44px}
-#wideDraw .tiltTip:not([hidden]){position:absolute;inset:0;z-index:120;background:#1c101eeb;color:#ffebcb;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.tiltTip h2{font:26px var(--serif);margin:32px 0 0}
-.tiltTip p{margin:12px 14px 30px}
-#wideDraw .tiltTip button{color:#ffebcb;border:1px solid #ffe7be99;border-radius:28px;padding:10px 26px}
-.tiltIcon{position:relative;width:112px;height:112px;display:grid;place-items:center}
-.tiltIcon b{width:48px;height:88px;border:2px solid;border-radius:9px;box-shadow:0 0 25px #fcd48338}
-.tiltIcon em{position:absolute;font:52px Georgia;right:-21px;top:-25px}
 @media(prefers-reduced-motion:no-preference){
-.tiltIcon b{animation:turnPhone 2.6s ease-in-out infinite}
-.tiltIcon em{animation:turnArrow 2.6s ease-in-out infinite}
-@keyframes turnPhone{0%,15%,100%{transform:rotate(0)}55%,80%{transform:rotate(90deg)}}
-@keyframes turnArrow{0%,100%{opacity:.45;transform:rotate(-40deg)}55%,80%{opacity:1;transform:rotate(50deg)}}
-#wideDraw i.raised,.deck .leaf.hot{animation:arcHover 1.6s ease-in-out infinite alternate}
+.deck .leaf.hot{animation:arcHover 1.6s ease-in-out infinite alternate}
 @keyframes arcHover{to{translate:0 -4px}}
 }
 .deck .hot .back{box-shadow:0 0 15px #efb353ab,0 10px 16px #38132350}

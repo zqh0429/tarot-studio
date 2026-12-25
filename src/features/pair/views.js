@@ -26,7 +26,8 @@ export function setup(form, session, code) {
     <div class="spreadPreview">${diagramFor(form.plan)}<span><b>${positions(form.plan).map(s => tr(s)).join(' · ')}</b>${tr(spreadHint(form.plan))}</span></div>
     <p>${privacy(form.mode)}</p>
     ${code ? `<div class="pairNotice"><strong>${tr('请保存恢复码，只展示这一次。换设备登录时使用，不要发给朋友。|Save this recovery code now. It is shown once. Never share it.')}</strong><input readonly value="${code}" aria-label="Recovery code">${button('copyCode','复制恢复码|Copy code')}${button('saved','已保存|Saved',true)}</div>` : ''}
-    ${session.account ? `<div class="actions">${button('start','开始抽牌|Start draw',true,!!code)}${button('logout','退出合盘账号|Sign out',false,!!code)}</div>
+    ${session.warming ? `<p class="fine">${tr('正在连接合盘服务…|Connecting paired service…')}</p>`
+      : session.account ? `<div class="actions">${button('start','开始抽牌|Start draw',true,!!code)}${button('logout','退出合盘账号|Sign out',false,!!code)}</div>
       <h3>${tr('我的邀请|My invitations')}</h3>${session.history.map(r => `<button class="ghost pairHistory" data-action="visit:${r.id}">${modeTitle(r.mode)} · ${question(r.question)} · ${tr(spreadTitle(r.plan))} ›</button>`).join('') || tr('还没有邀请|No invitations yet')}`
       : `<p>${tr('游客可直接通过链接参与。发起邀请需注册，使用恢复码登录，无需邮箱。|Guests can join by link. Register to host using a recovery code, no email needed.')}</p>
         ${button('register','注册合盘账号|Register to host',true)}<details><summary>${tr('已有恢复码？|Have a recovery code?')}</summary><input id="pairCode" type="password" autocomplete="off" aria-label="Recovery code">${button('login','登录|Sign in')}</details>`}`;

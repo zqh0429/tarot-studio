@@ -125,7 +125,6 @@ export default {
     use: 'Use',
     useSpread: 'Use spread',
     choose: 'Choose a card',
-    info: 'Selected traditional readings. Page numbers refer to the 135-page PDF. ',
     select: 'Choose a spread',
     browse: 'Explore this theme',
   },

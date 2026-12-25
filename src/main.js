@@ -99,6 +99,7 @@ function renderLabels() {
   if (state.view === 'journal') renderJournal();
 }
 function heading(openingPair=false) {
+  suggestRotation(lang === 'en');
   const readingBook = state.view === 'answers' || state.view === 'pair';
   set('pairNav', tr('双人合盘|Paired tarot'));
   if (state.view === 'pair' && !openingPair) Pair.render();
@@ -157,6 +158,7 @@ function navigate(v, next = 'archive') {
   if (['profile','sky'].includes(v)) window.scrollTo(0,0);
 }
 function syncNavigation(v) {
+  document.body.dataset.view = v;
   views.forEach((n) => {
     $(n + 'View').classList.toggle('hidden', n !== v);
     $(n + 'Nav').classList.toggle('active', n === v);
@@ -202,7 +204,6 @@ loadDeck()
     };
     window.addEventListener('hashchange', route);
     route();
-    if (state.view !== 'pair') suggestRotation(lang==="en");
     for (const id of ['guideNav', 'dailyNav', 'journalNav', 'skyNav', 'profileNav', 'lang', 'tourStart'])
       $(id).disabled = false;
   })

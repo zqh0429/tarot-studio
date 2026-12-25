@@ -20,8 +20,12 @@ export async function poster(room, qr) {
   c.fillText(tr('双人合盘|Paired tarot'),420,230);
   c.font = '38px serif';
   let y = 350, line = '';
-  for (const part of tr(questions[room.question][2]).split(/(?<=[\u4e00-\u9fff ])/u)) {
-    if (c.measureText(line + part).width > 680) { c.fillText(line,420,y); line = ''; y += 54; }
+  const text = room.question.text ?? tr(questions[room.question][2]);
+  for (const part of text) {
+    if (c.measureText(line + part).width > 640) {
+      if (y >= 458) { line += '…'; break; }
+      c.fillText(line,420,y); line = ''; y += 54;
+    }
     line += part;
   }
   c.fillText(line,420,y);

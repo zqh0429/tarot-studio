@@ -9,7 +9,7 @@ export function button(action, label, primary = false, disabled = false) {
 }
 const modeTitle = mode => tr(mode === 'private' ? '专属邀请|Exclusive link' : '开放邀请|Open link');
 const option = (id, label, selected) => `<option value="${id}" ${selected === id ? 'selected' : ''}>${esc(label.includes('|') ? tr(label) : label)}</option>`;
-const question = id => esc(tr(questions[id][2]));
+const question = id => esc(id.text ?? tr(questions[id][2]));
 const privacy = mode => tr(mode === 'private'
   ? '首位确认抽牌的人与你配对，双方都能查看牌面与合读。请私下发送链接。|The first person to confirm completes the pair. Both can see the cards and reading. Send privately.'
   : '最多 20 人分别配对。发起人默认只知道人数，参与者可以单独授权发起人查看。|Up to 20 independent pairs. The host sees only a count unless a guest shares their result.');
@@ -32,7 +32,7 @@ export function setup(form, session, code) {
         ${button('register','注册合盘账号|Register to host',true)}<details><summary>${tr('已有恢复码？|Have a recovery code?')}</summary><input id="pairCode" type="password" autocomplete="off" aria-label="Recovery code">${button('login','登录|Sign in')}</details>`}`;
 }
 export function header(room) {
-  return `<p>${modeTitle(room.mode)} · ${tr(topics[questions[room.question][0]])} · ${tr(spreadTitle(room.plan))}</p><h3>${question(room.question)}</h3>`;
+  return `<p>${modeTitle(room.mode)} · ${room.question.text ? tr('来自单人抽牌|From a solo draw') : tr(topics[questions[room.question][0]])} · ${tr(spreadTitle(room.plan))}</p><h3>${question(room.question)}</h3>`;
 }
 export function draw(form, joining) {
   return `${header(form)}

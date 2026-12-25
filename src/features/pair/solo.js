@@ -1,0 +1,18 @@
+import { spreads, positions } from './catalog.js';
+
+export function canPair(text, plan) {
+  if (!spreads.includes(plan) || typeof text !== 'string' || text.length > 300) return false;
+  const q = text.normalize('NFKC').toLowerCase().replace(/[\s，。！？、…,.!?]+/g,' ' ).trim();
+  const zh = q.replaceAll(' ','');
+  if (/家暴|虐待|威胁|骚扰|跟踪|自残|自杀|暴力|性侵/.test(zh) || /\b(abuse|violence|stalking|suicide)\b/.test(q)) return false;
+  if (/复合(?!材料|型|物)|暧昧|异地恋|恋爱关系|友情|友谊|两个人的关系|我们.{0,4}(未来|发展|走向|还有戏)|我和.{1,8}(未来|发展|走向)/.test(zh) || /\bour (relationship|friendship|partnership)\b/.test(q)) return true;
+  const people = /我们|我俩|咱俩|双方|彼此|对方|[他她你]|恋人|伴侣|对象|前任|夫妻|老公|老婆|朋友|闺蜜|搭档|合伙人|同事|队友|室友|同学/.test(zh) || /\b(we|us|our|he|she|him|her|they|them|partner|friend|boyfriend|girlfriend|spouse|colleague|teammate|ex)\b/.test(q);
+  const interaction = /关系|感情|相处|喜欢|爱我|我爱|在意|想我|心意|心动|表白|告白|追求|在一起|走下去|和好|分手|结婚|婚姻|联系|主动|靠近|疏远|冷淡|冷战|误会|矛盾|争吵|吵架|沟通|聊聊|信任|理解|支持彼此|合作|配合|默契|共事|合伙|分工|合适|合得来|怎么看我|对我.{0,5}(感觉|想法)|有可能|有机会|有结果/.test(zh) || /\b(relationship|feelings|love|like|together|closer|reconcile|communicate|trust|connect|dating|marry|collaborate|compatible|partnership|conflict|friendship)\b/.test(q);
+  return people && interaction;
+}
+
+export function validHand(plan, picks) {
+  return spreads.includes(plan) && Array.isArray(picks) && picks.length === positions(plan).length &&
+    picks.every(p => Number.isInteger(p?.id) && p.id >= 0 && p.id < (plan === 'triangle' ? 22 : 78) && typeof p.rev === 'boolean') &&
+    new Set(picks.map(p => p.id)).size === picks.length;
+}

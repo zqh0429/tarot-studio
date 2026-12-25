@@ -22,3 +22,14 @@
   #pairView .pairFields { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   #pairView .pairSpreads { grid-template-columns: minmax(0, 1fr); }
 }
+
+.soloPair,.soloPairTip{border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:16px;background:color-mix(in srgb,var(--gold) 7%,transparent)}
+.soloPairTip{position:relative;display:block;overflow:hidden;width:100%;margin-bottom:14px;color:var(--gold);white-space:normal;min-height:48px}
+.soloPairTip i{position:absolute;pointer-events:none;top:-14px;width:8px;height:13px;border-radius:90% 10% 80% 20%;background:linear-gradient(135deg,#ffdad0,#cb758b);animation:soloPetal 1.6s ease-in forwards}
+.soloPairTip i:nth-child(even){animation-direction:normal;background:var(--gold);width:6px;height:10px}
+@keyframes soloPetal{0%{transform:rotate(40deg)}45%{transform:translate(-12px,30px) rotate(160deg);opacity:.8}100%{transform:translate(10px,86px) rotate(340deg);opacity:0}}
+.soloPair{margin:20px 0;padding:16px;line-height:1.65;overflow-wrap:anywhere}
+.soloPair h3{margin:0;color:var(--gold)}
+.soloPair input{box-sizing:border-box;width:100%;margin-bottom:10px}
+.soloPair small{display:block;margin-top:8px}
+#pairView h3,#pairView .pairHistory{overflow-wrap:anywhere;white-space:pre-wrap}

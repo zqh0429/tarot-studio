@@ -13,6 +13,7 @@ import { renderResults, synthesis } from './features/tarot/results.js';
 import { renderControls, begin, renderDeck, reset, reveal, save } from './features/tarot/table.js';
 
 import { Pair } from './features/pair/pair.js';
+import { suggestPair } from './features/pair/prompt.js';
 
 const views = ['read', 'pair', 'answers', 'guide', 'daily', 'sky', 'journal', 'profile'];
 
@@ -182,7 +183,7 @@ $('journalNav').disabled = true;
 $('lang').disabled = true;
 AnswerBook.init(navigate);
 $('aiSettings').onclick = ArcanaAI.openSettings;
-$('aiRead').onclick = () => ArcanaAI.interpret({ synthesis, renderDeck, renderResults, save });
+$('aiRead').onclick = () => ArcanaAI.interpret({ synthesis, renderDeck, renderResults, save, suggestPair });
 const cover = $('cover');
 if (cover) {
   cover.addEventListener('animationend', (e) => {

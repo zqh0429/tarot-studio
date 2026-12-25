@@ -55,7 +55,7 @@ export class PairRoom {
     if (action === 'create') {
       if (room) return fail('CONFLICT',409);
       const {id,question,plan,mode,language,selected} = data;
-      const a = deal(plan,selected);
+      const a = data.picks ?? deal(plan,selected);
       if (!a) return fail('BAD_INPUT');
       room = {id,question,plan,mode,language,owner:actor,a,expires:now+3*day,matches:[]};
       await this.db.setAlarm(room.expires);

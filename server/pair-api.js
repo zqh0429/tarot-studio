@@ -1,5 +1,6 @@
 import qrcode from 'qrcode-generator';
 import { questions, spreads } from '../src/features/pair/catalog.js';
+import { canPair, validHand } from '../src/features/pair/solo.js';
 import { token } from './pair-room.js';
 import { pairInput } from './pair-reading.js';
 
@@ -76,13 +77,21 @@ export async function handlePair(request,env,body,complete) {
   if (!validId(id)) return fail('NOT_FOUND',404);
   const room = (op,fields={}) => call('room:'+id,{action:op,actor,data:fields});
   if (action === 'create') {
-    if (isGuest || !(await account('session')).account) return fail('LOGIN',403);
-    const {question,plan,mode,language} = data;
-    if (typeof question !== 'string' || !Object.hasOwn(questions,question) || !spreads.includes(plan) ||
-        !['private','open'].includes(mode) || !['zh','en'].includes(language)) return fail('BAD_INPUT');
-    const response = await room(action,{id,question,plan,mode,language,selected:data.selected});
+    const {plan,mode,language,picks} = data;
+    if (picks === undefined && (isGuest || !(await account('session')).account)) return fail('LOGIN',403);
+    let question = data.question, draw;
+    if (!spreads.includes(plan) || !['private','open'].includes(mode) || !['zh','en'].includes(language)) return fail('BAD_INPUT');
+    if (picks !== undefined) {
+      if (mode !== 'private' || data.selected !== undefined || !canPair(question,plan) || !validHand(plan,picks)) return fail('BAD_INPUT');
+      question = {text:question};
+      draw = {picks:picks.map(({id,rev}) => ({id,rev}))};
+    } else {
+      if (typeof question !== 'string' || !Object.hasOwn(questions,question)) return fail('BAD_INPUT');
+      draw = {selected:data.selected};
+    }
+    const response = await room(action,{id,question,plan,mode,language,...draw});
     const view = await response.json();
-    if (response.ok) await account('add',{entry:{id,question,plan,mode,until:view.expires+7*86400000}});
+    if (response.ok && !isGuest) await account('add',{entry:{id,question,plan,mode,until:view.expires+7*86400000}});
     return reply(view,response.status);
   }
   if (action === 'poster') {

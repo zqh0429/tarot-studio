@@ -184,6 +184,7 @@ export const ArcanaAI=(()=>{
   const hint=document.createElement('p');hint.className='readingLabel';
   hint.textContent=text('点击牌面，查看单张解读','Select a card for its interpretation');
   body.append(hint,journalCards(r));
+  opts.suggestPair(body,state.session,r,()=>dialog.close());
   const note=document.createElement('p');note.className='notice';
   note.textContent=r.cosmic?t().ai.jointNotice:t().ai.notice;body.append(note);
   const shareButton=button(text('分享牌阵','Share spread'),()=>$('shareSpread').click());

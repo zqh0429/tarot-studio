@@ -5,13 +5,13 @@ import { parseJSON } from '../src/features/tarot/reading-response.js';
 export function pairInput({question,plan,language,a,b}) {
   const zh = language === 'zh';
   const local = s => s.split('|')[zh ? 0 : 1];
-  const [topic,,text] = questions[question];
+  const [topic,,text] = question.text ? [] : questions[question];
   function card({id,rev}) {
     const c = deck[id];
     return {card:c[language], orientation:local(rev ? '逆位|Reversed' : '正位|Upright'), meaning:c[(zh ? 'z' : '')+(rev ? 'rev' : 'up')]};
   }
   return {
-    language:zh ? '中文' : 'English', relationship:local(topics[topic]), question:local(text), spread:local(spreadTitle(plan)),
+    language:zh ? '中文' : 'English', relationship:topic ? local(topics[topic]) : local('未指定|Unspecified'), question:question.text ?? local(text), spread:local(spreadTitle(plan)),
     cards:positions(plan).map((s,i) => ({position:local(s),A:card(a[i]),B:card(b[i])})),
   };
 }

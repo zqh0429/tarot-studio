@@ -179,3 +179,29 @@ test('cancelled, expired and completed invitations have separate lifetimes',asyn
   await get('room:'+id).alarm();
   await b('room',{id},404);
 });
+
+test('solo invitations retain only the shared question and hand, sealed until the guest confirms', async () => {
+  const {client} = platform(), a = await client(), b = await client(), other = await client();
+  const picks = [{id:7,rev:true},{id:18,rev:false},{id:60,rev:true}];
+  const question = '我 和 他 | 还能和好吗？';
+  const data = {question,plan:'three',language:'zh',mode:'private',picks};
+  for (const invalid of [{question:'我的事业发展如何？'},{question:'他威胁我，应该复合吗？'},{question:'我们关系'+'a'.repeat(300)},{plan:'yn'},{mode:'open'},{plan:'triangle'},{picks:picks.slice(1)},{picks:[picks[0],...picks.slice(0,2)]},{picks:[...picks.slice(1),{id:1,rev:null}]}]) {
+    await a('create',{...data,...invalid},400);
+  }
+  const {id} = await a('create',{...data,ai:'private',picks:picks.map(p => ({...p,detail:'private'}))});
+  const preview = await b('room',{id});
+  assert.deepEqual(preview.question,{text:question});
+  assert.deepEqual(Object.keys(preview).sort(),['closed','expires','id','mode','owner','plan','question','results']);
+  assert.deepEqual(preview.results,[]);
+  await b('join',{id,selected:[1,1,2]},400);
+  assert.deepEqual((await a('room',{id})).results,[]);
+  const paired = await b('join',{id,selected:[4,6,9]});
+  assert.deepEqual(paired.results[0].a,picks);
+  assert.deepEqual((await a('room',{id})).results,paired.results);
+  assert.deepEqual((await other('room',{id})).results,[]);
+  await other('join',{id,selected:[1,2,3]},409);
+  const {pairInput} = await import('../server/pair-reading.js');
+  const input = pairInput({...paired,...paired.results[0],language:'zh'});
+  assert.equal(input.question,question);
+  assert.equal(input.cards[0].A.orientation,'逆位');
+});

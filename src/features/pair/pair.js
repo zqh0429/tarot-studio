@@ -1,11 +1,12 @@
 import { $, esc } from '../../core/dom.js';
 import { lang, tr } from '../../core/i18n.js';
-import { questions } from './catalog.js';
+import { recommendSpread } from './solo.js';
 import { mountTables, releaseTables } from './table.js';
-import { button, setup, header, draw, reveal, home } from './views.js';
+import { button, setup, updateQuestion, header, draw, reveal, home } from './views.js';
 import { poster } from './poster.js';
 
-const form = { question: 'needs', plan: 'three', mode: 'private' };
+const form = { question: {text:'',source:'pair'}, plan: 'three', mode: 'private' };
+let manualPlan = false;
 let current, timer, recovery = '', cachedSession = null, warmingSession = null;
 const messages = {
   BAD_CODE: '恢复码无效，请核对。|Invalid recovery code.',
@@ -62,6 +63,7 @@ function render() {
   const body = s.failed ? button('refresh','重试|Retry') + (s.id ? home() : '') : (s.id && (!s.session || !s.room)) ? ''
     : s.room ? roomView(s) : s.drawing ? draw(form,false) : setup(form,fallbackSession,recovery);
   $('pairView').innerHTML = `<div class="panel"><div class="eyebrow">ARCANA · DUET</div><h2>${tr('双人合盘|Paired tarot')}</h2><div ${s.busy && !s.silent ? 'inert' : ''}>${body}</div><div role="status">${esc(tr(s.message || '|'))}</div></div>`;
+  updateQuestion($('pairView'),form,recovery);
   mountTables($('pairView'), s, (s.room || form).plan, resultOf(s));
 }
 function schedule(s) {
@@ -159,13 +161,19 @@ function leave() {
   $('pairView').replaceChildren();
   if (location.hash.startsWith('#pair')) history.replaceState(null,'',location.pathname+location.search);
 }
+$('pairView').oninput = event => {
+  if (event.target.id !== 'pairQuestion') return;
+  form.question.text = event.target.value;
+  if (!form.question.text.trim()) manualPlan = false;
+  if (!manualPlan) form.plan = recommendSpread(form.question.text) || 'three';
+  updateQuestion($('pairView'),form,recovery);
+};
 $('pairView').onchange = event => {
   const {id,value} = event.target;
-  if (id === 'pairTopic' || id === 'pairQuestion') {
-    form.question = id === 'pairTopic' ? Object.keys(questions).find(k => questions[k][0] === value) : value;
-    form.plan = questions[form.question][1];
-  } else if (id === 'pairSpread') form.plan = value;
-  else if (id === 'pairMode') form.mode = value;
+  if (id === 'pairSpread') {
+    manualPlan = true;
+    form.plan = value;
+  } else if (id === 'pairMode') form.mode = value;
   else return;
   render();
 };

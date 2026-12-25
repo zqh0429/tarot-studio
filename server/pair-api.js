@@ -86,7 +86,10 @@ export async function handlePair(request,env,body,complete) {
       question = {text:question};
       draw = {picks:picks.map(({id,rev}) => ({id,rev}))};
     } else {
-      if (typeof question !== 'string' || !Object.hasOwn(questions,question)) return fail('BAD_INPUT');
+      if (typeof question !== 'string' || !Object.hasOwn(questions,question)) {
+        if (!canPair(question?.text,plan)) return fail('BAD_INPUT');
+        question = {text:question.text.trim(),source:'pair'};
+      }
       draw = {selected:data.selected};
     }
     const response = await room(action,{id,question,plan,mode,language,...draw});

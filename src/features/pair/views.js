@@ -1,6 +1,7 @@
 import { esc } from '../../core/dom.js';
 import { tr } from '../../core/i18n.js';
 import { name, cards } from '../tarot/catalog.js';
+import { recommendSpread } from './solo.js';
 import { diagramFor } from '../tarot/controls.js';
 import { questions, topics, spreads, spreadTitle, spreadHint, positions } from './catalog.js';
 
@@ -14,16 +15,35 @@ const privacy = mode => tr(mode === 'private'
   ? '首位确认抽牌的人与你配对，双方都能查看牌面与合读。请私下发送链接。|The first person to confirm completes the pair. Both can see the cards and reading. Send privately.'
   : '最多 20 人分别配对。发起人默认只知道人数，参与者可以单独授权发起人查看。|Up to 20 independent pairs. The host sees only a count unless a guest shares their result.');
 export const home = () => button('home', '返回合盘首页|Paired tarot home');
+function spreadOptions(plan,recommended) {
+  return spreads.map(id => option(id, tr(spreadTitle(id)) + (id === recommended ? tr(' · 推荐| · Suggested') : ''), plan)).join('');
+}
+function preview(plan) {
+  return `${diagramFor(plan)}<span><b>${positions(plan).map(s => tr(s)).join(' · ')}</b>${tr(spreadHint(plan))}</span>`;
+}
+export function updateQuestion(root,form,code) {
+  const input = root.querySelector('#pairQuestion');
+  if (!input) return;
+  const recommended = recommendSpread(form.question.text);
+  const invalid = !!form.question.text.trim() && !recommended;
+  input.setAttribute('aria-invalid',String(invalid));
+  root.querySelector('#pairHint').textContent = recommended
+    ? tr('推荐：|Suggested: ') + tr(spreadTitle(recommended)) + tr('，也可以自己选。|. You can choose another spread.')
+    : invalid ? tr('这个问题暂不适合合盘。试试问两人的关系、合作或好运，例如“我们怎样才能更好地沟通？”|Try a question about your relationship, collaboration or good fortune, e.g. “How can we communicate better?”')
+    : tr('可以问感情、友情、合作或好运。|Ask about relationships, friendship, teamwork or good luck.');
+  root.querySelector('#pairSpread').innerHTML = spreadOptions(form.plan,recommended);
+  root.querySelector('.spreadPreview').innerHTML = preview(form.plan);
+  const start = root.querySelector('[data-action="start"]');
+  if (start) start.disabled = !!code || !recommended;
+}
 export function setup(form, session, code) {
-  const [topic, recommended] = questions[form.question];
-  return `<p>${tr('选一个共同问题，各自抽牌。等两个人都选好，再看牌面有什么呼应。|One question, two independent draws. Reveal both hands only when the pair is complete.')}</p>
-    <div class="pairFields">
-    <label>${tr('合盘主题|Shared theme')}<select id="pairTopic">${Object.entries(topics).map(([id, text]) => option(id,text,topic)).join('')}</select></label>
-    <label>${tr('共同问题|Shared question')}<select id="pairQuestion">${Object.entries(questions).filter(([,q]) => q[0] === topic).map(([id,q]) => option(id,q[2],form.question)).join('')}</select></label></div>
-    <h3>${question(form.question)}</h3>
-    <div class="pairFields"><label>${tr('共同牌阵|Shared spread')}<select id="pairSpread">${spreads.map(id => option(id, tr(spreadTitle(id)) + (id === recommended ? tr(' · 推荐| · Suggested') : ''), form.plan)).join('')}</select></label>
+  return `<p>${tr('写下你们想一起看的问题。打开邀请链接的人能看到原文，请勿填写隐私信息。|Everyone with the link can read the exact question. Avoid private details.')}</p>
+    <label for="pairQuestion">${tr('共同问题|Shared question')}</label>
+    <textarea id="pairQuestion" rows="3" maxlength="300" aria-describedby="pairHint" placeholder="${tr('例如：我们接下来的关系会怎样发展？|How might our relationship develop?')}">${esc(form.question.text)}</textarea>
+    <div id="pairHint" role="status"></div>
+    <div class="pairFields"><label>${tr('共同牌阵|Shared spread')}<select id="pairSpread"></select></label>
     <label>${tr('邀请方式|Invitation')}<select id="pairMode">${['private','open'].map(id => option(id, modeTitle(id), form.mode)).join('')}</select></label></div>
-    <div class="spreadPreview">${diagramFor(form.plan)}<span><b>${positions(form.plan).map(s => tr(s)).join(' · ')}</b>${tr(spreadHint(form.plan))}</span></div>
+    <div class="spreadPreview"></div>
     <p>${privacy(form.mode)}</p>
     ${code ? `<div class="pairNotice"><strong>${tr('请保存恢复码，只展示这一次。换设备登录时使用，不要发给朋友。|Save this recovery code now. It is shown once. Never share it.')}</strong><input readonly value="${code}" aria-label="Recovery code">${button('copyCode','复制恢复码|Copy code')}${button('saved','已保存|Saved',true)}</div>` : ''}
     ${session.warming ? `<p class="fine">${tr('正在连接合盘服务…|Connecting paired service…')}</p>`
@@ -33,7 +53,7 @@ export function setup(form, session, code) {
         ${button('register','注册合盘账号|Register to host',true)}<details><summary>${tr('已有恢复码？|Have a recovery code?')}</summary><input id="pairCode" type="password" autocomplete="off" aria-label="Recovery code">${button('login','登录|Sign in')}</details>`}`;
 }
 export function header(room) {
-  return `<p>${modeTitle(room.mode)} · ${room.question.text ? tr('来自单人抽牌|From a solo draw') : tr(topics[questions[room.question][0]])} · ${tr(spreadTitle(room.plan))}</p><h3>${question(room.question)}</h3>`;
+  return `<p>${modeTitle(room.mode)} · ${room.question.source === 'pair' ? tr('共同问题|Shared question') : room.question.text ? tr('来自单人抽牌|From a solo draw') : tr(topics[questions[room.question][0]])} · ${tr(spreadTitle(room.plan))}</p><h3>${question(room.question)}</h3>`;
 }
 export function draw(form, joining) {
   return `${header(form)}

@@ -48,7 +48,7 @@ function platform() {
   return {client,env,get};
 }
 
-test('pairs require a registered host, allow only presets, validate every draw and preserve the host across devices',async () => {
+test('preset pairs require a registered host, validate every draw and preserve the host across devices',async () => {
   const {client} = platform(), a = await client(), b = await client();
   await a('create',form,403);
   await a('register',{},403,{Origin:'https://other.example.org'});
@@ -222,4 +222,32 @@ test('good fortune works for solo questions without a partner and as a shared th
   const input = pairInput({...room,...room.results[0],language:'zh'});
   assert.equal(input.relationship,'未指定');
   assert.equal(input.question,'我们能给彼此带来什么好运？');
+});
+
+test('free questions use the solo filter and recommend but do not mandate a spread', async () => {
+  const {recommendSpread,canPair} = await import('../src/features/pair/solo.js');
+  for (const [text,plan] of [
+    ['我们接下来的关系会怎样发展？','time'],['我们要不要继续合作？','trade'],
+    ['最近会有什么好运？','one'],['为什么我们越来越疏远？','triangle'],
+    ['我们怎样才能更好地沟通？','three'],['How will our relationship evolve?', 'time'],
+    ['下周面试能过吗？',null],['',null],['我们关系'+'a'.repeat(300),null],
+  ]) {
+    assert.equal(recommendSpread(text),plan);
+    assert.equal(canPair(text,'three'),!!plan);
+  }
+  const {client} = platform(), host = await client(), guest = await client();
+  const text = '我们要不要继续合作？ | <新项目>';
+  const data = {...form,question:{text,source:'solo'},mode:'open'};
+  await host('create',data,403);
+  await host('register');
+  for (const q of ['', '考试能过吗', '我们关系'+'x'.repeat(300), null]) await host('create',{...data,question:{text:q}},400);
+  const {id} = await host('create',data);
+  const room = await guest('room',{id});
+  assert.deepEqual(room.question,{text,source:'pair'});
+  assert.deepEqual((await host('session')).history[0].question,room.question);
+  assert.equal(room.plan,'three');
+  assert.deepEqual(room.results,[]);
+  const result = await guest('join',{id,selected:[2,4,6]});
+  const {pairInput} = await import('../server/pair-reading.js');
+  assert.equal(pairInput({...result,...result.results[0],language:'zh'}).question,text);
 });

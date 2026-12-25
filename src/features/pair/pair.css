@@ -6,6 +6,11 @@
 #pairView p { color: var(--text); line-height: 1.85; margin: 14px 0; }
 #pairView .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 20px 0; }
 #pairView .pairFields, .pairFaces { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; margin: 20px auto; }
+#pairView label[for="pairQuestion"] { display:block; margin-bottom:8px; }
+#pairQuestion { display:block; width:100%; box-sizing:border-box; resize:vertical; font-size:16px; line-height:1.6; }
+#pairHint { margin-top:6px; text-align:left; font-size:14px; line-height:1.6; color:var(--gold); }
+#pairQuestion[aria-invalid="true"] { border-color:currentColor; }
+#pairQuestion[aria-invalid="true"] + #pairHint { color:var(--text); font-weight:600; }
 #pairView label { text-align: left; color: var(--muted); }
 #pairView select, #pairView input { display: block; width: 100%; min-width: 0; margin: 8px 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); font: inherit; }
 #pairView summary { cursor: pointer; margin: 18px auto; color: var(--muted); }

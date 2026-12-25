@@ -96,3 +96,39 @@ test('journal preserves draw order and bilingual readings without storing the of
     Object.assign(state, previous);
   }
 });
+
+test('reshuffle button stands alone in readView and guided tour starts at question live-clickable', async () => {
+  const html = read('index.html');
+  assert.doesNotMatch(html, /\bid="reset"/, '#reset button should be merged into #shuffle');
+  assert.match(html, /\bid="shuffle"/);
+  for (const file of ['src/main.js', 'src/features/tarot/controls.js', 'src/features/tarot/table.js']) {
+    assert.doesNotMatch(read(file), /(?:\$|set)\('reset'/, file);
+  }
+
+  const tourSource = read('src/features/tarot/tour.js');
+  assert.doesNotMatch(tourSource, /\.showModal\s*\(/, 'Tour must not trap page in modal top-layer');
+  assert.match(tourSource, /dialog\.show\s*\(\)/);
+
+  const roseCss = read('src/styles/rose.css');
+  assert.match(roseCss, /#tour\[open\]\s*\{[^}]*pointer-events:\s*none/);
+  assert.match(roseCss, /#tip\s*\{[^}]*pointer-events:\s*auto/);
+
+  const prevMatchMedia = globalThis.matchMedia;
+  globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });
+  try {
+    const { tourSteps } = await import('../src/features/tarot/tour.js');
+    assert.ok(tourSteps[0][0].includes('#question'), 'Step 1 of tour must start with question');
+    for (const [selector, title, body] of tourSteps) {
+      assert.match(title, /^[^|]+\|[^|]+$/, selector);
+      assert.match(body, /^[^|]+\|[^|]+$/, selector);
+      for (const part of selector.split(',')) {
+        if (part.startsWith('#')) {
+          assert.match(html, new RegExp(`\\bid="${part.slice(1)}"`), `Missing ${part} in index.html`);
+        }
+      }
+    }
+  } finally {
+    if (prevMatchMedia === undefined) delete globalThis.matchMedia;
+    else globalThis.matchMedia = prevMatchMedia;
+  }
+});

@@ -113,7 +113,7 @@ export function showSpread(table, plan, picks, animate = false) {
   return () => observer.disconnect();
 }
 
-export function createDrawTable(root, state, { begin, createSession, reveal, openCard, onPick, onShuffle, initialHint, readyHint }) {
+export function createDrawTable(root, state, { begin, createSession, reveal, openCard, onPick, onEmpty, onShuffle, initialHint, readyHint }) {
   const table = root.querySelector('.deck');
   const $ = key => root.querySelector('.' + key);
   const set = (key, value) => { $(key).textContent = value; };
@@ -231,9 +231,18 @@ export function createDrawTable(root, state, { begin, createSession, reveal, ope
     if (!state.session) {
       if (state.plan === 'triangle' && !reveal) return begin();
       createSession();
+      if (state.plan === 'triangle') {
+        state.selected = [...triangleDeal];
+        state.selected.forEach((idx) => onPick?.(idx));
+        focusLeaf(-1);
+        renderDeck();
+        return;
+      }
     }
-    if (state.selected.includes(i)) state.selected = state.selected.filter((n) => n !== i);
-    else if (state.selected.length < state.spread) {
+    if (state.selected.includes(i)) {
+      state.selected = state.selected.filter((n) => n !== i);
+      if (!state.selected.length) onEmpty?.();
+    } else if (state.selected.length < state.spread) {
       state.selected.push(i);
       onPick?.(i);
     }
@@ -398,14 +407,14 @@ export function createDrawTable(root, state, { begin, createSession, reveal, ope
     layoutFan();
     set(
       'drawSub',
-      !state.session
-        ? state.plan === 'triangle' ? tr('轻点牌组，自动抽取三张牌。|Tap the deck to deal three cards.')
-          : state.spread === 1 ? tr('静下心来，感受塔罗牌的能量。|Feel the energy of the cards.')
-          : tr('按顺序点选，抽齐后揭晓。|Pick cards in order, then reveal.')
-        : mixing
-          ? zh
-            ? '正在洗牌…'
-            : 'Shuffling…'
+      mixing
+        ? zh
+          ? '正在洗牌…'
+          : 'Shuffling…'
+        : !state.session
+          ? state.plan === 'triangle' ? tr('轻点牌组，自动抽取三张牌。|Tap the deck to deal three cards.')
+            : state.spread === 1 ? tr('静下心来，感受塔罗牌的能量。|Feel the energy of the cards.')
+            : tr('按顺序点选，抽齐后揭晓。|Pick cards in order, then reveal.')
           : state.revealed
             ? t().revealed
             : matchMedia('(any-pointer: coarse)').matches
@@ -485,7 +494,7 @@ export function createDrawTable(root, state, { begin, createSession, reveal, ope
       await Promise.allSettled(motions);
     }
     if (state.session !== current) return;
-    if (state.plan === 'triangle') state.selected = [...triangleDeal];
+    if (state.session && state.plan === 'triangle') state.selected = [...triangleDeal];
     mixing = false;
     table.classList.remove('mixing');
     renderDeck();

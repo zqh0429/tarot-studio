@@ -45,6 +45,10 @@ const drawTable = createDrawTable($('deck').closest('.tabletop'), state, {
     createSession();
     renderControls();
   },
+  onEmpty() {
+    state.session = null;
+    renderControls();
+  },
   onPick(index) {
     const picked = state.session?.offered?.[index];
     if (picked) prewarmCard(picked.id);
@@ -76,15 +80,8 @@ function createSession() {
 async function begin() {
   if (!cards.length || drawTable.mixing) return;
   if (state.revealed && !state.saved && !confirm(t().resetConfirm)) return;
-  if (state.session) clearRound(state.revealed);
-  createSession();
+  clearRound(true);
   await drawTable.shuffle();
-}
-function reset() {
-  if (state.revealed && !state.saved && !confirm(t().resetConfirm)) return;
-  clearRound();
-  $('intent').scrollIntoView({block:'start'});
-  $('question').focus({preventScroll:true});
 }
 function clearRound(keepJoint = false) {
   clearTimeout(revealTimer);
@@ -145,4 +142,4 @@ function save() {
   } else set('toast', t().saveFail);
 }
 
-export { selectPlan, renderControls, begin, renderDeck, reset, reveal, save, setAICanceller };
+export { selectPlan, renderControls, begin, renderDeck, reveal, save, setAICanceller };

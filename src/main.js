@@ -10,7 +10,6 @@ import {
   renderControls,
   begin,
   renderDeck,
-  reset,
   reveal,
   save,
   setAICanceller,
@@ -157,7 +156,6 @@ function renderLabels() {
     drawTitle: 'drawTitle',
     drawSub: 'drawSub',
     reveal: 'reveal',
-    reset: 'reset',
     step3: 'step3',
     resultsTitle: 'results',
     journalStep: 'journalStep',
@@ -279,7 +277,6 @@ $('reveal').onclick = () => {
   unlockDeferredStyles();
   reveal();
 };
-$('reset').onclick = reset;
 $('save').onclick = save;
 views.forEach((n) => ($(n + 'Nav').onclick = () => navigate(n)));
 renderLabels();

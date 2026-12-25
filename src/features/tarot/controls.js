@@ -49,8 +49,10 @@ function renderControls(selectPlan) {
   Cosmos.tools();
   $('question').disabled = locked;
   $('shuffle').disabled = !cards.length;
+  $('shuffle').title = locked
+    ? tr('重新洗牌并自动解锁更换问题或牌阵|Shuffle again and unlock question & spread')
+    : '';
   set('shuffle', tr('重新洗牌|Shuffle again'));
-  set('reset', tr('更换问题和牌阵|Edit question & spread'));
 }
 function diagramFor(id) {
   const points = plans[id][2],

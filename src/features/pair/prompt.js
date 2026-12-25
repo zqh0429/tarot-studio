@@ -5,6 +5,7 @@ import { canPair, validHand } from './solo.js';
 import { spreadTitle } from './catalog.js';
 
 const invites = new WeakMap();
+const celebrated = new WeakSet();
 export function suggestPair(body, session, {question, plan, picks}, close) {
   if (!canPair(question,plan) || !validHand(plan,picks)) return;
   const panel = document.createElement('section');
@@ -66,12 +67,26 @@ export function suggestPair(body, session, {question, plan, picks}, close) {
   tip.textContent = tr('✦ 这个问题适合双人合盘 · 查看邀请方式 ↓|✦ Try this together · See how ↓');
   tip.onclick = () => { panel.scrollIntoView({block:'center'}); create.focus({preventScroll:true}); };
   body.prepend(tip);
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  for (let i=0;i<12;i++) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || celebrated.has(session)) return;
+  celebrated.add(session);
+  const burst = document.createElement('div');
+  burst.className = 'pairBurst';
+  burst.setAttribute('aria-hidden','true');
+  if (burst.showPopover) burst.popover = 'manual';
+  const title = document.createElement('strong');
+  title.textContent = tr('适合双人合盘|Try a paired reading');
+  burst.append(title);
+  const count = innerWidth < 600 ? 32 : 56;
+  for (let i=0;i<count;i++) {
     const petal = document.createElement('i');
-    petal.style.left = `${3+i*8}%`;
-    petal.style.animationDelay = `${(i*7%12)*65}ms`;
-    petal.onanimationend = () => petal.remove();
-    tip.append(petal);
+    const angle = (i+Math.random())*Math.PI*2/count;
+    const radius = 35+Math.random()*42;
+    petal.style.setProperty('--dx',`${Math.cos(angle)*radius}vw`);
+    petal.style.setProperty('--dy',`${Math.sin(angle)*radius}vh`);
+    petal.style.setProperty('--turn',`${Math.random()*640-320}deg`);
+    burst.append(petal);
   }
+  body.append(burst);
+  burst.showPopover?.();
+  setTimeout(() => burst.remove(),1000);
 }

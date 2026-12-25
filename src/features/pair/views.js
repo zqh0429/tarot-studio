@@ -18,7 +18,7 @@ export function setup(form, session, code) {
   const [topic, recommended] = questions[form.question];
   return `<p>${tr('选一个共同问题，各自抽牌。等两个人都选好，再看牌面有什么呼应。|One question, two independent draws. Reveal both hands only when the pair is complete.')}</p>
     <div class="pairFields">
-    <label>${tr('我们的关系|Relationship')}<select id="pairTopic">${Object.entries(topics).map(([id, text]) => option(id,text,topic)).join('')}</select></label>
+    <label>${tr('合盘主题|Shared theme')}<select id="pairTopic">${Object.entries(topics).map(([id, text]) => option(id,text,topic)).join('')}</select></label>
     <label>${tr('共同问题|Shared question')}<select id="pairQuestion">${Object.entries(questions).filter(([,q]) => q[0] === topic).map(([id,q]) => option(id,q[2],form.question)).join('')}</select></label></div>
     <h3>${question(form.question)}</h3>
     <div class="pairFields"><label>${tr('共同牌阵|Shared spread')}<select id="pairSpread">${spreads.map(id => option(id, tr(spreadTitle(id)) + (id === recommended ? tr(' · 推荐| · Suggested') : ''), form.plan)).join('')}</select></label>

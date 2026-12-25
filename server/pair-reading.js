@@ -11,7 +11,7 @@ export function pairInput({question,plan,language,a,b}) {
     return {card:c[language], orientation:local(rev ? '逆位|Reversed' : '正位|Upright'), meaning:c[(zh ? 'z' : '')+(rev ? 'rev' : 'up')]};
   }
   return {
-    language:zh ? '中文' : 'English', relationship:topic ? local(topics[topic]) : local('未指定|Unspecified'), question:question.text ?? local(text), spread:local(spreadTitle(plan)),
+    language:zh ? '中文' : 'English', relationship:topic && topic !== 'luck' ? local(topics[topic]) : local('未指定|Unspecified'), question:question.text ?? local(text), spread:local(spreadTitle(plan)),
     cards:positions(plan).map((s,i) => ({position:local(s),A:card(a[i]),B:card(b[i])})),
   };
 }

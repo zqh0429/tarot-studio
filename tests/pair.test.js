@@ -205,3 +205,21 @@ test('solo invitations retain only the shared question and hand, sealed until th
   assert.equal(input.question,question);
   assert.equal(input.cards[0].A.orientation,'逆位');
 });
+
+test('good fortune works for solo questions without a partner and as a shared theme', async () => {
+  const {canPair} = await import('../src/features/pair/solo.js');
+  const {pairInput} = await import('../server/pair-reading.js');
+  for (const text of ['最近有什么好事发生？','下周会有好 运吗','会收到好消息吗？','What good things are coming?']) {
+    assert.ok(canPair(text,'one'));
+    assert.equal(canPair(text,'yn'),false);
+  }
+  assert.equal(canPair('受到骚扰后能转运吗？','one'),false);
+  assert.equal(canPair('明天适合去面试吗？','three'),false);
+  const {client} = platform(), host = await client(), guest = await client();
+  await host('register');
+  const {id} = await host('create',{...form,question:'lucky'});
+  const room = await guest('join',{id,selected:form.selected});
+  const input = pairInput({...room,...room.results[0],language:'zh'});
+  assert.equal(input.relationship,'未指定');
+  assert.equal(input.question,'我们能给彼此带来什么好运？');
+});

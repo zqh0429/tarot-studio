@@ -25,9 +25,13 @@
 
 .soloPair,.soloPairTip{border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:16px;background:color-mix(in srgb,var(--gold) 7%,transparent)}
 .soloPairTip{position:relative;display:block;overflow:hidden;width:100%;margin-bottom:14px;color:var(--gold);white-space:normal;min-height:48px}
-.soloPairTip i{position:absolute;pointer-events:none;top:-14px;width:8px;height:13px;border-radius:90% 10% 80% 20%;background:linear-gradient(135deg,#ffdad0,#cb758b);animation:soloPetal 1.6s ease-in forwards}
-.soloPairTip i:nth-child(even){animation-direction:normal;background:var(--gold);width:6px;height:10px}
-@keyframes soloPetal{0%{transform:rotate(40deg)}45%{transform:translate(-12px,30px) rotate(160deg);opacity:.8}100%{transform:translate(10px,86px) rotate(340deg);opacity:0}}
+.pairBurst{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;overflow:hidden;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:radial-gradient(ellipse at center,#57213bec,#60273d91 44%,#28122666);animation:pairFlash 1s both}
+.pairBurst::backdrop{pointer-events:none;background:none}
+.pairBurst strong{z-index:1;color:#fff5dc;font:600 clamp(23px,4vw,46px)/1.3 serif;letter-spacing:.09em;text-shadow:0 2px 9px #451326,0 0 24px #ffc78d}
+.pairBurst i{position:absolute;left:50%;top:50%;width:clamp(12px,1.5vw,23px);aspect-ratio: .64;border-radius:90% 10% 80% 20%;background:linear-gradient(135deg,#fff1e4,#ff92ab 54%,#b53461);box-shadow:0 0 10px #ffb5a788;animation:soloPetal 1s cubic-bezier(.16,.68,.28,1) both}
+.pairBurst i:nth-child(3n){background:linear-gradient(135deg,#fffde2,#ffc367);scale:.7}
+@keyframes pairFlash{0%,100%{opacity:0}12%,70%{opacity:1}}
+@keyframes soloPetal{from{transform:scale(.25)}to{transform:translate(var(--dx),var(--dy)) rotate(var(--turn))}}
 .soloPair{margin:20px 0;padding:16px;line-height:1.65;overflow-wrap:anywhere}
 .soloPair h3{margin:0;color:var(--gold)}
 .soloPair input{box-sizing:border-box;width:100%;margin-bottom:10px}

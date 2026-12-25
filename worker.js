@@ -1,5 +1,6 @@
 import { batchMessages, readingBatches } from './server/reading-batches.js';
-import { parseReading } from './src/features/tarot/reading-response.js';
+import { createScanner, readCompletion, streamEvents } from './server/reading-stream.js';
+import { parseJSON, parseReading, parseRow } from './src/features/tarot/reading-response.js';
 import { handlePair } from './server/pair-api.js';
 import { pairMessages, parsePair } from './server/pair-reading.js';
 export { PairRoom } from './server/pair-room.js';
@@ -57,13 +58,22 @@ async function rejectsJSONMode(response) {
   return /response[_ -]?format|json[_ -]?(?:mode|object)/i.test(detail);
 }
 
-async function complete(data, key, clientSignal, pair = false) {
+async function complete(data, key, clientSignal, pair = false, emit = null) {
   const started = Date.now();
   const controller = new AbortController();
   const { signal } = controller;
   const abort = () => controller.abort();
+  // Live readings stream tokens: abort only when the provider goes quiet, not
+  // because a large spread legitimately needs longer to write.
+  const live = !!emit && !pair;
   let batches = readingBatches(data.cards.length);
-  let timer = setTimeout(abort, batches.length * 100000);
+  let timer = setTimeout(abort, live ? 300000 : batches.length * 100000);
+  let idle;
+  const tick = () => {
+    if (!live) return;
+    clearTimeout(idle);
+    idle = setTimeout(abort, 60000);
+  };
   clientSignal?.addEventListener('abort', abort, { once: true });
   let stage = 'prepare';
   const diagnostic = (code, status, extra = {}) => {
@@ -72,6 +82,7 @@ async function complete(data, key, clientSignal, pair = false) {
   };
   try {
     const payload = { model, max_tokens: 8192, response_format: { type: 'json_object' } };
+    if (live) payload.stream = true;
     let summary;
     const rows = [];
     stage = 'headers';
@@ -84,6 +95,7 @@ async function complete(data, key, clientSignal, pair = false) {
       const batch = batches[index];
       payload.messages = pair ? pairMessages(data) : batchMessages(data, batch, summary);
       stage = 'fetch';
+      tick();
       const response = await fetch(endpoint, {
         method: 'POST', redirect: 'manual', signal, headers, body: JSON.stringify(payload)
       });
@@ -101,19 +113,38 @@ async function complete(data, key, clientSignal, pair = false) {
       }
       stage = 'decode';
       try {
-        const choice = (await response.json())?.choices?.[0];
-        if (choice?.finish_reason === 'length') {
+        const first = index === 0;
+        const scan = live && createScanner({
+          onField(k, v) {
+            if (!first || k === 'card_readings') return;
+            const value = typeof v === 'string' ? v.trim()
+              : Array.isArray(v) ? v.filter(s => typeof s === 'string' && s.trim()).map(s => s.trim()) : null;
+            if (value?.length) emit({ t: 'field', k, v: value });
+          },
+          onItem(j, raw) {
+            const i = batch.start + j;
+            if (i >= batch.end) return;
+            try {
+              emit({ t: 'card', i, v: parseRow(parseJSON(raw), data.cards[i], data) });
+            } catch { /* The final validation decides whether to retry. */ }
+          },
+        });
+        const choice = await readCompletion(response, scan ? delta => scan.push(delta) : null, tick);
+        if (choice.finish === 'length') {
           if (pair || !retryAvailable || batches.length > 1 || data.cards.length < 2) return diagnostic('LENGTH', 502);
           retryAvailable = false;
           batches = readingBatches(data.cards.length, true);
-          clearTimeout(timer);
-          timer = setTimeout(abort, Math.max(0, 200000 - (Date.now() - started)));
+          if (live) emit({ t: 'retry', from: 0 });
+          else {
+            clearTimeout(timer);
+            timer = setTimeout(abort, Math.max(0, 200000 - (Date.now() - started)));
+          }
           continue;
         }
         stage = 'validate';
-        if (pair) return reply(200, parsePair(choice?.message?.content, data));
+        if (pair) return reply(200, parsePair(choice.content, data));
         const cards = data.cards.slice(batch.start, batch.end);
-        const { card_readings, ...overview } = parseReading(choice?.message?.content,
+        const { card_readings, ...overview } = parseReading(choice.content,
           { ...data, cards }, { detailsOnly: index > 0 });
         if (index === 0) summary = overview;
         rows.push(...card_readings);
@@ -123,6 +154,7 @@ async function complete(data, key, clientSignal, pair = false) {
         if (!['INVALID_RESPONSE', 'EMPTY_RESPONSE', 'INVALID_JSON', 'INVALID_SCHEMA'].includes(code)) throw error;
         if (!retryAvailable) return diagnostic(code, 502);
         retryAvailable = false;
+        if (live) emit({ t: 'retry', from: batch.start });
       }
     }
     return reply(200, { content: JSON.stringify({ ...summary, card_readings: rows }) });
@@ -138,6 +170,7 @@ async function complete(data, key, clientSignal, pair = false) {
     return diagnostic(signal?.aborted ? 'TIMEOUT' : stage === 'prepare' ? 'PREPARE_FAILED' : stage === 'decode' ? 'INVALID_RESPONSE' : 'UPSTREAM_NETWORK', signal?.aborted ? 504 : 502, { exceptionType: name, reason });
   } finally {
     clearTimeout(timer);
+    clearTimeout(idle);
     clientSignal?.removeEventListener('abort', abort);
   }
 }
@@ -160,6 +193,10 @@ export default {
     if (access && request.headers.get('X-Reading-Code') !== access) return fail(403, 'ACCESS_REQUIRED');
     const data = await readInput(request).catch(() => null);
     if (!valid(data)) return fail(400, 'BAD_INPUT');
+    // Clients that accept NDJSON get each section as soon as it is written.
+    if (request.headers.get('Accept')?.includes('application/x-ndjson')) {
+      return streamEvents(emit => complete(data, key, request.signal, false, emit));
+    }
     return complete(data, key, request.signal);
   }
 };

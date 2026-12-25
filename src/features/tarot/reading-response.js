@@ -49,23 +49,26 @@ function required(source, keys) {
   return result;
 }
 
+// Validate one card row against the drawn card. Shared by full parsing and live streaming.
+export function parseRow(row, { position, card, orientation }, data) {
+  const joint = data.route === 'tarot_and_natal_chart';
+  const name = text(row?.card);
+  const sameCard = name === card || (data.language === '中文' && name === card + '牌');
+  if (!sameCard || text(row.position) !== position || text(row.orientation) !== orientation) {
+    throw Error('INVALID_SCHEMA');
+  }
+  const detail = required(row, joint ? ['interpretation'] : ['meaning', 'signal', 'interpretation']);
+  if (joint) detail.reflection = text(row.reflection);
+  else detail.headline = text(row.headline);
+  return { position, card, orientation, ...detail };
+}
+
 export function parseReading(content, data, { detailsOnly = false } = {}) {
   const result = parseJSON(content);
   const joint = data.route === 'tarot_and_natal_chart';
   const rows = result?.card_readings;
   if (!Array.isArray(rows) || rows.length !== data.cards.length) throw Error('INVALID_SCHEMA');
-  const card_readings = data.cards.map(({ position, card, orientation }, i) => {
-    const row = rows[i];
-    const name = text(row?.card);
-    const sameCard = name === card || (data.language === '中文' && name === card + '牌');
-    if (!sameCard || text(row.position) !== position || text(row.orientation) !== orientation) {
-      throw Error('INVALID_SCHEMA');
-    }
-    const detail = required(row, joint ? ['interpretation'] : ['meaning', 'signal', 'interpretation']);
-    if (joint) detail.reflection = text(row.reflection);
-    else detail.headline = text(row.headline);
-    return { position, card, orientation, ...detail };
-  });
+  const card_readings = data.cards.map((expected, i) => parseRow(rows[i], expected, data));
   if (detailsOnly) return { card_readings };
   if (joint) {
     return {

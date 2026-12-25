@@ -281,3 +281,81 @@ test('hide upstream errors and pass static requests through', async t => {
   const homepage = await worker.fetch(new Request(origin), { ASSETS: { fetch: () => new Response('ok') } });
   assert.equal(await homepage.text(), 'ok');
 });
+
+function sse(content, size = 7, finish_reason = 'stop') {
+  const encoder = new TextEncoder();
+  const frames = [];
+  for (let i = 0; i < content.length; i += size) {
+    frames.push(`data: ${JSON.stringify({ choices: [{ delta: { content: content.slice(i, i + size) } }] })}\n\n`);
+  }
+  frames.push(`data: ${JSON.stringify({ choices: [{ delta: {}, finish_reason }] })}\n\ndata: [DONE]\n\n`);
+  // Split frames at awkward byte boundaries, like a real network would.
+  const bytes = encoder.encode(frames.join(''));
+  return new Response(new ReadableStream({
+    start(controller) {
+      for (let i = 0; i < bytes.length; i += 13) controller.enqueue(bytes.slice(i, i + 13));
+      controller.close();
+    }
+  }), { headers: { 'Content-Type': 'text/event-stream' } });
+}
+async function events(res) {
+  assert.match(res.headers.get('content-type'), /application\/x-ndjson/);
+  return (await res.text()).split('\n').filter(Boolean).map(line => JSON.parse(line));
+}
+const streamPost = (data = input, overrides = {}) => post(data, overrides, { Accept: 'application/x-ndjson' });
+
+test('scanner emits finished fields and cards from arbitrary chunks, tolerating raw newlines and escapes', async () => {
+  const { createScanner } = await import('../server/reading-stream.js');
+  const body = '```json\n{"conclusion":"引用 \\"{月亮}\\"","overview":"第一行\n第二行","insights":["核实","观察"],' +
+    '"card_readings":[{"position":"a","card":"b","orientation":"c","interpretation":"}]"},{"position":"d"}],"advice":"问清楚","n":3}\n```';
+  for (const size of [1, 2, 5, 17, body.length]) {
+    const fields = {}, rows = [];
+    const scan = createScanner({ onField: (k, v) => (fields[k] = v), onItem: (i, raw) => rows.push([i, JSON.parse(raw)]) });
+    for (let i = 0; i < body.length; i += size) scan.push(body.slice(i, i + size));
+    assert.deepEqual(Object.keys(fields), ['conclusion', 'overview', 'insights', 'card_readings', 'advice', 'n']);
+    assert.equal(fields.conclusion, '引用 "{月亮}"');
+    assert.equal(fields.overview, '第一行\n第二行');
+    assert.deepEqual(fields.insights, ['核实', '观察']);
+    assert.equal(fields.n, 3);
+    assert.deepEqual(rows.map(([i, row]) => [i, row.position]), [[0, 'a'], [1, 'd']]);
+    assert.equal(rows[0][1].interpretation, '}]');
+  }
+});
+
+test('streaming readings send each section as soon as it is written, then the validated reading', async t => {
+  const data = spreadInput('three');
+  const { card_readings: [row], ...summary } = tarot;
+  const full = { ...summary, card_readings: data.cards.map(card => ({ ...row, ...card })) };
+  const spy = t.mock.method(globalThis, 'fetch', async () => sse(JSON.stringify(full)));
+  const list = await events(await streamPost(data));
+  assert.equal(JSON.parse(spy.mock.calls[0].arguments[1].body).stream, true);
+  assert.equal(list[0].t, 'start');
+  const kinds = list.filter(e => e.t !== 'ping').map(e => e.t === 'field' ? e.k : e.t === 'card' ? 'card' + e.i : e.t);
+  assert.deepEqual(kinds, ['start', 'conclusion', 'overview', 'insights', 'advice', 'follow_up', 'card0', 'card1', 'card2', 'done']);
+  assert.deepEqual(list.find(e => e.k === 'insights').v, tarot.insights);
+  assert.deepEqual(list.filter(e => e.t === 'card').map(e => e.v.card), data.cards.map(c => c.card));
+  assert.deepEqual(parseReading(list.at(-1).content, data), full);
+});
+
+test('streamed large spreads announce a retried batch and report errors without leaking upstream text', async t => {
+  t.mock.method(console, 'error', () => {});
+  const data = spreadInput('repair');
+  let calls = 0;
+  t.mock.method(globalThis, 'fetch', async (_, opts) => {
+    const request = JSON.parse(JSON.parse(opts.body).messages[1].content);
+    if (++calls === 2) return sse('{"card_readings":[{"private":"broken"');
+    const done = await segmentResponse(request).json();
+    return sse(done.choices[0].message.content, 23);
+  });
+  const list = await events(await streamPost(data));
+  assert.equal(calls, 3);
+  assert.deepEqual(list.filter(e => e.t === 'retry'), [{ t: 'retry', from: 6 }]);
+  const cardsSeen = [...new Set(list.filter(e => e.t === 'card').map(e => e.i))];
+  assert.deepEqual(cardsSeen, data.cards.map((_, i) => i));
+  assert.equal(parseReading(list.at(-1).content, data).card_readings.length, 13);
+
+  t.mock.method(globalThis, 'fetch', async () => new Response('private', { status: 401 }));
+  const failed = await events(await streamPost());
+  assert.deepEqual(failed.at(-1), { t: 'error', code: 'AUTH' });
+  assert.doesNotMatch(JSON.stringify(failed), /private/);
+});

@@ -163,3 +163,38 @@ body:has(#spreadNotes[open], #readingDialog[open]) { overflow: hidden; }
 
 #readingActions .reportPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:1 1 285px}
 #readingActions .reportPair button{padding-inline:5px;min-width:0}
+
+/* Card-by-card section shared by streamed and finished readings. */
+.readingCards{margin:4px 0 6px}
+.readingCards>h3{color:var(--gold)}
+.readingCards ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:12px}
+.readingCards li{padding:12px 16px;border-left:2px solid var(--gold);border-radius:2px 12px 12px 2px;background:color-mix(in srgb,var(--panel) 72%,transparent)}
+.readingCards .readingPosition{margin:0}
+.readingCards h4{margin:4px 0 0;font:650 1.02rem/1.55 var(--serif);color:var(--text)}
+.readingCards h4:empty{display:none}
+.readingCards li p{margin:6px 0 0}
+.readingCards li p.fine{color:var(--muted);font-size:.92rem}
+.readingCards li p:empty{display:none}
+
+/* Streaming: unfinished slots shimmer like wet ink, finished ones fade in. */
+.streamStatus{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;margin:0 auto 8px;max-width:46rem;padding:9px 16px;border-radius:999px;border:1px solid #e4bd8745;background:color-mix(in srgb,var(--panel) 92%,transparent);color:var(--gold);font:.92rem/1.45 var(--serif);backdrop-filter:blur(6px)}
+.streamStatus i{flex:none;width:15px;height:15px;border-radius:50%;box-shadow:inset -4px -2px 0 0 var(--gold);animation:streamMoon 2.6s linear infinite}
+.live [data-k]:empty,.live .inkPending [data-f]:empty{display:block}
+.live .readingInsights ul:empty{flex:1;min-width:9em}
+.live [data-k]:empty::before,.live .inkPending [data-f]:empty::before{
+  content:"";display:block;height:.82em;margin:.5em 0;border-radius:6px;width:min(100%,92%);
+  background:linear-gradient(90deg,#d5b37822 0 35%,#d5b37866 50%,#d5b37822 65% 100%) 100% 0/300% 100%;
+  animation:inkShimmer 1.6s linear infinite
+}
+.live .inkPending h4[data-f]:empty::before{width:55%}
+.live strong[data-k]:empty::before{height:1.05em;width:70%}
+.live.halted [data-k]:empty::before,.live.halted .inkPending [data-f]:empty::before{animation:none;opacity:.35}
+.inkIn{animation:inkIn .65s cubic-bezier(.22,1,.36,1) both}
+.streamError{max-width:46rem;margin:0 auto 12px;padding:12px 16px;border-radius:12px;border:1px solid #d9888870;background:#d988881a;text-align:left}
+.streamError p{margin:4px 0 0;color:var(--muted)}
+@keyframes inkShimmer{to{background-position:-200% 0}}
+@keyframes inkIn{from{opacity:0;transform:translateY(6px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@keyframes streamMoon{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){
+  .inkIn,.streamStatus i,.live [data-k]:empty::before,.live .inkPending [data-f]:empty::before{animation:none}
+}

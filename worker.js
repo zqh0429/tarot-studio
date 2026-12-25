@@ -20,8 +20,8 @@ function valid(data) {
   const fields = ['route', 'language', 'topic', 'question', 'spread', 'cards'];
   if (route === 'tarot_and_natal_chart') {
     fields.push('local_summary', 'natal_chart');
-    const allowed = ['placements', 'time_known'];
-    if (chart?.time_known === true) allowed.push('houses', 'aspects');
+    const allowed = ['placements', 'time_known', 'focus', 'element_balance', 'card_astro_links'];
+    if (chart?.time_known === true) allowed.push('houses', 'aspects', 'active_transit');
     if (!object(data.local_summary) || typeof chart?.time_known !== 'boolean' ||
         !Array.isArray(chart.placements) || Object.keys(chart).some(k => !allowed.includes(k))) return false;
   } else if (route !== 'tarot_only') return false;
@@ -58,6 +58,16 @@ async function rejectsJSONMode(response) {
   return /response[_ -]?format|json[_ -]?(?:mode|object)/i.test(detail);
 }
 
+class UpstreamError extends Error {
+  constructor(code, status, stage, extra = {}) {
+    super(code);
+    this.code = code;
+    this.status = status;
+    this.stage = stage;
+    this.extra = extra;
+  }
+}
+
 async function complete(data, key, clientSignal, pair = false, emit = null) {
   const started = Date.now();
   const controller = new AbortController();
@@ -66,9 +76,17 @@ async function complete(data, key, clientSignal, pair = false, emit = null) {
   // Live readings stream tokens: abort only when the provider goes quiet, not
   // because a large spread legitimately needs longer to write.
   const live = !!emit && !pair;
-  let batches = readingBatches(data.cards.length);
+  const joint = data.route === 'tarot_and_natal_chart';
+  let batches = pair ? [{ start: 0, end: data.cards.length }] : readingBatches(data.cards.length);
   let timer = setTimeout(abort, live ? 300000 : batches.length * 100000);
   let idle;
+  let restPromise = null;
+  let restController = null;
+  const abortRest = () => {
+    restController?.abort();
+    restController = null;
+    restPromise = null;
+  };
   const tick = () => {
     if (!live) return;
     clearTimeout(idle);
@@ -76,24 +94,104 @@ async function complete(data, key, clientSignal, pair = false, emit = null) {
   };
   clientSignal?.addEventListener('abort', abort, { once: true });
   let stage = 'prepare';
-  const diagnostic = (code, status, extra = {}) => {
-    console.error(JSON.stringify({ event: 'reading_upstream_error', code, stage, endpoint, model, elapsedMs: Date.now() - started, ...extra }));
+  const diagnostic = (code, status, extra = {}, overrideStage = stage) => {
+    console.error(JSON.stringify({ event: 'reading_upstream_error', code, stage: overrideStage, endpoint, model, elapsedMs: Date.now() - started, ...extra }));
     return fail(status, code);
   };
   try {
-    const payload = { model, max_tokens: 8192, response_format: { type: 'json_object' } };
-    if (live) payload.stream = true;
-    let summary;
-    const rows = [];
+    let useJSONMode = true;
     stage = 'headers';
     if (!/^[\x21-\x7e]+$/.test(key)) return diagnostic('INVALID_KEY_FORMAT', 503);
     const headers = new Headers({ 'Content-Type': 'application/json', Authorization: 'Bearer ' + key });
-    // Every batch shares one extra attempt; never repeat an accepted batch.
+
+    // Run a single continuation batch (index > 0), with its own retry budget so one
+    // malformed slice never wastes completed batches.
+    async function runContinuation(batch, summaryForBatch, allowRetry, batchSignal) {
+      let localRetry = allowRetry;
+      for (;;) {
+        if (clientSignal?.aborted || signal.aborted || batchSignal?.aborted) {
+          throw new UpstreamError('TIMEOUT', 504, 'fetch');
+        }
+        const payload = {
+          model,
+          max_tokens: 8192,
+          ...(useJSONMode ? { response_format: { type: 'json_object' } } : {}),
+          ...(live ? { stream: true } : {}),
+          messages: batchMessages(data, batch, summaryForBatch),
+        };
+        tick();
+        const response = await fetch(endpoint, {
+          method: 'POST', redirect: 'manual', signal: batchSignal || signal, headers, body: JSON.stringify(payload)
+        });
+        if (response.status >= 300 && response.status < 400) {
+          throw new UpstreamError('UPSTREAM_REDIRECT', 502, 'fetch', { upstreamStatus: response.status });
+        }
+        if (!response.ok) {
+          if (localRetry && useJSONMode && await rejectsJSONMode(response)) {
+            localRetry = false;
+            useJSONMode = false;
+            continue;
+          }
+          const code = { 401: 'AUTH', 403: 'DENIED', 404: 'MODEL', 429: 'RATE' }[response.status];
+          throw new UpstreamError(code || 'UPSTREAM_HTTP', response.status === 429 ? 429 : 502, 'fetch', { upstreamStatus: response.status });
+        }
+        try {
+          const scan = live && createScanner({
+            onItem(j, raw) {
+              if (batchSignal?.aborted) return;
+              const i = batch.start + j;
+              if (i >= batch.end) return;
+              try {
+                emit({ t: 'card', i, v: parseRow(parseJSON(raw), data.cards[i], data) });
+              } catch { /* Final validation decides whether to retry. */ }
+            },
+          });
+          const choice = await readCompletion(response, scan ? delta => scan.push(delta) : null, tick);
+          if (choice.finish === 'length') {
+            throw new UpstreamError('LENGTH', 502, 'decode');
+          }
+          const cards = data.cards.slice(batch.start, batch.end);
+          const { card_readings } = parseReading(choice.content, { ...data, cards }, { detailsOnly: true });
+          return card_readings;
+        } catch (error) {
+          if (error instanceof UpstreamError) throw error;
+          const code = error instanceof SyntaxError ? 'INVALID_RESPONSE' : error.message;
+          if (!['INVALID_RESPONSE', 'EMPTY_RESPONSE', 'INVALID_JSON', 'INVALID_SCHEMA'].includes(code)) throw error;
+          if (!localRetry) throw new UpstreamError(code, 502, 'validate');
+          localRetry = false;
+          if (live && !batchSignal?.aborted) emit({ t: 'retry', from: batch.start, to: batch.end });
+        }
+      }
+    }
+
+    // Batch 0 shares one extra attempt for format/JSON/schema/truncation recovery.
     let retryAvailable = true;
-    for (let index = 0; index < batches.length;) {
+    let summary = null;
+    let firstRows = null;
+
+    const launchRest = (summaryObj, allowRetry) => {
+      if (batches.length <= 1 || restPromise) return;
+      restController = new AbortController();
+      const onParentAbort = () => restController?.abort();
+      signal.addEventListener('abort', onParentAbort, { once: true });
+      const childSignal = restController.signal;
+      restPromise = Promise.all(
+        batches.slice(1).map(batch => runContinuation(batch, summaryObj, allowRetry, childSignal))
+      );
+      // Prevent unhandled rejection if Batch 0 itself fails before awaiting restPromise.
+      restPromise.catch(() => {});
+    };
+
+    for (;;) {
       if (clientSignal?.aborted || signal.aborted) return fail(504, 'TIMEOUT');
-      const batch = batches[index];
-      payload.messages = pair ? pairMessages(data) : batchMessages(data, batch, summary);
+      const batch = batches[0];
+      const payload = {
+        model,
+        max_tokens: 8192,
+        ...(useJSONMode ? { response_format: { type: 'json_object' } } : {}),
+        ...(live ? { stream: true } : {}),
+        messages: pair ? pairMessages(data) : batchMessages(data, batch, undefined),
+      };
       stage = 'fetch';
       tick();
       const response = await fetch(endpoint, {
@@ -103,9 +201,9 @@ async function complete(data, key, clientSignal, pair = false, emit = null) {
         return diagnostic('UPSTREAM_REDIRECT', 502, { upstreamStatus: response.status });
       }
       if (!response.ok) {
-        if (retryAvailable && await rejectsJSONMode(response)) {
+        if (retryAvailable && useJSONMode && await rejectsJSONMode(response)) {
           retryAvailable = false;
-          delete payload.response_format;
+          useJSONMode = false;
           continue;
         }
         const code = { 401: 'AUTH', 403: 'DENIED', 404: 'MODEL', 429: 'RATE' }[response.status];
@@ -113,24 +211,46 @@ async function complete(data, key, clientSignal, pair = false, emit = null) {
       }
       stage = 'decode';
       try {
-        const first = index === 0;
+        const liveSummary = {};
         const scan = live && createScanner({
+          onDelta(k, v) {
+            if (v) emit({ t: 'delta', k, v });
+          },
           onField(k, v) {
-            if (!first || k === 'card_readings') return;
+            if (k === 'card_readings') return;
             const value = typeof v === 'string' ? v.trim()
               : Array.isArray(v) ? v.filter(s => typeof s === 'string' && s.trim()).map(s => s.trim()) : null;
-            if (value?.length) emit({ t: 'field', k, v: value });
+            if (value?.length) {
+              liveSummary[k] = value;
+              emit({ t: 'field', k, v: value });
+            }
+          },
+          onCardsStart() {
+            // Once all top-level summary fields have streamed out, immediately fire
+            // remaining batches in parallel so all card chunks write concurrently!
+            if (batches.length > 1 && liveSummary.conclusion && liveSummary.overview &&
+                liveSummary.advice && (!joint || liveSummary.astro_lens)) {
+              launchRest({
+                conclusion: liveSummary.conclusion,
+                overview: liveSummary.overview,
+                ...(joint ? { astro_lens: liveSummary.astro_lens } : {}),
+                insights: liveSummary.insights || [],
+                advice: liveSummary.advice,
+                follow_up: liveSummary.follow_up || '',
+              }, retryAvailable);
+            }
           },
           onItem(j, raw) {
             const i = batch.start + j;
             if (i >= batch.end) return;
             try {
               emit({ t: 'card', i, v: parseRow(parseJSON(raw), data.cards[i], data) });
-            } catch { /* The final validation decides whether to retry. */ }
+            } catch { /* Final validation decides whether to retry. */ }
           },
         });
         const choice = await readCompletion(response, scan ? delta => scan.push(delta) : null, tick);
         if (choice.finish === 'length') {
+          abortRest();
           if (pair || !retryAvailable || batches.length > 1 || data.cards.length < 2) return diagnostic('LENGTH', 502);
           retryAvailable = false;
           batches = readingBatches(data.cards.length, true);
@@ -144,21 +264,32 @@ async function complete(data, key, clientSignal, pair = false, emit = null) {
         stage = 'validate';
         if (pair) return reply(200, parsePair(choice.content, data));
         const cards = data.cards.slice(batch.start, batch.end);
-        const { card_readings, ...overview } = parseReading(choice.content,
-          { ...data, cards }, { detailsOnly: index > 0 });
-        if (index === 0) summary = overview;
-        rows.push(...card_readings);
-        index++;
+        const { card_readings, ...overview } = parseReading(choice.content, { ...data, cards });
+        summary = overview;
+        firstRows = card_readings;
+        break;
       } catch (error) {
+        abortRest();
         const code = error instanceof SyntaxError ? 'INVALID_RESPONSE' : error.message;
         if (!['INVALID_RESPONSE', 'EMPTY_RESPONSE', 'INVALID_JSON', 'INVALID_SCHEMA'].includes(code)) throw error;
         if (!retryAvailable) return diagnostic(code, 502);
         retryAvailable = false;
-        if (live) emit({ t: 'retry', from: batch.start });
+        if (live) emit({ t: 'retry', from: 0 });
       }
+    }
+
+    const rows = [...firstRows];
+    if (batches.length > 1) {
+      stage = 'fetch';
+      if (!restPromise) launchRest(summary, retryAvailable);
+      const restGroups = await restPromise;
+      for (const group of restGroups) rows.push(...group);
     }
     return reply(200, { content: JSON.stringify({ ...summary, card_readings: rows }) });
   } catch (error) {
+    if (error instanceof UpstreamError) {
+      return diagnostic(error.code, error.status, error.extra, error.stage);
+    }
     const name = ['TypeError', 'SyntaxError', 'AbortError', 'ReferenceError', 'RangeError'].includes(error?.name) ? error.name : 'Error';
     const message = String(error?.message || '');
     const reason = /header|byte.?string|latin.?1/i.test(message) ? 'HEADER_INVALID' :
@@ -169,6 +300,7 @@ async function complete(data, key, clientSignal, pair = false, emit = null) {
       /connect|network|fetch/i.test(message) ? 'CONNECTION' : 'UNKNOWN';
     return diagnostic(signal?.aborted ? 'TIMEOUT' : stage === 'prepare' ? 'PREPARE_FAILED' : stage === 'decode' ? 'INVALID_RESPONSE' : 'UPSTREAM_NETWORK', signal?.aborted ? 504 : 502, { exceptionType: name, reason });
   } finally {
+    abortRest();
     clearTimeout(timer);
     clearTimeout(idle);
     clientSignal?.removeEventListener('abort', abort);

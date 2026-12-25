@@ -74,6 +74,7 @@ function openCard(reading, index, trigger) {
       [labels.meaning, row.meaning],
       [labels.signal, row.signal],
       [labels.context, row.interpretation],
+      [tr('☽ 星盘呼应|☽ Astrological echo'), row.astro_note],
       [labels.reflection, row.reflection],
     ];
     const reference = local

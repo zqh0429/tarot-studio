@@ -23,9 +23,20 @@ const tarot = {
   card_readings: [{ ...input.cards[0], headline: '留意细节', meaning: '不确定', signal: '月光', interpretation: '先确认安排。' }],
 };
 const joint = {
-  title: 'Reading', overview: 'Overview', synthesis: 'Synthesis', action: 'Check the time.',
-  disclaimer: 'Reflection only.', reflection_questions: ['What can I check?'],
-  card_readings: [{ ...input.cards[0], interpretation: 'Ask first.', reflection: 'Look for details.' }],
+  conclusion: '先稳住节奏再回应',
+  overview: '月亮与本命盘提示你正在权衡安全感与沟通时机。',
+  astro_lens: '本命月亮落在巨蟹座与牌阵水元素共振，你更容易在信息不明时先收紧防线。',
+  insights: ['先核实事实', '给情绪留缓冲'],
+  advice: '先问清一个具体时间点，再决定下一步。',
+  follow_up: '我该怎么开口问才不显得焦虑？',
+  card_readings: [{
+    ...input.cards[0],
+    headline: '留意细节',
+    meaning: '不确定',
+    signal: '月光',
+    interpretation: '先确认安排。',
+    astro_note: '月亮牌与本命月亮形成行星对应，放大了直觉敏感度。',
+  }],
 };
 function completion(content = JSON.stringify(tarot), finish_reason = 'stop') {
   return Response.json({ choices: [{ finish_reason, message: { content } }] });
@@ -52,7 +63,8 @@ test('reject invalid, unauthorized and excessive requests before inference', asy
   assert.equal((await post(input, { READING_ACCESS_CODE: 'private' })).status, 403);
   assert.equal((await post(input, { READING_LIMIT: { limit: async () => ({ success: false }) } })).status, 429);
   for (const bad of [{ cards: [] }, { messages: [] }, { question: 'x'.repeat(98305) },
-    { route: 'tarot_and_natal_chart', natal_chart: { time_known: false, placements: [], houses: [] }, local_summary: {} }]) {
+    { route: 'tarot_and_natal_chart', natal_chart: { time_known: false, placements: [], houses: [] }, local_summary: {} },
+    { route: 'tarot_and_natal_chart', natal_chart: { time_known: false, placements: [], active_transit: {} }, local_summary: {} }]) {
     assert.equal((await post({ ...input, ...bad })).status, 400);
   }
   assert.equal(spy.mock.callCount(), 0);
@@ -102,10 +114,12 @@ test('normalize presentation fields without trusting extra model fields or chang
   const sparse = parseReading(JSON.stringify({ ...tarot, insights: null, follow_up: null }), input);
   assert.deepEqual(sparse.insights, []);
   assert.equal(sparse.follow_up, '');
-  const chart = parseReading(JSON.stringify({ ...joint, reflection_questions: null, disclaimer: null }),
+  const chart = parseReading(JSON.stringify({ ...joint, insights: null, follow_up: null,
+    card_readings: [{ ...joint.card_readings[0], astro_note: null }] }),
     { ...input, route: 'tarot_and_natal_chart' });
-  assert.deepEqual(chart.reflection_questions, []);
-  assert.equal(chart.disclaimer, '');
+  assert.deepEqual(chart.insights, []);
+  assert.equal(chart.follow_up, '');
+  assert.equal(chart.card_readings[0].astro_note, '');
 });
 
 test('reject wrong position, card, orientation, count, ordering and missing core text', () => {
@@ -196,7 +210,7 @@ function segmentResponse(data) {
   }));
 }
 
-test('each spread is covered in order in one or two calls, with the full context on both routes', async t => {
+test('each spread is covered in order across balanced batches, with full context on both routes', async t => {
   const calls = [];
   t.mock.method(globalThis, 'fetch', async (_, opts) => {
     const data = JSON.parse(JSON.parse(opts.body).messages[1].content);
@@ -214,9 +228,9 @@ test('each spread is covered in order in one or two calls, with the full context
       assert.equal(reading.overview, (chart ? joint : tarot).overview);
       for (const { segment, ...context } of calls) assert.deepEqual(context, data);
       const ranges = calls.map(({ segment }) => segment ? [segment.from, segment.to] : null);
-      if (id === 'repair') assert.deepEqual(ranges, [[1, 6], [7, 13]]);
+      if (id === 'repair') assert.deepEqual(ranges, [[1, 3], [4, 8], [9, 13]]);
       else if (id === 'reunion') assert.deepEqual(ranges, [[1, 4], [5, 10]]);
-      else if (data.cards.length <= 8) assert.deepEqual(ranges, [null]);
+      else if (data.cards.length <= 5) assert.deepEqual(ranges, [null]);
       else assert.equal(ranges.length, 2);
     }
   }
@@ -224,7 +238,7 @@ test('each spread is covered in order in one or two calls, with the full context
 
 test('retry only the failed batch and never return a partial reading', async t => {
   t.mock.method(console, 'error', () => {});
-  const data = spreadInput('repair');
+  const data = spreadInput('reunion');
   for (const scenario of ['recover', 'wrong cards', 'format fallback', 'length']) {
     const calls = [];
     const spy = t.mock.method(globalThis, 'fetch', async (_, opts) => {
@@ -237,7 +251,7 @@ test('retry only the failed batch and never return a partial reading', async t =
       }
       if (request.segment.from !== 1) {
         if (scenario === 'recover' && calls.length === 2) return completion('bad');
-        if (scenario === 'wrong cards') request.cards[6].card = 'wrong';
+        if (scenario === 'wrong cards') request.cards[4].card = 'wrong';
         if (scenario === 'length') return completion('incomplete', 'length');
       }
       return segmentResponse(request);
@@ -248,9 +262,9 @@ test('retry only the failed batch and never return a partial reading', async t =
       assert.deepEqual(await res.json(), { error: scenario === 'length' ? 'LENGTH' : 'INVALID_SCHEMA' });
     } else {
       assert.equal(res.status, 200);
-      assert.equal(parseReading((await res.json()).content, data).card_readings.length, 13);
+      assert.equal(parseReading((await res.json()).content, data).card_readings.length, 10);
     }
-    assert.deepEqual(calls, scenario === 'format fallback' ? [1, 1, 7] : scenario === 'length' ? [1, 7] : [1, 7, 7]);
+    assert.deepEqual(calls, scenario === 'format fallback' ? [1, 1, 5] : scenario === 'length' ? [1, 5] : [1, 5, 5]);
     spy.mock.restore();
   }
 });
@@ -258,7 +272,7 @@ test('retry only the failed batch and never return a partial reading', async t =
 test('split once after an explicit truncation on a smaller spread and do not retry again', async t => {
   t.mock.method(console, 'error', () => {});
   for (const failLast of [false, true]) {
-    const data = spreadInput('voice');
+    const data = spreadInput('after');
     const calls = [];
     const spy = t.mock.method(globalThis, 'fetch', async (_, opts) => {
       const request = JSON.parse(JSON.parse(opts.body).messages[1].content);
@@ -268,9 +282,9 @@ test('split once after an explicit truncation on a smaller spread and do not ret
       return segmentResponse(request);
     });
     const res = await post(data);
-    assert.deepEqual(calls, [undefined, 1, 4]);
+    assert.deepEqual(calls, [undefined, 1, 3]);
     if (failLast) assert.deepEqual(await res.json(), { error: 'INVALID_JSON' });
-    else assert.equal(parseReading((await res.json()).content, data).card_readings.length, 8);
+    else assert.equal(parseReading((await res.json()).content, data).card_readings.length, 5);
     spy.mock.restore();
   }
 });
@@ -322,35 +336,41 @@ test('scanner emits finished fields and cards from arbitrary chunks, tolerating 
   }
 });
 
-test('streaming readings send each section as soon as it is written, then the validated reading', async t => {
-  const data = spreadInput('three');
-  const { card_readings: [row], ...summary } = tarot;
+test('streaming readings emit live deltas and finished sections in order, including astro_lens', async t => {
+  const data = spreadInput('three', true);
+  const { card_readings: [row], ...summary } = joint;
   const full = { ...summary, card_readings: data.cards.map(card => ({ ...row, ...card })) };
   const spy = t.mock.method(globalThis, 'fetch', async () => sse(JSON.stringify(full)));
   const list = await events(await streamPost(data));
   assert.equal(JSON.parse(spy.mock.calls[0].arguments[1].body).stream, true);
   assert.equal(list[0].t, 'start');
-  const kinds = list.filter(e => e.t !== 'ping').map(e => e.t === 'field' ? e.k : e.t === 'card' ? 'card' + e.i : e.t);
-  assert.deepEqual(kinds, ['start', 'conclusion', 'overview', 'insights', 'advice', 'follow_up', 'card0', 'card1', 'card2', 'done']);
-  assert.deepEqual(list.find(e => e.k === 'insights').v, tarot.insights);
+  assert.ok(list.some(e => e.t === 'delta' && e.k === 'astro_lens'), 'Expected live delta for astro_lens');
+  const kinds = list.filter(e => e.t !== 'ping' && e.t !== 'delta').map(e => e.t === 'field' ? e.k : e.t === 'card' ? 'card' + e.i : e.t);
+  assert.deepEqual(kinds, ['start', 'conclusion', 'overview', 'astro_lens', 'insights', 'advice', 'follow_up', 'card0', 'card1', 'card2', 'done']);
+  assert.deepEqual(list.find(e => e.t === 'field' && e.k === 'insights').v, joint.insights);
   assert.deepEqual(list.filter(e => e.t === 'card').map(e => e.v.card), data.cards.map(c => c.card));
   assert.deepEqual(parseReading(list.at(-1).content, data), full);
 });
 
-test('streamed large spreads announce a retried batch and report errors without leaking upstream text', async t => {
+test('streamed large spreads pipeline parallel batches, retry only failed slices and hide upstream errors', async t => {
   t.mock.method(console, 'error', () => {});
   const data = spreadInput('repair');
-  let calls = 0;
+  let failedBatch1Once = false;
+  const seenFroms = [];
   t.mock.method(globalThis, 'fetch', async (_, opts) => {
     const request = JSON.parse(JSON.parse(opts.body).messages[1].content);
-    if (++calls === 2) return sse('{"card_readings":[{"private":"broken"');
+    seenFroms.push(request.segment.from);
+    if (request.segment.from === 4 && !failedBatch1Once) {
+      failedBatch1Once = true;
+      return sse('{"card_readings":[{"private":"broken"');
+    }
     const done = await segmentResponse(request).json();
     return sse(done.choices[0].message.content, 23);
   });
   const list = await events(await streamPost(data));
-  assert.equal(calls, 3);
-  assert.deepEqual(list.filter(e => e.t === 'retry'), [{ t: 'retry', from: 6 }]);
-  const cardsSeen = [...new Set(list.filter(e => e.t === 'card').map(e => e.i))];
+  assert.deepEqual(seenFroms.sort((a, b) => a - b), [1, 4, 4, 9]);
+  assert.deepEqual(list.filter(e => e.t === 'retry'), [{ t: 'retry', from: 3, to: 8 }]);
+  const cardsSeen = [...new Set(list.filter(e => e.t === 'card').map(e => e.i))].sort((a, b) => a - b);
   assert.deepEqual(cardsSeen, data.cards.map((_, i) => i));
   assert.equal(parseReading(list.at(-1).content, data).card_readings.length, 13);
 
@@ -358,4 +378,49 @@ test('streamed large spreads announce a retried batch and report errors without 
   const failed = await events(await streamPost());
   assert.deepEqual(failed.at(-1), { t: 'error', code: 'AUTH' });
   assert.doesNotMatch(JSON.stringify(failed), /private/);
+});
+
+test('structured traditional astro-tarot context is accepted and parallel batches overlap in flight', async t => {
+  const data = {
+    ...spreadInput('reunion', true),
+    natal_chart: {
+      time_known: true,
+      placements: [{ body: '金星', sign: '天秤', house: 7 }],
+      houses: [{ house: 7, sign: '天秤', domain: '伙伴关系' }],
+      aspects: [{ a: '金星', aspect: '拱相', b: '月亮', orb: 1.2 }],
+      focus: { theme: '感情与恋爱', planets: ['金星 · 天秤 · 第 7 宫'], houses: ['第 7 宫(伙伴关系) · 天秤'] },
+      element_balance: { spread: { Fire: 3, Earth: 2, Air: 3, Water: 2 }, natal: { Fire: 1, Earth: 2, Air: 2, Water: 1 }, dignities: [] },
+      card_astro_links: [{ position: '现状', card: '愚人', book_t: '风', element: '风', matches: [] }],
+      active_transit: { transit_planet: '金星', aspect: '合相', natal_planet: '金星', angle: 0, orb: 0.8 },
+    },
+  };
+  let batch0Open = false;
+  let overlapped = false;
+  const gate = Promise.withResolvers();
+  t.mock.method(globalThis, 'fetch', async (_, opts) => {
+    const request = JSON.parse(JSON.parse(opts.body).messages[1].content);
+    const done = await segmentResponse(request).json();
+    const content = done.choices[0].message.content;
+    if (request.segment.from === 1) {
+      batch0Open = true;
+      const cut = content.indexOf('"card_readings":[') + '"card_readings":['.length;
+      const enc = new TextEncoder();
+      return new Response(new ReadableStream({
+        async start(controller) {
+          controller.enqueue(enc.encode(`data: ${JSON.stringify({ choices: [{ delta: { content: content.slice(0, cut) } }] })}\n\n`));
+          await gate.promise;
+          controller.enqueue(enc.encode(`data: ${JSON.stringify({ choices: [{ delta: { content: content.slice(cut) } }] })}\n\n`));
+          controller.enqueue(enc.encode(`data: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: 'stop' }] })}\n\ndata: [DONE]\n\n`));
+          batch0Open = false;
+          controller.close();
+        }
+      }), { headers: { 'Content-Type': 'text/event-stream' } });
+    }
+    if (batch0Open) overlapped = true;
+    gate.resolve();
+    return sse(content, 40);
+  });
+  const list = await events(await streamPost(data));
+  assert.equal(overlapped, true, 'Expected continuation batch to launch before Batch 0 finished its cards');
+  assert.equal(parseReading(list.at(-1).content, data).card_readings.length, 10);
 });

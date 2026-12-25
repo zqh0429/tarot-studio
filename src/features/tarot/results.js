@@ -69,13 +69,28 @@ function renderResults() {
   };
   const advice = r.ai?.advice || r.ai?.action || chart?.sections?.at(-1)?.[0] || t().actions[r.topic];
   const focus = r.ai?.conclusion || r.ai?.title || chart?.summary?.focus || r.weave?.[lang]?.focus;
+  const chartInvite =
+    !r.cosmic && Cosmos.hasChart()
+      ? `<div class="chartAttachBar"><span>☽ ${tr('档案中已有本命星盘，可随时加入本次联读|Your natal chart is ready to combine with this spread')}</span><button type="button" class="ghost" data-attach-chart>${tr('开启星盘联读|Add natal chart')} +</button></div>`
+      : '';
   $('synthesis').innerHTML = `<h3>${tr('整体解读|Overall reading')}</h3>
     ${r.question ? `<p class="readingQuestion">${esc(r.question)}</p>` : ''}
     ${focus && focus !== overview ? `<strong>${esc(focus)}</strong>` : ''}
     <p>${esc(compact(overview))}</p><p>${esc(compact(advice))}</p>
-    ${Cosmos.spotlight(r)}`;
+    ${Cosmos.spotlight(r)}${chartInvite}`;
   const openBtn = $('synthesis').querySelector('[data-open-notes]');
   if (openBtn) openBtn.onclick = openNotes;
+  const attachBtn = $('synthesis').querySelector('[data-attach-chart]');
+  if (attachBtn) {
+    attachBtn.onclick = async () => {
+      attachBtn.disabled = true;
+      await Cosmos.attachToReading(true);
+      if (state.session?.ai && state.session.ai.route !== 'tarot_and_natal_chart') {
+        delete state.session.ai;
+      }
+      renderResults();
+    };
+  }
   $('showNotes').hidden = !(r.cosmic || r.weave || r.reasoning);
   set('showNotes', r.cosmic ? tr('星盘与牌阵依据|Chart & spread notes') : tr('查看联读依据|Reading notes'));
   set('save', state.saved ? t().saved : t().save);

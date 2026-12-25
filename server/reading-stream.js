@@ -1,26 +1,50 @@
 import { parseJSON } from '../src/features/tarot/reading-response.js';
 
+const STREAM_DELTA_KEYS = new Set(['conclusion', 'overview', 'astro_lens', 'advice', 'follow_up']);
+const PUNCT = /[。！？，；：、,.!?;:\n]/;
+
 // Incremental scanner for the model's single top-level JSON object.
 // Each character is visited once, so long readings stay cheap on Worker CPU.
-// onField(key, value) fires when a top-level value is complete;
-// onItem(index, raw) fires for every finished object inside "card_readings".
-export function createScanner({ onField, onItem }) {
+// - onDelta(key, partialText) fires incrementally while top-level prose strings stream.
+// - onField(key, value) fires when a top-level value is complete.
+// - onCardsStart() fires the instant "card_readings": [ opens, enabling parallel pipelining.
+// - onItem(index, raw) fires for every finished object inside "card_readings".
+export function createScanner({ onDelta, onField, onCardsStart, onItem }) {
   let buf = '',
     pos = 0,
     started = false,
     depth = 0,
     inString = false,
     escape = false,
+    unicodeNeed = 0,
+    unicodeHex = '',
     expectKey = true,
     key = null,
     keyStart = -1,
     valueStart = -1,
     inRows = false,
     itemStart = -1,
-    item = 0;
+    item = 0,
+    streamingString = false,
+    deltaBuf = '',
+    emittedLen = 0;
+
+  function flushDelta(force = false) {
+    if (!streamingString || !onDelta || !key) return;
+    const growth = deltaBuf.length - emittedLen;
+    if (growth <= 0) return;
+    if (force || growth >= 12 || (growth >= 4 && PUNCT.test(deltaBuf[deltaBuf.length - 1]))) {
+      emittedLen = deltaBuf.length;
+      onDelta(key, deltaBuf);
+    }
+  }
+
   function finishValue(end) {
     const raw = buf.slice(valueStart, end).trim();
     valueStart = -1;
+    streamingString = false;
+    deltaBuf = '';
+    emittedLen = 0;
     if (!raw || key === null) return;
     let value;
     try {
@@ -31,6 +55,7 @@ export function createScanner({ onField, onItem }) {
     }
     onField?.(key, value);
   }
+
   function readKey(end) {
     const raw = buf.slice(keyStart, end);
     keyStart = -1;
@@ -40,6 +65,13 @@ export function createScanner({ onField, onItem }) {
       key = raw.slice(1, -1);
     }
   }
+
+  function appendDecoded(c) {
+    if (!streamingString) return;
+    deltaBuf += c;
+    flushDelta(false);
+  }
+
   return {
     push(chunk) {
       buf += chunk;
@@ -54,22 +86,52 @@ export function createScanner({ onField, onItem }) {
         }
         if (depth === 0) return;
         if (inString) {
-          if (escape) escape = false;
-          else if (c === '\\') escape = true;
-          else if (c === '"') {
+          if (unicodeNeed > 0) {
+            unicodeHex += c;
+            unicodeNeed--;
+            if (unicodeNeed === 0) {
+              const code = parseInt(unicodeHex, 16);
+              if (!Number.isNaN(code)) appendDecoded(String.fromCharCode(code));
+              unicodeHex = '';
+            }
+            continue;
+          }
+          if (escape) {
+            escape = false;
+            if (c === 'u') {
+              unicodeNeed = 4;
+              unicodeHex = '';
+            } else {
+              const mapped = { n: '\n', r: '\r', t: '\t', '"': '"', '\\': '\\', '/': '/' }[c] ?? c;
+              appendDecoded(mapped);
+            }
+            continue;
+          }
+          if (c === '\\') {
+            escape = true;
+            continue;
+          }
+          if (c === '"') {
             inString = false;
             if (depth === 1) {
               if (keyStart >= 0) readKey(pos + 1);
               else if (valueStart >= 0) finishValue(pos + 1);
             }
+            continue;
           }
+          appendDecoded(c);
           continue;
         }
         if (c === '"') {
           inString = true;
           if (depth === 1) {
             if (expectKey) keyStart = pos;
-            else if (valueStart < 0) valueStart = pos;
+            else if (valueStart < 0) {
+              valueStart = pos;
+              streamingString = Boolean(onDelta && STREAM_DELTA_KEYS.has(key));
+              deltaBuf = '';
+              emittedLen = 0;
+            }
           }
           continue;
         }
@@ -89,6 +151,7 @@ export function createScanner({ onField, onItem }) {
             depth = 2;
             inRows = c === '[' && key === 'card_readings';
             item = 0;
+            if (inRows) onCardsStart?.();
           } else if (valueStart < 0 && !expectKey) valueStart = pos;
           continue;
         }
@@ -107,6 +170,7 @@ export function createScanner({ onField, onItem }) {
           }
         }
       }
+      flushDelta(true);
     },
   };
 }

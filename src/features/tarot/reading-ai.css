@@ -198,3 +198,46 @@ body:has(#spreadNotes[open], #readingDialog[open]) { overflow: hidden; }
 @media(prefers-reduced-motion:reduce){
   .inkIn,.streamStatus i,.live [data-k]:empty::before,.live .inkPending [data-f]:empty::before{animation:none}
 }
+
+/* Traditional Tarot × Natal Chart resonance blocks & post-reveal attach bar */
+.astroAnchorBar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 14px;padding:8px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--gold) 36%,transparent);background:color-mix(in srgb,var(--panel) 84%,transparent);font-size:.82rem;color:var(--gold)}
+.astroAnchorBar>span{font-weight:650;letter-spacing:.04em}
+.astroAnchorBar em{font-style:normal;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+.readingAstroLens{margin:16px 0 20px;padding:14px 18px;border-radius:12px;border:1px solid color-mix(in srgb,var(--gold) 42%,transparent);background:linear-gradient(125deg,color-mix(in srgb,var(--gold) 10%,var(--panel)),var(--panel))}
+.readingAstroLens p{margin:6px 0 0}
+.readingCards li p.cardAstroNote{margin:8px 0 0;padding:6px 10px;border-radius:8px;border-left:2px solid var(--purple);background:color-mix(in srgb,var(--purple) 8%,transparent);font-size:.9rem;color:var(--text)}
+.readingCards li p.cardAstroNote:not(:empty)::before{content:"☽ ";color:var(--gold);font-weight:600}
+.chartAttachBar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:12px;padding:10px 14px;border-radius:10px;border:1px dashed color-mix(in srgb,var(--gold) 50%,transparent);background:color-mix(in srgb,var(--panel) 78%,transparent);font-size:.9rem;color:var(--muted)}
+.chartAttachBar button{min-height:36px;padding:4px 12px;font-size:.88rem;color:var(--gold)}
+
+/* Live typing quill cursor while token deltas stream into a section */
+.inkStreaming::after{content:"▎";display:inline-block;margin-left:2px;color:var(--gold);animation:inkBlink .8s steps(2,end) infinite}
+@keyframes inkBlink{50%{opacity:0}}
+
+/* Interactive 0ms waiting ritual: energy compass + clickable spread thumbnails */
+.streamRitual{max-width:46rem;margin:10px auto 14px;padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--gold) 36%,transparent);background:linear-gradient(155deg,color-mix(in srgb,var(--panel) 92%,transparent),color-mix(in srgb,var(--bg) 82%,var(--panel)));text-align:left}
+.ritualHead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;font-size:.84rem;color:var(--gold)}
+.ritualHead small{color:var(--muted);font-size:.76rem}
+.ritualElements{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.elPill{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font:.84rem/1 var(--serif);cursor:pointer}
+.elPill.has{color:var(--text);border-color:color-mix(in srgb,var(--gold) 48%,transparent)}
+.elPill[aria-pressed="true"]{background:var(--back-ink);color:#fff7ed;border-color:var(--gold)}
+.elPill b{font-weight:650}
+.elPill small{opacity:.72;font-weight:400}
+.ritualNote{margin:0 0 8px;padding:7px 10px;border-radius:8px;background:color-mix(in srgb,var(--gold) 10%,transparent);font-size:.86rem;line-height:1.5;color:var(--text)}
+.ritualDeck{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:thin}
+.ritualCard{position:relative;flex:none;width:62px;padding:4px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font:.72rem/1.25 var(--serif);text-align:center;cursor:pointer}
+.ritualCard img{display:block;width:100%;aspect-ratio:18/31;object-fit:cover;border-radius:4px;margin-bottom:4px}
+.ritualCard .ritualPos{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ritualCard.matched{border-color:color-mix(in srgb,var(--gold) 70%,transparent)}
+.ritualCard[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent);color:var(--text)}
+.ritualDot{position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:color-mix(in srgb,var(--gold) 45%,transparent);border:1px solid var(--panel)}
+.ritualCard.ready .ritualDot{background:#52a673;box-shadow:0 0 6px #52a673aa}
+.ritualPeek{margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);background:var(--panel);font-size:.88rem;line-height:1.6;color:var(--text)}
+.ritualPeek .peekTop{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;margin-bottom:4px;color:var(--gold)}
+.ritualPeek .peekTop span{font-size:.8rem;color:var(--muted)}
+.ritualPeek p{margin:4px 0 0}
+.ritualPeek .peekMatch{color:var(--gold);font-weight:600}
+.ritualPeek .peekPrompt{color:var(--muted);font-style:italic}
+.ritualPeek .peekJump{margin-top:6px;min-height:34px;padding:4px 10px;font-size:.84rem;color:var(--gold)}
+@media(prefers-reduced-motion:reduce){.inkStreaming::after{animation:none}}

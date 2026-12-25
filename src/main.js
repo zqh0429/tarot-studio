@@ -2,59 +2,137 @@ import { suggestRotation } from './features/wide-draw.js';
 import { $, set } from './core/dom.js';
 import { lang, t, tr, toggleLanguage } from './core/i18n.js';
 import { state } from './core/state.js';
-import { AnswerBook } from './features/answers/book.js';
-import { Cosmos } from './features/astrology/cosmos.js';
-import { renderDaily, renderArchive } from './features/daily.js';
-import { renderJournal } from './features/journal.js';
-import { loadDeck, notes } from './features/tarot/catalog.js';
-import { initLibrary, renderLibrary } from './features/tarot/library.js';
-import { ArcanaAI } from './features/tarot/reading-ai.js';
+import { CosmosBridge as Cosmos } from './features/astrology/bridge.js';
+import { cards, ensureNotes, loadDeck } from './features/tarot/catalog.js';
 import { renderResults, synthesis } from './features/tarot/results.js';
-import { renderControls, begin, renderDeck, reset, reveal, save } from './features/tarot/table.js';
-
-import { Pair } from './features/pair/pair.js';
+import {
+  renderControls,
+  begin,
+  renderDeck,
+  reset,
+  reveal,
+  save,
+  setAICanceller,
+} from './features/tarot/table.js';
+import { drawStyles } from './features/tarot/decks.js';
+import { labelPalette } from './theme.js';
 
 const views = ['read', 'pair', 'answers', 'guide', 'daily', 'sky', 'journal', 'profile'];
 
-import { drawStyles } from './features/tarot/decks.js';
-import { labelPalette } from './theme.js';
-import { initTour, labelTour } from './features/tarot/tour.js';
-const bar=$('menuToggle').parentElement;
-function fitMenu(){
-  const nav=$('siteMenu'),logo=$('menuToggle');
-  const keepOpen=!nav.hidden && !logo.disabled;
-  nav.hidden=false;
+function unlockDeferredStyles() {
+  const link = document.getElementById('viewsCss');
+  if (link && link.media !== 'all') link.media = 'all';
+}
+
+// On-demand feature chunks keep initial homepage JS ~75% smaller.
+let pairReady, pairInstance;
+const loadPair = () =>
+  (pairReady ??= import('./features/pair/pair.js').then((m) => (pairInstance = m.Pair)));
+
+let bookReady, bookInstance;
+const loadBook = () =>
+  (bookReady ??= import('./features/answers/book.js').then((m) => {
+    bookInstance = m.AnswerBook;
+    bookInstance.init(navigate);
+    return bookInstance;
+  }));
+
+let dailyReady, dailyInstance;
+const loadDaily = () =>
+  Promise.all([
+    ensureNotes(),
+    (dailyReady ??= import('./features/daily.js').then((m) => (dailyInstance = m))),
+  ]).then(([, m]) => m);
+
+let journalReady;
+const loadJournal = () =>
+  Promise.all([ensureNotes(), (journalReady ??= import('./features/journal.js'))]).then(
+    ([, m]) => m,
+  );
+
+let libraryReady, libraryInstance;
+const loadLibrary = () =>
+  Promise.all([
+    ensureNotes(),
+    (libraryReady ??= import('./features/tarot/library.js').then((m) => {
+      m.initLibrary(navigate);
+      return (libraryInstance = m);
+    })),
+  ]).then(([, m]) => m);
+
+let aiReady, aiInstance;
+const loadAI = () =>
+  (aiReady ??= import('./features/tarot/reading-ai.js').then((m) => {
+    aiInstance = m.ArcanaAI;
+    return aiInstance;
+  }));
+setAICanceller(() => aiInstance?.cancel());
+
+const bar = $('menuToggle').parentElement;
+function fitMenu() {
+  const nav = $('siteMenu'),
+    logo = $('menuToggle');
+  const keepOpen = !nav.hidden && !logo.disabled;
+  nav.hidden = false;
   bar.classList.add('roomy');
-  const css=getComputedStyle(bar);
-  const fits=innerWidth>850 && logo.offsetWidth+nav.scrollWidth+parseFloat(css.columnGap)
-    +parseFloat(css.paddingLeft)+parseFloat(css.paddingRight)<=bar.clientWidth;
-  bar.classList.toggle('roomy',fits);
-  logo.disabled=fits;
+  const css = getComputedStyle(bar);
+  const fits =
+    innerWidth > 850 &&
+    logo.offsetWidth +
+      nav.scrollWidth +
+      parseFloat(css.columnGap) +
+      parseFloat(css.paddingLeft) +
+      parseFloat(css.paddingRight) <=
+      bar.clientWidth;
+  bar.classList.toggle('roomy', fits);
+  logo.disabled = fits;
   menu(keepOpen);
 }
-let menuWidth=innerWidth, menuFrame;
-window.addEventListener('resize',()=>{
-  if(menuWidth===innerWidth)return;
-  menuWidth=innerWidth;
+let menuWidth = innerWidth,
+  menuFrame;
+window.addEventListener('resize', () => {
+  if (menuWidth === innerWidth) return;
+  menuWidth = innerWidth;
   cancelAnimationFrame(menuFrame);
-  menuFrame=requestAnimationFrame(fitMenu);
+  menuFrame = requestAnimationFrame(fitMenu);
 });
 document.fonts.ready.then(fitMenu);
 function menu(open) {
   open ||= bar.classList.contains('roomy');
-  $('siteMenu').hidden=!open;
-  $('menuToggle').setAttribute('aria-expanded',String(open));
+  $('siteMenu').hidden = !open;
+  $('menuToggle').setAttribute('aria-expanded', String(open));
 }
-$('menuToggle').onclick=()=>menu($('siteMenu').hidden);
-document.addEventListener('keydown',e=>{
-  if(e.key==='Escape' && !$('siteMenu').hidden && !document.querySelector('dialog[open]')){
-    menu(false);$('menuToggle').focus();
+$('menuToggle').onclick = () => menu($('siteMenu').hidden);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('siteMenu').hidden && !document.querySelector('dialog[open]')) {
+    menu(false);
+    $('menuToggle').focus();
   }
 });
-document.addEventListener('click',e=>{
-  if(!e.target.closest('#siteMenu,#menuToggle') && !$('tour').open)menu(false);
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#siteMenu,#menuToggle') && !$('tour').open) menu(false);
 });
-initTour();
+
+function labelTourControls() {
+  set('tourStart', tr('✧  新手指引|✧  Take a tour'));
+  set('toIntent', tr('主题与牌阵 ↓|Topics & spreads ↓'));
+  set('toTable', tr('↑ 回到牌桌|↑ Back to cards'));
+}
+$('toIntent').onclick = () => $('intent').scrollIntoView({ block: 'start' });
+$('toTable').onclick = () => $('drawTitle').scrollIntoView({ block: 'start' });
+$('tourStart').onclick = () => {
+  unlockDeferredStyles();
+  import('./features/tarot/tour.js').then((m) => m.startTour());
+};
+$('browse').onclick = () => {
+  unlockDeferredStyles();
+  loadLibrary().then((lib) => {
+    lib.browseTopic(state.topic, navigate);
+    navigate('guide');
+    $('guideView').scrollIntoView({ block: 'start' });
+  });
+};
+
 function renderLabels() {
   drawStyles();
   labelPalette(lang === 'zh');
@@ -88,27 +166,37 @@ function renderLabels() {
   };
   Object.entries(map).forEach(([id, key]) => set(id, a[key]));
   heading();
-  labelTour();
+  labelTourControls();
   set('lang', lang === 'en' ? '中文' : 'EN');
   fitMenu();
   $('question').placeholder = a.qPlaceholder;
   set('save', state.saved ? a.saved : a.save);
-  if (notes.length) { renderControls(); renderDeck(); }
+  if (cards.length) {
+    renderControls();
+    renderDeck();
+  }
   if (state.revealed) renderResults();
-  if (state.view === 'daily') renderDaily();
-  if (state.view === 'journal') renderJournal();
+  if (state.view === 'daily') dailyInstance?.renderDaily();
+  if (state.view === 'journal')
+    loadJournal().then((m) =>
+      m.renderJournal((entry) => loadBook().then((b) => b.editFromJournal(entry))),
+    );
 }
-function heading(openingPair=false) {
+function heading(openingPair = false) {
   suggestRotation(lang === 'en');
   const readingBook = state.view === 'answers' || state.view === 'pair';
   set('pairNav', tr('双人合盘|Paired tarot'));
-  if (state.view === 'pair' && !openingPair) Pair.render();
-  document.querySelector('.hero').classList.toggle('hidden', readingBook || state.view === 'daily' || state.view === 'read');
+  if (state.view === 'pair' && !openingPair) pairInstance?.render();
+  document
+    .querySelector('.hero')
+    .classList.toggle('hidden', readingBook || state.view === 'daily' || state.view === 'read');
   $('footer').classList.toggle('hidden', readingBook || state.view === 'daily');
   set('answersNav', t().answers.title);
   if (state.view === 'answers') {
-    AnswerBook.load();
-    AnswerBook.render();
+    loadBook().then((book) => {
+      book.load();
+      book.render();
+    });
   }
 
   const guide = state.view === 'guide';
@@ -117,9 +205,13 @@ function heading(openingPair=false) {
   set('skyNav', tr('星盘|Birth chart'));
   set('personalLabel', tr('个人信息|Personal details'));
   if (readingBook) return;
-  if (['profile','sky','read'].includes(state.view)) Cosmos.render();
+  if (['profile', 'sky'].includes(state.view)) {
+    Cosmos.ensure().then((c) => c.render());
+  } else if (state.view === 'read') {
+    Cosmos.render();
+  }
   if (state.view === 'profile') {
-    renderArchive();
+    loadDaily().then((d) => d.renderArchive());
     set('eyebrow', 'MY PROFILE');
     set('heroTitle', t().profileTitle);
     set('heroSub', t().profileDescription);
@@ -134,7 +226,10 @@ function heading(openingPair=false) {
   set('eyebrow', guide ? t().libraryEyebrow : t().eyebrow);
   set('heroTitle', guide ? t().libraryTitle : t().hero);
   set('heroSub', guide ? t().libraryDescription : t().heroSub);
-  if (guide) renderLibrary();
+  if (guide) {
+    if (libraryInstance) libraryInstance.renderLibrary();
+    else loadLibrary().then((lib) => lib.renderLibrary());
+  }
 }
 const compactProfile = matchMedia('(max-width: 850px)');
 function arrangeProfile() {
@@ -142,20 +237,27 @@ function arrangeProfile() {
 }
 arrangeProfile();
 compactProfile.addEventListener('change', arrangeProfile);
-$('birthPanel').querySelector('summary').onclick = event => {
+$('birthPanel').querySelector('summary').onclick = (event) => {
   if (!compactProfile.matches) event.preventDefault();
 };
 function navigate(v, next = 'archive') {
+  if (v !== 'read') unlockDeferredStyles();
   if (v === 'profile') $('birthPanel').open = next === 'birth' || !compactProfile.matches;
   menu(false);
-  if (state.view === 'pair' && v !== 'pair') Pair.leave();
+  if (state.view === 'pair' && v !== 'pair') pairInstance?.leave();
   state.view = v;
   syncNavigation(v);
-  heading(v==='pair');
-  if (v === 'pair') Pair.open(next === 'link' ? location.hash.slice(6) : '');
-  if (v === 'daily') renderDaily();
-  if (v === 'journal') renderJournal();
-  if (['profile','sky'].includes(v)) window.scrollTo(0,0);
+  heading(v === 'pair');
+  if (v === 'pair') {
+    const id = next === 'link' ? location.hash.slice(6) : '';
+    loadPair().then((Pair) => Pair.open(id));
+  }
+  if (v === 'daily') loadDaily().then((d) => d.renderDaily());
+  if (v === 'journal')
+    loadJournal().then((m) =>
+      m.renderJournal((entry) => loadBook().then((b) => b.editFromJournal(entry))),
+    );
+  if (['profile', 'sky'].includes(v)) window.scrollTo(0, 0);
 }
 function syncNavigation(v) {
   document.body.dataset.view = v;
@@ -166,14 +268,16 @@ function syncNavigation(v) {
   });
 }
 syncNavigation(state.view);
-initLibrary(navigate);
 $('lang').onclick = () => {
   toggleLanguage();
   set('toast', '');
   renderLabels();
 };
 $('shuffle').onclick = begin;
-$('reveal').onclick = reveal;
+$('reveal').onclick = () => {
+  unlockDeferredStyles();
+  reveal();
+};
 $('reset').onclick = reset;
 $('save').onclick = save;
 views.forEach((n) => ($(n + 'Nav').onclick = () => navigate(n)));
@@ -182,17 +286,29 @@ $('shuffle').disabled = true;
 $('dailyNav').disabled = true;
 $('journalNav').disabled = true;
 $('lang').disabled = true;
-AnswerBook.init(navigate);
-$('aiSettings').onclick = ArcanaAI.openSettings;
-$('aiRead').onclick = () => ArcanaAI.interpret({ synthesis, renderDeck, renderResults, save });
+$('aiSettings').onclick = () => {
+  unlockDeferredStyles();
+  loadAI().then((ai) => ai.openSettings());
+};
+$('aiRead').onclick = async () => {
+  unlockDeferredStyles();
+  const [, ai] = await Promise.all([ensureNotes(), loadAI()]);
+  ai.interpret({ synthesis, renderDeck, renderResults, save });
+};
 const cover = $('cover');
 if (cover) {
   cover.addEventListener('animationend', (e) => {
     if (e.target === cover) cover.classList.add('gone');
   });
 }
-const profileReady = Cosmos.init({ navigate, renderResults, cancelReading: () => { ArcanaAI.cancel(); renderDeck(); } });
-profileReady.catch(() => {});
+Cosmos.init({
+  navigate,
+  renderResults,
+  cancelReading: () => {
+    aiInstance?.cancel();
+    renderDeck();
+  },
+}).catch(() => {});
 
 loadDeck()
   .then(() => {
@@ -204,8 +320,22 @@ loadDeck()
     };
     window.addEventListener('hashchange', route);
     route();
-    for (const id of ['guideNav', 'dailyNav', 'journalNav', 'skyNav', 'profileNav', 'lang', 'tourStart'])
+    for (const id of [
+      'guideNav',
+      'dailyNav',
+      'journalNav',
+      'skyNav',
+      'profileNav',
+      'lang',
+      'tourStart',
+    ])
       $(id).disabled = false;
+
+    // Warm Waite meanings in idle time after the table is interactive.
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 600));
+    idle(() => {
+      ensureNotes().catch(() => {});
+    });
   })
   .catch(() => {
     set('status', 'Deck unavailable · 请刷新重试');

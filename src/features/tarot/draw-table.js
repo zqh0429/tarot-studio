@@ -113,7 +113,7 @@ export function showSpread(table, plan, picks, animate = false) {
   return () => observer.disconnect();
 }
 
-export function createDrawTable(root, state, { begin, createSession, reveal, openCard, onShuffle, initialHint, readyHint }) {
+export function createDrawTable(root, state, { begin, createSession, reveal, openCard, onPick, onShuffle, initialHint, readyHint }) {
   const table = root.querySelector('.deck');
   const $ = key => root.querySelector('.' + key);
   const set = (key, value) => { $(key).textContent = value; };
@@ -233,7 +233,10 @@ export function createDrawTable(root, state, { begin, createSession, reveal, ope
       createSession();
     }
     if (state.selected.includes(i)) state.selected = state.selected.filter((n) => n !== i);
-    else if (state.selected.length < state.spread) state.selected.push(i);
+    else if (state.selected.length < state.spread) {
+      state.selected.push(i);
+      onPick?.(i);
+    }
     focusLeaf(-1);
     if (reveal && state.spread === 1 && state.selected.length === 1) return reveal();
     renderDeck();

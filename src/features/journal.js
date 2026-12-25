@@ -1,10 +1,9 @@
 import { $, esc } from '../core/dom.js';
 import { lang, t } from '../core/i18n.js';
 import { get, put } from '../core/storage.js';
-import { AnswerBook } from './answers/book.js';
 import { entries as bookEntries } from './answers/pages.js';
 import { journalItem } from './answers/diary.js';
-import { Cosmos } from './astrology/cosmos.js';
+import { CosmosBridge as Cosmos } from './astrology/bridge.js';
 import { cards, name } from './tarot/catalog.js';
 import { Weave } from './tarot/interactions.js';
 import { Reasoning } from './tarot/reasoning.js';
@@ -13,7 +12,9 @@ import { journalCards } from './tarot/reading-detail.js';
 import { cardHTML, synthesis } from './tarot/results.js';
 import { orientation, titleOf } from './tarot/rules.js';
 
-function renderJournal() {
+let editHandler = null;
+function renderJournal(onEditAnswer = editHandler) {
+  editHandler = onEditAnswer;
   const e = [...get('journal', []), ...bookEntries()].sort(
       (a, b) => Date.parse(b.createdAt || b.date) - Date.parse(a.createdAt || a.date),
     ),
@@ -28,7 +29,7 @@ function renderJournal() {
   }
   e.forEach((r) => {
     if (r.type === 'answer') {
-      el.append(journalItem(r, AnswerBook.editFromJournal));
+      el.append(journalItem(r, (entry) => editHandler?.(entry)));
       return;
     }
     const item = document.createElement('article');
@@ -48,9 +49,11 @@ function renderJournal() {
         renderJournal();
       }
     };
-    item.querySelector('.open').onclick = () => {
+    item.querySelector('.open').onclick = async () => {
       const d = item.querySelector('.detail');
       d.classList.toggle('hidden');
+      if (d.classList.contains('hidden')) return;
+      if (r.cosmic) await Cosmos.ensure();
       const local =
         Cosmos.reflection(r) +
         Weave.render(r) +

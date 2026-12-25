@@ -1293,6 +1293,9 @@ const Cosmos = (() => {
     spotlight,
     reflection,
     clip,
+    openFromTarot() {
+      fromTarot = true;
+    },
     reset() {
       pending = null;
       manual = '';

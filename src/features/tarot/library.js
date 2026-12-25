@@ -1,7 +1,7 @@
 import { $, esc, set } from '../../core/dom.js';
 import { lang, t, tr } from '../../core/i18n.js';
 import { state } from '../../core/state.js';
-import { Cosmos } from '../astrology/cosmos.js';
+import { CosmosBridge as Cosmos } from '../astrology/bridge.js';
 import { cards, keywords, name, noteBlock } from './catalog.js';
 import { diagramFor } from './controls.js';
 import { selectPlan } from './table.js';
@@ -33,10 +33,13 @@ function showGuide() {
 }
 $('lookup').onchange = showGuide;
 let guideTopic = -1,
-  meanings = false;
+  meanings = false,
+  wired = false;
 let navigate;
 function initLibrary(onNavigate) {
   navigate = onNavigate;
+  if (wired) return;
+  wired = true;
   $('atlasTab').onclick = () => {
     meanings = false;
     renderLibrary();
@@ -51,6 +54,11 @@ function initLibrary(onNavigate) {
     navigate('guide');
     $('guideView').scrollIntoView({ block: 'start' });
   };
+}
+function browseTopic(topic, onNavigate) {
+  initLibrary(onNavigate);
+  guideTopic = topic;
+  meanings = false;
 }
 
 function useSpread(id) {
@@ -106,4 +114,4 @@ function renderLibrary() {
   }
 }
 
-export { initLibrary, renderLibrary, showGuide };
+export { browseTopic, initLibrary, renderLibrary, showGuide };

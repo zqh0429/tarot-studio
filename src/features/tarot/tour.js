@@ -20,7 +20,11 @@ export function labelTour() {
   set('toIntent', tr('主题与牌阵 ↓|Topics & spreads ↓'));
   set('toTable', tr('↑ 回到牌桌|↑ Back to cards'));
 }
+let wired = false;
+let launch = null;
 export function initTour() {
+  if (wired) return;
+  wired = true;
   const dialog = $('tour'), tip = $('tip'), halo = $('halo');
   let index, origin, frame;
   $('toIntent').onclick = () => $('intent').scrollIntoView({block:'start'});
@@ -64,12 +68,13 @@ export function initTour() {
     $('tourPrev').disabled=n===0;
     position();
   }
-  $('tourStart').onclick=()=>{
-    origin=scrollY;
+  launch = () => {
+    origin = scrollY;
     dialog.showModal();
     show(0);
-    $('tourNext').focus({preventScroll:true});
+    $('tourNext').focus({ preventScroll: true });
   };
+  $('tourStart').onclick = launch;
   $('tourExit').onclick=()=>dialog.close();
   $('tourPrev').onclick=()=>show(index-1);
   $('tourNext').onclick=()=>show(index+1);
@@ -86,4 +91,8 @@ export function initTour() {
   window.addEventListener('resize',()=>{
     if(dialog.open){cancelAnimationFrame(frame);frame=requestAnimationFrame(position);}
   });
+}
+export function startTour() {
+  initTour();
+  launch?.();
 }

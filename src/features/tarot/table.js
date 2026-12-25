@@ -7,16 +7,20 @@ import { t } from '../../core/i18n.js';
 import { rand } from '../../core/random.js';
 import { getReading, state } from '../../core/state.js';
 import { get, put } from '../../core/storage.js';
-import { Cosmos } from '../astrology/cosmos.js';
-import { cards } from './catalog.js';
+import { CosmosBridge as Cosmos } from '../astrology/bridge.js';
+import { cards, ensureNotes } from './catalog.js';
 import { renderControls as drawControls } from './controls.js';
+import { prewarmCard } from './decks.js';
 import { Weave } from './interactions.js';
 import { Reasoning } from './reasoning.js';
 import { renderResults } from './results.js';
-import { ArcanaAI } from './reading-ai.js';
-import { openCard } from './reading-detail.js';
 import { shuffled } from './rules.js';
 import { plans } from './spreads.js';
+
+let cancelActiveAI = () => {};
+function setAICanceller(fn) {
+  cancelActiveAI = fn;
+}
 
 function selectPlan(id) {
   state.plan = id;
@@ -25,11 +29,13 @@ function selectPlan(id) {
   renderDeck();
 }
 let readingSources;
-function renderControls() {
-  // Both analyses require at least two cards.
-  if(state.spread>1 && !readingSources){
-    readingSources=Promise.all([Weave.load(renderResults),Reasoning.load(renderResults)]);
+function ensureMultiSources() {
+  // Both analyses require at least two cards; defer 101 KB JSON until actually needed.
+  if (state.spread > 1 && !readingSources) {
+    readingSources = Promise.all([Weave.load(renderResults), Reasoning.load(renderResults)]);
   }
+}
+function renderControls() {
   drawControls(selectPlan);
 }
 let revealTimer;
@@ -39,11 +45,20 @@ const drawTable = createDrawTable($('deck').closest('.tabletop'), state, {
     createSession();
     renderControls();
   },
-  openCard: (slot, el) => openCard(getReading(), slot, el),
+  onPick(index) {
+    const picked = state.session?.offered?.[index];
+    if (picked) prewarmCard(picked.id);
+    ensureMultiSources();
+  },
+  openCard: (slot, el) =>
+    Promise.all([ensureNotes(), import('./reading-detail.js')]).then(([, m]) =>
+      m.openCard(getReading(), slot, el),
+    ),
 });
 const { renderDeck } = drawTable;
 
 function createSession() {
+  ensureMultiSources();
   state.session = {
     plan: state.plan,
     id: Date.now() + '-' + rand(100000),
@@ -73,7 +88,7 @@ function reset() {
 }
 function clearRound(keepJoint = false) {
   clearTimeout(revealTimer);
-  ArcanaAI.cancel();
+  cancelActiveAI();
   if (!keepJoint) Cosmos.reset();
   state.session = null;
   drawTable.cancel();
@@ -87,6 +102,8 @@ function clearRound(keepJoint = false) {
 }
 function reveal() {
   if (!state.session || state.revealed || state.selected.length !== state.spread) return;
+  const viewsCss = document.getElementById('viewsCss');
+  if (viewsCss && viewsCss.media !== 'all') viewsCss.media = 'all';
   state.revealed = true;
   // Only the completed spread increments the anonymous daily counter.
   const now = new Date(), day = dateKey(now);
@@ -128,4 +145,4 @@ function save() {
   } else set('toast', t().saveFail);
 }
 
-export { selectPlan, renderControls, begin, renderDeck, reset, reveal, save };
+export { selectPlan, renderControls, begin, renderDeck, reset, reveal, save, setAICanceller };

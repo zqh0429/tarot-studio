@@ -4,9 +4,25 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#f5e2dc" />
+    <script>
+      (() => {
+        let tone = 'rose';
+        try {
+          const saved = localStorage.getItem('arcana.palette');
+          if (saved === 'blue' || saved === 'sand' || saved === 'rose') tone = saved;
+        } catch {}
+        document.documentElement.dataset.tone = tone;
+        const colors = { rose: '#f5e2dc', blue: '#dae7f1', sand: '#efe2ca' };
+        document.querySelector('meta[name="theme-color"]').content = colors[tone];
+        const link = document.createElement('link');
+        link.rel = 'preload';
+        link.as = 'image';
+        link.fetchPriority = 'high';
+        link.href = `/art/back-${tone}.webp`;
+        document.head.append(link);
+      })();
+    </script>
     <link rel="preload" href="./data/cards.json" as="fetch" crossorigin />
-    <link rel="preload" href="./data/waite.json" as="fetch" crossorigin />
-    <link rel="preload" href="/art/back-rose.webp" as="image" fetchpriority="high" />
     <title>ARCANA — Personal Tarot &amp; Astrology Studio</title>
     <link rel="stylesheet" href="./src/styles/main.css" />
     <link rel="stylesheet" href="./src/features/astrology/cosmos.css" />

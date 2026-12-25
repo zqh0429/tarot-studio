@@ -1,8 +1,8 @@
 import { $, set } from '../../core/dom.js';
 import { lang, t, tr } from '../../core/i18n.js';
 import { state } from '../../core/state.js';
-import { Cosmos } from '../astrology/cosmos.js';
-import { cards, notes } from './catalog.js';
+import { CosmosBridge as Cosmos } from '../astrology/bridge.js';
+import { cards } from './catalog.js';
 import { pool } from './rules.js';
 import { plans, themes } from './spreads.js';
 
@@ -11,7 +11,7 @@ function renderPlan(locked, selectPlan) {
     menu = document.createElement('select');
   set('spreadLabel', t().library.select);
   set('browse', t().library.browse + ' ↗');
-  $('browse').disabled = !notes.length;
+  $('browse').disabled = !cards.length;
   menu.setAttribute('aria-labelledby', 'spreadLabel');
   menu.disabled = locked;
   for (const id of themes[state.topic]) {

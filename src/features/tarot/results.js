@@ -1,15 +1,13 @@
 import { $, esc, set } from '../../core/dom.js';
 import { lang, t, tr } from '../../core/i18n.js';
 import { getReading, state } from '../../core/state.js';
-import { Cosmos } from '../astrology/cosmos.js';
+import { CosmosBridge as Cosmos } from '../astrology/bridge.js';
 import { cards, keywords, name, noteBlock } from './catalog.js';
 import { portrait } from './decks.js';
 import { Weave } from './interactions.js';
 import { Reasoning } from './reasoning.js';
 import { keyOf, orientation, position, titleOf, verdict } from './rules.js';
 import { categories, prompts } from './spreads.js';
-
-import { showShare } from './share.js';
 
 function cardHTML(p, i, n, daily = false, r = state.session) {
   const c = cards[p.id],
@@ -52,8 +50,9 @@ function synthesis(r) {
 }
 function renderResults() {
   const r = getReading();
-  set('shareSpread',tr('✦ 分享牌阵|✦ Share spread'));
-  $('shareSpread').onclick=()=>showShare(r,synthesis(r));
+  set('shareSpread', tr('✦ 分享牌阵|✦ Share spread'));
+  $('shareSpread').onclick = () =>
+    import('./share.js').then((m) => m.showShare(r, synthesis(r)));
   set('resultsTitle', titleOf(r) + ' · ' + t().results);
   const joint = !!r.cosmic, ai = t().ai;
   set('aiNotice', r.ai ? tr('可随时重看本次结果，不会再次请求模型。|Reopen this reading without a new request.') : joint ? ai.jointNotice : ai.notice);

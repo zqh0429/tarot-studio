@@ -11,7 +11,9 @@ test('browser modules are reachable from the entry point without circular import
     if (visited.has(path)) return;
     active.add(path);
     const code = readFileSync(path, 'utf8');
-    for (const [, file] of code.matchAll(/^import\s+(?:[^;]*?\sfrom\s+)?['"]([^'"]+)['"]/gm)) {
+    for (const [, file] of code.matchAll(
+      /(?:^import\s+(?:[^;]*?\sfrom\s+)?|\bimport\s*\(\s*)['"]([^'"]+)['"]/gm,
+    )) {
       assert.ok(file.startsWith('.'), 'Use relative paths for native modules in ' + path);
       visit(join(dirname(path), file));
     }

@@ -29,10 +29,21 @@ const decks = [
 ];
 let deckStyle = decks.find((d) => d.id === get('deckStyle', 'classic')) || decks[0];
 let stylesRenderedKey = '';
+const prewarmed = new Set();
+function prewarmCard(id) {
+  if (!Number.isInteger(id)) return;
+  const src = `art/thumb/${deckStyle.offset + id}.webp`;
+  if (prewarmed.has(src)) return;
+  prewarmed.add(src);
+  const img = new Image();
+  img.decoding = 'async';
+  img.src = src;
+}
 function faceArt(p, full = false, style = deckStyle, sample = false) {
   const c = cards[p.id];
   const path = sample ? 'art/sample-' : full ? 'art/' : 'art/thumb/';
-  return `<img ${sample ? 'loading="lazy" fetchpriority="low" ' : ''}decoding="async" class="faceArt ${style.id} ${p.rev ? 'inverted' : ''}" data-card="${p.id}" src="${path}${style.offset + p.id}.webp" alt="${esc(name(c))}">`;
+  const dims = sample ? 'width="70" height="122" ' : full ? 'width="900" height="1510" ' : 'width="240" height="403" ';
+  return `<img ${dims}${sample ? 'loading="lazy" fetchpriority="low" ' : ''}decoding="async" class="faceArt ${style.id} ${p.rev ? 'inverted' : ''}" data-card="${p.id}" src="${path}${style.offset + p.id}.webp" alt="${esc(name(c))}">`;
 }
 function portrait(p) {
   return `<button class="portrait" type="button" aria-label="${esc(tr('放大|Enlarge') + ' ' + name(cards[p.id]))}">${faceArt(p)}</button>`;
@@ -90,6 +101,4 @@ document.addEventListener('click', (e) => {
 $('artDialog').onclick = () => $('artDialog').close();
 $('artDialog').onclose = () => { if (!$('artDialog').open) $('largeArt').replaceChildren(); };
 
-export { drawStyles, faceArt, portrait };
-
-export { deckStyle };
+export { deckStyle, drawStyles, faceArt, portrait, prewarmCard };

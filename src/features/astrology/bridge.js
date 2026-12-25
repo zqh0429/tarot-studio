@@ -75,4 +75,10 @@ export const CosmosBridge = {
   reflection(r) {
     return cosmos ? cosmos.reflection(r) : '';
   },
+  hasChart() {
+    return Boolean(cosmos?.hasChart?.());
+  },
+  attachToReading(enable) {
+    return cosmos ? cosmos.attachToReading(enable) : Promise.resolve(false);
+  },
 };

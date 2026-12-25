@@ -522,7 +522,7 @@ const Cosmos = (() => {
   }
   let sourcesStarted = false;
   function loadSources() {
-    if (sourcesStarted) return;
+    if (sourcesStarted) return sourcesPromise;
     sourcesStarted = true;
     const load = async (path) => {
       const res = await fetch('./data/' + path + '.json', { credentials: 'omit' });
@@ -542,7 +542,7 @@ const Cosmos = (() => {
         if (state.view === 'sky') drawChart();
       })
       .catch(() => {}); // Optional bibliography: keep the core reading usable offline.
-    Promise.all([load('book-t'), load('joint')])
+    sourcesPromise = Promise.all([load('book-t'), load('joint')])
       .then(([b, r]) => {
         if (
           b.cards.length !== 78 ||
@@ -553,13 +553,17 @@ const Cosmos = (() => {
         rules = r;
         tools();
         reference();
+        return true;
       })
       .catch(() => {
         failed = true;
         reference();
         tools();
+        return false;
       });
+    return sourcesPromise;
   }
+  let sourcesPromise = Promise.resolve(false);
   // Pending choices are not profile preferences. Freeze them only for this draw.
   let manual = '',
     pending = null;
@@ -1268,26 +1272,211 @@ const Cosmos = (() => {
       ? [d.theme, d.summary?.lead, d.summary?.link, ...d.sections.flat()].filter(Boolean).join('\n')
       : '';
   }
-  function aiContext() {
-    const c = pending?.chart;
+  const signElements = ['Fire', 'Earth', 'Air', 'Water'];
+  const elementMeta = {
+    Fire: ['火|Fire', '行动与热情|Drive & initiative'],
+    Earth: ['土|Earth', '务实与稳固|Grounding & tangible steps'],
+    Air: ['风|Air', '思考与沟通|Clarity & perspective'],
+    Water: ['水|Water', '感受与联结|Emotion & intuition'],
+  };
+  const personalBodies = ['Sun', 'Moon', 'ASC', 'MC', 'Mercury', 'Venus', 'Mars'];
+  function elementOfSign(signNameEn) {
+    const idx = zodiac.findIndex((z) => z.split('|')[1] === signNameEn);
+    return idx >= 0 ? signElements[idx % 4] : null;
+  }
+  function cardElement(id) {
+    const row = book?.cards?.[id];
+    if (row?.element && elementMeta[row.element]) return row.element;
+    if (row?.sign) return elementOfSign(row.sign);
+    if (id >= 22) return ['Fire', 'Water', 'Air', 'Earth'][Math.floor((id - 22) / 14)] || null;
+    // Traditional Book T elemental majors (0 Air, 12 Water, 20 Fire) + zodiacal majors
+    return {
+      0: 'Air', 4: 'Fire', 5: 'Earth', 6: 'Air', 7: 'Water', 8: 'Fire',
+      9: 'Earth', 11: 'Air', 12: 'Water', 13: 'Water', 14: 'Fire',
+      15: 'Earth', 17: 'Air', 18: 'Water', 20: 'Fire',
+    }[id] || null;
+  }
+  function dignityBetween(a, b) {
+    if (!a || !b) return null;
+    if (a === b) return 'echo';
+    const pair = [a, b].sort().join('+');
+    if (pair === 'Air+Fire' || pair === 'Earth+Water') return 'support';
+    if (pair === 'Fire+Water' || pair === 'Air+Earth') return 'oppose';
+    return 'neutral';
+  }
+  function spreadAstroProfile(r, includeChart = true) {
+    const picks = r?.picks || [];
+    const spreadCounts = { Fire: 0, Earth: 0, Air: 0, Water: 0 };
+    const cardEls = picks.map((p) => {
+      const el = cardElement(p.id);
+      if (el) spreadCounts[el]++;
+      return el;
+    });
+    const dignities = [];
+    for (let i = 0; i + 1 < cardEls.length; i++) {
+      const rel = dignityBetween(cardEls[i], cardEls[i + 1]);
+      if (rel && rel !== 'neutral') {
+        const aName = tr(elementMeta[cardEls[i]][0]);
+        const bName = tr(elementMeta[cardEls[i + 1]][0]);
+        const c1 = cards[picks[i].id]?.[lang] || '';
+        const c2 = cards[picks[i + 1].id]?.[lang] || '';
+        const relLabel = {
+          echo: tr('同元素强化|Reinforcing'),
+          support: tr('元素相生|Supportive'),
+          oppose: tr('元素相克|Opposing tension'),
+        }[rel];
+        dignities.push(`${c1}(${aName}) × ${c2}(${bName}) · ${relLabel}`);
+      }
+    }
+    const c = includeChart ? (pending?.chart || (r?.cosmic ? chart : null)) : null;
+    const positions = c ? pos(c) : null;
+    const stableEntries = c
+      ? Object.entries(positions).filter(([body]) => !c.uncertain.includes(body))
+      : [];
+    const natalCounts = c ? { Fire: 0, Earth: 0, Air: 0, Water: 0 } : null;
+    if (c) {
+      for (const [body, d] of stableEntries) {
+        if (!['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'ASC'].includes(body)) continue;
+        natalCounts[signElements[sign(d) % 4]]++;
+      }
+    }
+    const topicKey = c && rules ? (pending?.topic || manual || resolveTopic(r)) : null;
+    const rule = topicKey ? rules?.rules?.[topicKey] : null;
+    const cardLinks = picks.map((p, i) => {
+      const row = book?.cards?.[p.id];
+      const el = cardEls[i];
+      const matches = [];
+      if (c && row) {
+        for (const [body, d] of stableEntries) {
+          const kind = correspondence(row, body, d, c.timeKnown);
+          if (kind) {
+            matches.push({
+              body: label(body),
+              sign: signName(d),
+              ...(c.timeKnown ? { house: house(c, d) } : {}),
+              kind: {
+                planet: tr('行星对应|Planet match'),
+                range: tr('十度区精确命中|Exact decan sector'),
+                sign: tr('同星座呼应|Sign resonance'),
+              }[kind],
+            });
+          }
+        }
+      }
+      return {
+        index: i,
+        position: plans[r.plan] ? tr(plans[r.plan][3 + i]) : String(i + 1),
+        card: cards[p.id]?.[lang] || '',
+        attribution: row ? row.attribution[lang] : '',
+        bookMeaning: row ? row.meaning[lang] : '',
+        element: el,
+        elementLabel: el ? tr(elementMeta[el][0]) : '',
+        matches: matches.slice(0, 2),
+      };
+    });
+    let activeTransit = null;
+    let focusInfo = null;
+    if (c && rule) {
+      const priorityBodies = rule.bodies.filter((b) => b in positions && !c.uncertain.includes(b));
+      const ranked = priorityBodies.map((body) => ({ body, d: positions[body] }));
+      const tHit = closestTransit(rule, ranked, c, new Date(r.date || Date.now()));
+      if (tHit) {
+        activeTransit = {
+          transit_planet: label(tHit.moving),
+          aspect: tr(aspects[tHit.angle]),
+          natal_planet: label(tHit.body),
+          angle: tHit.angle,
+          orb: Number(tHit.orb.toFixed(1)),
+        };
+      }
+      focusInfo = {
+        theme: rule.title[lang],
+        planets: priorityBodies.map((b) => {
+          const d = positions[b], h = house(c, d);
+          return `${label(b)} · ${signName(d)}${h ? ' · ' + houseText(h) : ''}`;
+        }),
+        ...(c.timeKnown
+          ? { houses: rule.houses.map((h) => `${houseText(h)}(${tr(domains[h - 1])}) · ${signName(c.houses[h - 1])}`) }
+          : {}),
+      };
+    }
+    return {
+      hasChart: Boolean(c),
+      timeKnown: Boolean(c?.timeKnown),
+      spreadElements: spreadCounts,
+      natalElements: natalCounts,
+      dignities: dignities.slice(0, 4),
+      cards: cardLinks,
+      focus: focusInfo,
+      activeTransit,
+      elementMeta,
+    };
+  }
+  function aiContext(r = getReading()) {
+    const c = pending?.chart || (r?.cosmic ? chart : null);
     if (!c) return null;
     const placements = Object.entries(pos(c))
       .filter(([body]) => !c.uncertain.includes(body))
       .map(([body, d]) => ({
         body: label(body), sign: signName(d), ...(c.timeKnown ? { house: house(c, d) } : {}),
       }));
-    if (!c.timeKnown) return { time_known: false, placements };
-    return {
-      time_known: true, placements,
-      houses: c.houses.map((d, i) => ({ house: i + 1, sign: signName(d), domain: tr(domains[i]) })),
-      aspects: c.aspects.map((a) => ({
-        a: label(a.a), aspect: tr(aspects[a.angle]), b: label(a.b), orb: Number(a.orb.toFixed(1)),
+    const profileInfo = spreadAstroProfile(r, true);
+    const shared = {
+      time_known: Boolean(c.timeKnown),
+      placements,
+      ...(profileInfo.focus ? { focus: profileInfo.focus } : {}),
+      element_balance: {
+        spread: profileInfo.spreadElements,
+        natal: profileInfo.natalElements,
+        dignities: profileInfo.dignities,
+      },
+      card_astro_links: profileInfo.cards.map(({ position, card, attribution, elementLabel, matches }) => ({
+        position,
+        card,
+        ...(attribution ? { book_t: attribution } : {}),
+        ...(elementLabel ? { element: elementLabel } : {}),
+        ...(matches.length ? { matches } : {}),
       })),
     };
+    if (!c.timeKnown) return shared;
+    const keyAspects = c.aspects
+      .filter((a) => personalBodies.includes(a.a) || personalBodies.includes(a.b) || a.orb <= 3)
+      .sort((a, b) => a.orb - b.orb)
+      .slice(0, 10)
+      .map((a) => ({
+        a: label(a.a), aspect: tr(aspects[a.angle]), b: label(a.b), orb: Number(a.orb.toFixed(1)),
+      }));
+    return {
+      ...shared,
+      houses: c.houses.map((d, i) => ({ house: i + 1, sign: signName(d), domain: tr(domains[i]) })),
+      aspects: keyAspects,
+      ...(profileInfo.activeTransit ? { active_transit: profileInfo.activeTransit } : {}),
+    };
+  }
+  async function attachToReading(enable) {
+    if (!state.session) return false;
+    if (!enable) {
+      use = false;
+      pending = null;
+      delete state.session.cosmic;
+      tools();
+      return false;
+    }
+    if (!chart) return false;
+    if (!book || !rules) await loadSources();
+    if (!book || !rules) return false;
+    use = true;
+    pending = { chart, topic: manual || resolveTopic(state.session) };
+    capture();
+    return Boolean(state.session.cosmic);
   }
   return {
     init,
     aiContext,
+    spreadAstroProfile,
+    hasChart: () => Boolean(chart),
+    attachToReading,
+    ensureSources: () => (book && rules ? Promise.resolve(true) : loadSources()),
     render,
     tools,
     start,

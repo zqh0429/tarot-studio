@@ -5,10 +5,11 @@ import { lang, t, tr } from '../../core/i18n.js';
 import { getReading, state } from '../../core/state.js';
 import { Cosmos } from '../astrology/cosmos.js';
 import { cards, citation, keywords, name } from './catalog.js';
+import { faceArt } from './decks.js';
 import { Weave } from './interactions.js';
 import { bindReading, spreadSlots } from './reading-slots.js';
 import { parseReading } from './reading-response.js';
-import { titleOf, verdict } from './rules.js';
+import { hint, keyOf, titleOf, verdict } from './rules.js';
 import { plans } from './spreads.js';
 
 export const ArcanaAI=(()=>{
@@ -26,7 +27,7 @@ export const ArcanaAI=(()=>{
   });
  }
  function inputFor(r,synthesis){
-  const chart=r.cosmic?Cosmos.aiContext():null,withChart=!!chart;
+  const chart=r.cosmic?Cosmos.aiContext(r):null,withChart=!!chart;
   const draw=cardInput(r);
   return {
    route:withChart?'tarot_and_natal_chart':'tarot_only',
@@ -36,7 +37,7 @@ export const ArcanaAI=(()=>{
    spread:{id:r.plan,title:titleOf(r),description:tr(plans[r.plan][1]),positions:draw.map(c=>c.position)},
    cards:draw,
    ...(withChart?{
-    local_summary:{tarot:synthesis(r),card_relationships:Weave.clip(r),chart_reflection:Cosmos.clip(r)},
+    local_summary:{tarot:synthesis(r),card_relationships:Weave.clip(r)},
     natal_chart:chart
    }:{})
   };
@@ -55,8 +56,8 @@ export const ArcanaAI=(()=>{
   if(!response.ok)throw Error(body.error||'HTTP '+response.status);
   return body;
  }
- // The service streams one NDJSON event per finished section. Older servers
- // that only answer with JSON still work; they simply show everything at once.
+ // The service streams one NDJSON event per live delta or finished section.
+ // Older servers that only answer with JSON still work seamlessly.
  async function stream(data,signal,onEvent){
   const response=await fetch(endpoint,{
    cache:'no-store',redirect:'error',mode:'same-origin',signal,method:'POST',
@@ -139,38 +140,52 @@ export const ArcanaAI=(()=>{
  // fill it in place, and the final report keeps the same layout and scroll.
  const unoriented=o=>/^(不分正逆位|No orientation)$/.test(o||'');
  const items=values=>(values||[]).map(s=>`<li>${esc(s)}</li>`).join('');
+ function astroRibbon(astro){
+  if(!astro?.hasChart||!astro.focus)return '';
+  const tags=[astro.focus.theme,...astro.focus.planets.slice(0,2)];
+  if(astro.activeTransit){
+   const trs=astro.activeTransit;
+   tags.push(`${text('行运','Transit')} ${trs.transit_planet}${trs.aspect}${trs.natal_planet}`);
+  }
+  return `<div class="astroAnchorBar" aria-label="${text('本次星盘联读锚点','Active chart anchors')}"><span>☽ ${text('传统星盘联读','Traditional chart synthesis')}</span>${tags.map(v=>`<em>${esc(v)}</em>`).join('')}</div>`;
+ }
  function cardsSection(meta,rows,joint){
   if(!meta?.length)return '';
   return `<div class="readingCards"><h3>${text('逐张解读','Card by card')}</h3><ol>${meta.map((m,i)=>{
    const row=rows?.[i];
    const field=(k,tag,cls='')=>`<${tag} data-f="${k}"${cls?` class="${cls}"`:''}>${row?.[k]?esc(row[k]):''}</${tag}>`;
-   return `<li data-i="${i}"${row?'':' class="inkPending"'}><div class="readingPosition">${i+1} · ${esc(m.position)} · ${esc(m.card)}${unoriented(m.orientation)?'':' · '+esc(m.orientation)}</div>${joint?field('interpretation','p')+field('reflection','p','fine'):field('headline','h4')+field('interpretation','p')}</li>`;
+   return `<li data-i="${i}"${row?'':' class="inkPending"'}><div class="readingPosition">${i+1} · ${esc(m.position)} · ${esc(m.card)}${unoriented(m.orientation)?'':' · '+esc(m.orientation)}</div>${field('headline','h4')}${field('interpretation','p')}${joint?field('astro_note','p','cardAstroNote'):''}</li>`;
   }).join('')}</ol></div>`;
  }
- function renderTarot(r,meta,live){
+ function renderUnified(r,meta,live,joint,astro){
   const slot=(tag,k,cls='')=>`<${tag} data-k="${k}"${cls?` class="${cls}"`:''}>${r[k]?esc(r[k]):''}</${tag}>`;
+  const showAstro=joint||Boolean(r.astro_lens);
   return `<section class="tarotReading${live?' live':''}">
-   <div class="readingConclusion"><div class="readingLabel">${text('AI 解读 · 结论','AI reading · Conclusion')}</div>
+   ${astroRibbon(astro)}
+   <div class="readingConclusion"><div class="readingLabel">${showAstro?text('AI 星盘联读 · 结论','AI tarot × chart · Conclusion'):text('AI 解读 · 结论','AI reading · Conclusion')}</div>
     ${slot('strong','conclusion')}</div>
    ${slot('p','overview','readingOverview')}
+   ${showAstro?`<div class="readingAstroLens"><div class="readingLabel">☽ ${text('星盘共鸣 · 本命与牌阵对照','Astrological resonance · Chart × spread')}</div>${slot('p','astro_lens')}</div>`:''}
    ${live||r.insights?.length?`<div class="readingInsights"><h3>${text('关键启示','Key insights')}</h3><ul data-k="insights">${items(r.insights)}</ul></div>`:''}
-   ${cardsSection(meta,r.card_readings,false)}
    <div class="readingAdvice"><h3>${text('总结与建议','Summary & advice')}</h3>${slot('p','advice')}</div>
    ${live||r.follow_up?`<div class="readingFollow"><h3>${text('你可能还想问','A question you might ask next')}</h3>${slot('p','follow_up')}</div>`:''}
+   ${cardsSection(meta,r.card_readings,showAstro)}
    <small>${text('象征性解读，仅供自我反思，不是预测或专业建议。','Symbolic reflection, not a prediction or professional advice.')}</small>
   </section>`;
  }
- function renderJoint(r,meta,live){
-  const slot=(tag,k,cls='')=>`<${tag} data-k="${k}"${cls?` class="${cls}"`:''}>${r[k]?esc(r[k]):''}</${tag}>`;
+ // Preserve clean rendering for legacy saved journal entries created before schema unification.
+ function renderLegacyJoint(r,meta){
   const cardRows=meta?.length;
   const fine=`<p class="fine">${text('象征性解读，仅供自我反思，不是预测或专业建议。','Symbolic reflection, not a prediction or professional advice.')}</p>`;
-  return `<section class="aiReport${live?' live':''}"><div class="aiTop"><span>✦ ${text('外部 AI 解读','AI reading')}</span>${slot('b','title')}</div>${live||r.disclaimer?slot('p','disclaimer','fine'):''}${slot('p','overview')}${cardsSection(meta,r.card_readings,true)}${cardRows?`<h3>${text('整合主题','Synthesis')}</h3>`:''}${slot('p','synthesis')}<h3>${cardRows?text('可执行的一步','One practical step'):text('你可以这样做','What you can do')}</h3>${slot('p','action')}${live||r.reflection_questions?.length?`<h3>${text('继续思考','Further reflection')}</h3><ul data-k="reflection_questions">${items(r.reflection_questions)}</ul>`:''}${r.disclaimer?'':fine}</section>`;
+  const rowsHtml=cardRows?`<div class="readingCards"><h3>${text('逐张解读','Card by card')}</h3><ol>${meta.map((m,i)=>`<li><div class="readingPosition">${i+1} · ${esc(m.position)} · ${esc(m.card)}${unoriented(m.orientation)?'':' · '+esc(m.orientation)}</div><p>${esc(m.interpretation||'')}</p>${m.reflection?`<p class="fine">${esc(m.reflection)}</p>`:''}</li>`).join('')}</ol></div>`:'';
+  return `<section class="aiReport"><div class="aiTop"><span>✦ ${text('外部 AI 解读','AI reading')}</span><b>${esc(r.title||'')}</b></div>${r.disclaimer?`<p class="fine">${esc(r.disclaimer)}</p>`:''}<p>${esc(r.overview||'')}</p>${rowsHtml}${cardRows?`<h3>${text('整合主题','Synthesis')}</h3>`:''}<p>${esc(r.synthesis||'')}</p><h3>${cardRows?text('可执行的一步','One practical step'):text('你可以这样做','What you can do')}</h3><p>${esc(r.action||'')}</p>${r.reflection_questions?.length?`<h3>${text('继续思考','Further reflection')}</h3><ul>${items(r.reflection_questions)}</ul>`:''}${r.disclaimer?'':fine}</section>`;
  }
- function render(result,{meta,live=false,joint}={}){
+ function render(result,{meta,live=false,joint,astro}={}){
   if(!result)return '';
-  joint??=!(result.conclusion&&result.insights);
+  if(!live&&result.title&&result.synthesis&&!result.conclusion)return renderLegacyJoint(result,meta??result.card_readings);
+  joint??=Boolean(result.astro_lens||result.route==='tarot_and_natal_chart');
   meta??=result.card_readings;
-  return joint?renderJoint(result,meta,live):renderTarot(result,meta,live);
+  return renderUnified(result,meta,live,joint,astro);
  }
  const dialog=$('readingDialog'),body=$('readingBody'),actions=$('readingActions');
  function show(markup,keepScroll=false){
@@ -185,22 +200,105 @@ export const ArcanaAI=(()=>{
   const b=document.createElement('button');b.type='button';b.className=primary?'primary':'ghost';
   b.textContent=label;b.onclick=fn;actions.append(b);return b;
  }
+ // Instant interactive ritual panel: gives the reader an energy compass & clickable
+ // card clues at 0ms so waiting feels alive, informative and zero-friction.
+ function buildRitual(reading,astro){
+  const elKeys=['Fire','Earth','Air','Water'];
+  const elGlyph={Fire:'🜂',Earth:'🜃',Air:'🜁',Water:'🜄'};
+  const counts=astro.spreadElements;
+  const natal=astro.natalElements;
+  const elBtns=elKeys.map(k=>{
+   const label=tr(astro.elementMeta[k][0]);
+   const n=counts[k]||0;
+   const cN=natal?natal[k]||0:null;
+   return `<button type="button" class="elPill${n?' has':''}" data-el="${k}" aria-pressed="false"><span>${elGlyph[k]} ${esc(label)}</span><b>${n}${cN!==null?`<small>/${cN}</small>`:''}</b></button>`;
+  }).join('');
+  const thumbs=reading.picks.map((p,i)=>{
+   const cardMeta=astro.cards[i];
+   const hasMatch=Boolean(cardMeta?.matches?.length);
+   return `<button type="button" class="ritualCard${hasMatch?' matched':''}" data-peek="${i}" aria-pressed="false">${faceArt(p)}<span class="ritualPos">${i+1} · ${esc(cardMeta?.position||'')}</span><i class="ritualDot" aria-hidden="true"></i></button>`;
+  }).join('');
+  return `<section class="streamRitual" aria-label="${text('等待期互动牌阵罗盘','Interactive spread preview')}">
+   <div class="ritualHead">
+    <span>✦ ${text('能量罗盘 · 轻点元素或牌面先探线索','Energy compass · Tap elements or cards while writing')}</span>
+    ${natal?`<small>${text('牌阵 / 本命','Spread / Natal')}</small>`:''}
+   </div>
+   <div class="ritualElements" role="group">${elBtns}</div>
+   <p class="ritualNote" hidden></p>
+   <div class="ritualDeck" role="group">${thumbs}</div>
+   <div class="ritualPeek" hidden></div>
+  </section>`;
+ }
+ function wireRitual(reading,astro){
+  const box=body.querySelector('.streamRitual');
+  if(!box)return;
+  const note=box.querySelector('.ritualNote');
+  const peek=box.querySelector('.ritualPeek');
+  const key=keyOf(reading);
+  const elBtns=box.querySelectorAll('[data-el]');
+  elBtns.forEach(btn=>{
+   btn.onclick=()=>{
+    const activeNow=btn.getAttribute('aria-pressed')==='true';
+    elBtns.forEach(b=>b.setAttribute('aria-pressed','false'));
+    if(activeNow){note.hidden=true;return}
+    btn.setAttribute('aria-pressed','true');
+    const k=btn.dataset.el;
+    const [nameStr,descStr]=astro.elementMeta[k];
+    const n=astro.spreadElements[k]||0;
+    const cN=astro.natalElements?astro.natalElements[k]||0:null;
+    const dig=astro.dignities.find(d=>d.includes(tr(nameStr)))||astro.dignities[0]||'';
+    note.textContent=`${tr(nameStr)}（${tr(descStr)}）：${text(`本次牌阵 ${n} 张`,`${n} in spread`)}${cN!==null?text(` · 本命个人星体 ${cN} 颗`,` · ${cN} personal natal`):''}${dig?' · '+dig:''}`;
+    note.hidden=false;
+   };
+  });
+  const cardBtns=box.querySelectorAll('[data-peek]');
+  cardBtns.forEach(btn=>{
+   btn.onclick=()=>{
+    const i=Number(btn.dataset.peek);
+    const activeNow=btn.getAttribute('aria-pressed')==='true';
+    cardBtns.forEach(b=>b.setAttribute('aria-pressed','false'));
+    if(activeNow){peek.hidden=true;return}
+    btn.setAttribute('aria-pressed','true');
+    const p=reading.picks[i],meta=astro.cards[i];
+    const kw=key==='yn'?verdict(p.id):keywords(p);
+    const prompt=hint(key,i);
+    const matchText=meta?.matches?.length
+     ?`☽ ${meta.matches.map(m=>`${m.body}·${m.sign}${m.house?text(`第${m.house}宫`,` H${m.house}`):''}（${m.kind}）`).join(' / ')}`
+     :'';
+    const doneRow=body.querySelector(`.live [data-i="${i}"]:not(.inkPending)`);
+    peek.innerHTML=`<div class="peekTop"><strong>${i+1} · ${esc(meta.position)} · ${esc(meta.card)}</strong>${meta.attribution?`<span>Book T · ${esc(meta.attribution)}</span>`:''}</div>
+     ${matchText?`<p class="peekMatch">${esc(matchText)}</p>`:''}
+     <p><b>${text('传统关键词','Keywords')}：</b>${esc(kw)}</p>
+     ${meta.bookMeaning?`<p class="fine">${esc(meta.bookMeaning)}</p>`:''}
+     ${prompt?`<p class="peekPrompt">✧ ${esc(prompt)}</p>`:''}
+     ${doneRow?`<button type="button" class="ghost peekJump">${text('这张牌已写完，跳过去读 ↓','Ready — jump to this card ↓')}</button>`:''}`;
+    const jump=peek.querySelector('.peekJump');
+    if(jump)jump.onclick=()=>doneRow.scrollIntoView({behavior:'smooth',block:'center'});
+    peek.hidden=false;
+   };
+  });
+ }
  function progress(note){
   const el=body.querySelector('.streamStatus span');
   if(!el)return;
   const total=body.querySelectorAll('.live [data-i]').length;
   const done=body.querySelectorAll('.live [data-i]:not(.inkPending)').length;
+  const coreDone=Boolean(body.querySelector('.live [data-k="advice"]:not(:empty):not(.inkStreaming)'));
   const started=done||body.querySelector('.live [data-k]:not(:empty)');
   el.textContent=note||(!started
-   ?text('正在读牌，第一段马上出现…','Reading the spread; the first section is on its way…')
-   :done<total
-    ?text(`正在逐段书写 · 已完成 ${done} / ${total} 张`,`Writing section by section · ${done} of ${total} cards`)
-    :text('正在收束总结与建议…','Finishing the summary and advice…'));
+   ?text('正在起笔结论，可先轻点下方牌面预热…','Writing your conclusion — tap cards below while waiting…')
+   :!coreDone
+    ?text('结论与建议正在流式呈现…','Streaming conclusion, overview & advice…')
+    :done<total
+     ?text(`核心已就绪 · 正在并行书写单牌 (${done} / ${total})`,`Core ready · Writing cards in parallel (${done} / ${total})`)
+     :text('正在完成最终校验…','Finalizing reading…'));
  }
- function live(data){
+ function live(reading,data,astro){
   const meta=data.cards.map(({position,card,orientation})=>({position,card,orientation}));
   show(`<div class="streamStatus" role="status" aria-live="polite"><i aria-hidden="true"></i><span></span></div>`+
-   render({},{meta,live:true,joint:data.route==='tarot_and_natal_chart'}));
+   buildRitual(reading,astro)+
+   render({},{meta,live:true,joint:data.route==='tarot_and_natal_chart',astro}));
+  wireRitual(reading,astro);
   progress();
   button(text('停止解读','Stop'),()=>dialog.close());
  }
@@ -210,9 +308,15 @@ export const ArcanaAI=(()=>{
  function apply(event){
   const root=body.querySelector('.live');
   if(!root)return;
-  if(event.t==='field'&&/^[a-z_]+$/.test(event.k)){
+  if(event.t==='delta'&&/^[a-z_]+$/.test(event.k)){
    const el=root.querySelector(`[data-k="${event.k}"]`);
    if(!el)return;
+   el.classList.add('inkStreaming');
+   el.textContent=String(event.v);
+  }else if(event.t==='field'&&/^[a-z_]+$/.test(event.k)){
+   const el=root.querySelector(`[data-k="${event.k}"]`);
+   if(!el)return;
+   el.classList.remove('inkStreaming');
    if(Array.isArray(event.v))el.innerHTML=items(event.v);
    else el.textContent=String(event.v);
    ink(el);
@@ -221,13 +325,17 @@ export const ArcanaAI=(()=>{
    if(!li)return;
    li.querySelectorAll('[data-f]').forEach(el=>{el.textContent=event.v?.[el.dataset.f]||''});
    li.classList.remove('inkPending');ink(li);
+   body.querySelector(`.ritualCard[data-peek="${event.i}"]`)?.classList.add('ready');
   }else if(event.t==='retry'){
+   const from=event.from||0,to=Number.isInteger(event.to)?event.to:Infinity;
    root.querySelectorAll('[data-i]').forEach(li=>{
-    if(+li.dataset.i<event.from)return;
+    const idx=+li.dataset.i;
+    if(idx<from||idx>=to)return;
     li.classList.add('inkPending');li.querySelectorAll('[data-f]').forEach(el=>el.replaceChildren());
+    body.querySelector(`.ritualCard[data-peek="${idx}"]`)?.classList.remove('ready');
    });
-   if(event.from===0)root.querySelectorAll('[data-k]').forEach(el=>el.replaceChildren());
-   return progress(text('有一段没通过校验，正在重写这一段…','A section failed validation; rewriting it…'));
+   if(from===0)root.querySelectorAll('[data-k]').forEach(el=>{el.classList.remove('inkStreaming');el.replaceChildren()});
+   return progress(text('有一段没通过校验，正在自动重写这一段…','A section failed validation; rewriting it…'));
   }else return;
   progress();
  }
@@ -255,14 +363,23 @@ export const ArcanaAI=(()=>{
  });
  function report(opts,keepScroll=false){
   const r=getReading();
-  show(render(r.ai),keepScroll);
-  const hint=document.createElement('p');hint.className='readingLabel';
-  hint.textContent=text('点击牌面，查看单张完整解读','Select a card for its full interpretation');
-  body.append(hint,journalCards(r));
+  const isJoint=Boolean(r.ai?.route==='tarot_and_natal_chart'||r.ai?.astro_lens);
+  const astro=isJoint&&r.cosmic?Cosmos.spreadAstroProfile(r,true):null;
+  show(render(r.ai,{joint:isJoint,astro}),keepScroll);
+  const hintEl=document.createElement('p');hintEl.className='readingLabel';
+  hintEl.textContent=text('点击牌面，查看单张完整解读','Select a card for its full interpretation');
+  body.append(hintEl,journalCards(r));
   suggestPair(body,state.session,r,()=>dialog.close());
   const note=document.createElement('p');note.className='notice';
-  note.textContent=r.cosmic?t().ai.jointNotice:t().ai.notice;body.append(note);
+  note.textContent=isJoint?t().ai.jointNotice:t().ai.notice;body.append(note);
   const shareButton=button(text('分享牌阵','Share spread'),()=>$('shareSpread').click());
+  if(Cosmos.hasChart()){
+   button(isJoint?text('纯塔罗重读','Tarot only'):text('☽ 结合星盘重读','☽ Read with chart'),async()=>{
+    await Cosmos.attachToReading(!isJoint);
+    opts.renderResults();
+    interpret(opts,true);
+   });
+  }
   button(t().ai.retry,()=>interpret(opts,true));
   const saveButton=button(state.saved?t().saved:t().save,()=>{
    opts.save();saveButton.disabled=state.saved;
@@ -278,6 +395,7 @@ export const ArcanaAI=(()=>{
   if(partial){
    // Keep every finished paragraph on screen; only the unfinished slots dim.
    body.querySelector('.streamStatus')?.remove();
+   body.querySelectorAll('.inkStreaming').forEach(el=>el.classList.remove('inkStreaming'));
    body.querySelector('.live')?.classList.add('halted');
    body.insertAdjacentHTML('afterbegin',`<div class="streamError" role="alert"><strong>${text('解读没有写完','Reading incomplete')}</strong><p>${msg}</p></div>`);
    body.scrollTop=0;actions.replaceChildren();
@@ -296,8 +414,11 @@ export const ArcanaAI=(()=>{
   const beat=()=>{clearTimeout(idle);idle=setTimeout(()=>controller.abort(),90000)};
   const cap=setTimeout(()=>controller.abort(),360000);
   try{
+   await Cosmos.ensureSources();
+   if(active!==controller||current!==state.session)return;
    const reading=getReading(),data=inputFor(reading,opts.synthesis);
-   live(data);beat();
+   const astro=Cosmos.spreadAstroProfile(reading,data.route==='tarot_and_natal_chart');
+   live(reading,data,astro);beat();
    const result=await stream(data,controller.signal,event=>{
     beat();
     if(active===controller&&dialog.open)apply(event);

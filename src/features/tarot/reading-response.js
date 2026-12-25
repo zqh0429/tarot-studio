@@ -57,9 +57,9 @@ export function parseRow(row, { position, card, orientation }, data) {
   if (!sameCard || text(row.position) !== position || text(row.orientation) !== orientation) {
     throw Error('INVALID_SCHEMA');
   }
-  const detail = required(row, joint ? ['interpretation'] : ['meaning', 'signal', 'interpretation']);
-  if (joint) detail.reflection = text(row.reflection);
-  else detail.headline = text(row.headline);
+  const detail = required(row, ['meaning', 'signal', 'interpretation']);
+  detail.headline = text(row.headline);
+  if (joint) detail.astro_note = text(row.astro_note);
   return { position, card, orientation, ...detail };
 }
 
@@ -70,16 +70,8 @@ export function parseReading(content, data, { detailsOnly = false } = {}) {
   if (!Array.isArray(rows) || rows.length !== data.cards.length) throw Error('INVALID_SCHEMA');
   const card_readings = data.cards.map((expected, i) => parseRow(rows[i], expected, data));
   if (detailsOnly) return { card_readings };
-  if (joint) {
-    return {
-      ...required(result, ['title', 'overview', 'synthesis', 'action']),
-      disclaimer: text(result.disclaimer),
-      reflection_questions: list(result.reflection_questions, 2),
-      card_readings,
-    };
-  }
   return {
-    ...required(result, ['conclusion', 'overview', 'advice']),
+    ...required(result, joint ? ['conclusion', 'overview', 'astro_lens', 'advice'] : ['conclusion', 'overview', 'advice']),
     insights: list(result.insights, 3),
     follow_up: text(result.follow_up),
     card_readings,

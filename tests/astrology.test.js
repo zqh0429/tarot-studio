@@ -57,4 +57,9 @@ test('astrology reflection avoids blunt no-direct-match copy and intent controls
   for (const tone of ['rose:', 'blue:', 'sand:']) {
     assert.ok(starJar.includes(tone), `Missing ${tone} palette in star-jar.js`);
   }
+  assert.match(starJar, /JAR_CAPACITY\s*=\s*10\b/, 'Star jar should fill in ~10s (10 stars)');
+  const readingAI = read('src/features/tarot/reading-ai.js');
+  assert.match(readingAI, /mountStarJar\(dialog,\s*\{backdrop:true/);
+  const closeHandler = readingAI.match(/dialog\.addEventListener\('close',[\s\S]*?\}\);/);
+  assert.ok(closeHandler && !closeHandler[0].includes('cancel()'), 'Closing dialog must keep AI generation running in background');
 });

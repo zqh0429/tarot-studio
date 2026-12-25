@@ -17,14 +17,16 @@ export const ArcanaAI=(()=>{
  'use strict';
  const endpoint='/api/reading';
  let accessCode='';
- let active=null;
+ // Background-capable active job: closing the dialog hides UI while generation continues.
+ let job=null;
  let jarGame=null;
+ const text=(zh, en)=>lang==='zh'?zh:en;
  function stopJar(){
   const n=jarGame?.getFilled()||0;
   jarGame?.destroy();jarGame=null;
+  dialog.classList.remove('jarActive');
   return n;
  }
- const text=(zh, en)=>lang==='zh'?zh:en;
  function cardInput(r){
   return spreadSlots(r.plan,r.picks).map(({label,prompt},i)=>{
    const p=r.picks[i];
@@ -207,8 +209,6 @@ export const ArcanaAI=(()=>{
   const b=document.createElement('button');b.type='button';b.className=primary?'primary':'ghost';
   b.textContent=label;b.onclick=fn;actions.append(b);return b;
  }
- // Instant interactive ritual panel: gives the reader an energy compass & clickable
- // card clues at 0ms so waiting feels alive, informative and zero-friction.
  function buildRitual(reading,astro){
   const elKeys=['Fire','Earth','Air','Water'];
   const elGlyph={Fire:'🜂',Earth:'🜃',Air:'🜁',Water:'🜄'};
@@ -285,6 +285,21 @@ export const ArcanaAI=(()=>{
    };
   });
  }
+ function syncBgUI(){
+  const btn=$('aiRead');
+  if(!btn)return;
+  if(job&&job.session===state.session&&!job.done){
+   const total=job.data.cards.length;
+   const done=job.cards.filter(Boolean).length;
+   btn.disabled=false;
+   btn.textContent=done>0
+    ?text(`解读生成中 (${done}/${total}) · 点此查看`,`Generating (${done}/${total}) · View`)
+    :text('解读生成中 · 点此回来查看','Generating… View progress');
+   if(!dialog.open){
+    set('aiStatus',text('☽ AI 正在后台继续解读，可稍后点击上方按钮随时回来查看。','☽ Generating in the background — reopen anytime above.'));
+   }
+  }
+ }
  function progress(note){
   const el=body.querySelector('.streamStatus span');
   if(!el)return;
@@ -293,29 +308,75 @@ export const ArcanaAI=(()=>{
   const coreDone=Boolean(body.querySelector('.live [data-k="advice"]:not(:empty):not(.inkStreaming)'));
   const started=done||body.querySelector('.live [data-k]:not(:empty)');
   el.textContent=note||(!started
-   ?text('正在起笔结论，可先轻点下方牌面预热…','Writing your conclusion — tap cards below while waiting…')
+   ?text('正在起笔结论 · 框内移动鼠标变玻璃瓶接星星','Writing conclusion · Move pointer anywhere to catch stars')
    :!coreDone
-    ?text('结论与建议正在流式呈现…','Streaming conclusion, overview & advice…')
+    ?text('结论与建议正在流式呈现 · 下拉阅读也能接星','Streaming conclusion & advice · Catch stars while reading')
     :done<total
-     ?text(`核心已就绪 · 正在并行书写单牌 (${done} / ${total})`,`Core ready · Writing cards in parallel (${done} / ${total})`)
+     ?text(`核心已就绪 · 并行书写单牌 (${done}/${total}) · 关闭也会后台继续`,`Core ready · Cards (${done}/${total}) · Continues if closed`)
      :text('正在完成最终校验…','Finalizing reading…'));
  }
- function live(reading,data,astro){
+ function mountLiveDialog(activeJob){
   stopJar();
+  const {reading,data,astro}=activeJob;
   const meta=data.cards.map(({position,card,orientation})=>({position,card,orientation}));
   show(`<div class="streamStatus" role="status" aria-live="polite"><i aria-hidden="true"></i><span></span></div>`+
-   `<div class="streamJarSlot"></div>`+
-   `<details class="ritualFold"><summary>✦ ${text('能量罗盘与牌面线索（可边等边点）','Energy compass & card clues')}</summary>${buildRitual(reading,astro)}</details>`+
+   `<details class="ritualFold"><summary>✦ ${text('能量罗盘与牌面线索','Energy compass & card clues')}</summary>${buildRitual(reading,astro)}</details>`+
    render({},{meta,live:true,joint:data.route==='tarot_and_natal_chart',astro}));
-  jarGame=mountStarJar(body.querySelector('.streamJarSlot'));
   wireRitual(reading,astro);
-  progress();
-  button(text('停止解读','Stop'),()=>dialog.close());
+  // Hydrate any sections/cards already received while the dialog was closed!
+  const root=body.querySelector('.live');
+  if(root){
+   for(const [k,v] of Object.entries(activeJob.fields)){
+    const el=root.querySelector(`[data-k="${k}"]`);
+    if(!el)continue;
+    if(Array.isArray(v))el.innerHTML=items(v);
+    else el.textContent=String(v);
+   }
+   for(const [k,v] of Object.entries(activeJob.streaming)){
+    if(k in activeJob.fields)continue;
+    const el=root.querySelector(`[data-k="${k}"]`);
+    if(!el)continue;
+    el.classList.add('inkStreaming');
+    el.textContent=String(v);
+   }
+   activeJob.cards.forEach((cardRow,i)=>{
+    if(!cardRow)return;
+    const li=root.querySelector(`[data-i="${i}"]`);
+    if(!li)return;
+    li.querySelectorAll('[data-f]').forEach(el=>{el.textContent=cardRow?.[el.dataset.f]||''});
+    li.classList.remove('inkPending');
+    body.querySelector(`.ritualCard[data-peek="${i}"]`)?.classList.add('ready');
+   });
+  }
+  // Full-box Star Jar backdrop across the ENTIRE dialog so catching works while scrolling!
+  dialog.classList.add('jarActive');
+  jarGame=mountStarJar(dialog,{backdrop:true,initialFilled:activeJob.jarsFilled});
+  progress(activeJob.retryNote);
+  button(text('先收起，后台继续','Keep generating in background'),()=>dialog.close());
+  button(text('停止生成','Stop'),()=>cancel());
  }
  function ink(el){
   el.classList.remove('inkIn');void el.offsetWidth;el.classList.add('inkIn');
  }
- function apply(event){
+ function recordEvent(activeJob,event){
+  if(event.t==='delta'&&/^[a-z_]+$/.test(event.k)){
+   activeJob.streaming[event.k]=String(event.v);
+   activeJob.retryNote='';
+  }else if(event.t==='field'&&/^[a-z_]+$/.test(event.k)){
+   delete activeJob.streaming[event.k];
+   activeJob.fields[event.k]=event.v;
+   activeJob.retryNote='';
+  }else if(event.t==='card'&&Number.isInteger(event.i)){
+   activeJob.cards[event.i]=event.v;
+   activeJob.retryNote='';
+  }else if(event.t==='retry'){
+   const from=event.from||0,to=Number.isInteger(event.to)?event.to:activeJob.data.cards.length;
+   for(let i=from;i<to;i++)activeJob.cards[i]=null;
+   if(from===0){activeJob.fields={};activeJob.streaming={}}
+   activeJob.retryNote=text('有一段没通过校验，正在自动重写这一段…','A section failed validation; rewriting it…');
+  }
+ }
+ function applyDOM(event){
   const root=body.querySelector('.live');
   if(!root)return;
   if(event.t==='delta'&&/^[a-z_]+$/.test(event.k)){
@@ -351,9 +412,17 @@ export const ArcanaAI=(()=>{
  }
  function cancel(){
   stopJar();
-  active?.abort();active=null;
+  if(job){
+   job.controller.abort();
+   job=null;
+  }
   if(dialog.open)dialog.close();
-  $('aiRead').disabled=false;set('aiStatus','');
+  const btn=$('aiRead');
+  if(btn){
+   btn.disabled=false;
+   btn.textContent=state.session?.ai?tr('查看 AI 解读|View AI reading'):t().ai.read;
+  }
+  set('aiStatus','');
  }
  $('readingClose').onclick=()=>dialog.close();
  // Backdrop events target the dialog. Ignore clicks inside it and drags from the content.
@@ -368,9 +437,13 @@ export const ArcanaAI=(()=>{
   if(outside&&onBackdrop(event))dialog.close();
   outside=false;
  });
+ // Closing the dialog only detaches the visual overlay; active AI generation keeps running!
  dialog.addEventListener('close',()=>{
   if(dialog.open)return;
-  cancel();body.replaceChildren();actions.replaceChildren();
+  const filledNow=stopJar();
+  if(job&&!job.done)job.jarsFilled=filledNow;
+  body.replaceChildren();actions.replaceChildren();
+  syncBgUI();
  });
  function report(opts,keepScroll=false,jarsFilled=0){
   stopJar();
@@ -407,9 +480,7 @@ export const ArcanaAI=(()=>{
   const msg=esc(message(code));
   const partial=body.querySelector('.live [data-k]:not(:empty), .live [data-i]:not(.inkPending)');
   if(partial){
-   // Keep every finished paragraph on screen; only the unfinished slots dim.
    body.querySelector('.streamStatus')?.remove();
-   body.querySelector('.streamJarSlot')?.remove();
    body.querySelectorAll('.inkStreaming').forEach(el=>el.classList.remove('inkStreaming'));
    body.querySelector('.live')?.classList.add('halted');
    body.insertAdjacentHTML('afterbegin',`<div class="streamError" role="alert"><strong>${text('解读没有写完','Reading incomplete')}</strong><p>${msg}</p></div>`);
@@ -420,34 +491,66 @@ export const ArcanaAI=(()=>{
   button(text('重试','Retry'),()=>interpret(opts,true),true);
  }
  async function interpret(opts,refresh=false){
-  if(!state.revealed||active)return;
+  if(!state.revealed)return;
+  // Reopen the in-flight background reading seamlessly instead of starting a duplicate!
+  if(job&&job.session===state.session&&!job.done){
+   if(!refresh){
+    mountLiveDialog(job);
+    return;
+   }
+   cancel();
+  }else if(job){
+   cancel();
+  }
   if(state.session.ai&&!refresh){report(opts);return}
   const current=state.session,controller=new AbortController();
-  active=controller;$('aiRead').disabled=true;set('aiStatus','');
+  const activeJob={
+   session:current,reading:null,data:null,astro:null,opts,controller,
+   fields:{},streaming:{},cards:[],retryNote:'',done:false,jarsFilled:0
+  };
+  job=activeJob;
+  set('aiStatus','');
   // Streams stay alive with heartbeats, so only silence counts as a timeout.
   let idle;
   const beat=()=>{clearTimeout(idle);idle=setTimeout(()=>controller.abort(),90000)};
   const cap=setTimeout(()=>controller.abort(),360000);
   try{
    await Cosmos.ensureSources();
-   if(active!==controller||current!==state.session)return;
+   if(job!==activeJob||current!==state.session)return;
    const reading=getReading(),data=inputFor(reading,opts.synthesis);
    const astro=Cosmos.spreadAstroProfile(reading,data.route==='tarot_and_natal_chart');
-   live(reading,data,astro);beat();
+   activeJob.reading=reading;activeJob.data=data;activeJob.astro=astro;
+   mountLiveDialog(activeJob);
+   syncBgUI();
+   beat();
    const result=await stream(data,controller.signal,event=>{
     beat();
-    if(active===controller&&dialog.open)apply(event);
+    if(job!==activeJob||current!==state.session)return;
+    recordEvent(activeJob,event);
+    if(dialog.open)applyDOM(event);
+    else syncBgUI();
    });
-   if(active!==controller||current!==state.session||!dialog.open)return;
-   const jarsFilled=stopJar();
+   if(job!==activeJob||current!==state.session)return;
+   activeJob.done=true;
+   const totalJars=dialog.open?stopJar():activeJob.jarsFilled;
+   job=null;
    current.ai={...bindReading(reading,result),route:data.route,created_at:new Date().toISOString()};
-   state.saved=false;set('toast','');opts.renderDeck();opts.renderResults();report(opts,true,jarsFilled);
+   state.saved=false;set('toast','');opts.renderDeck();opts.renderResults();
+   if(dialog.open){
+    report(opts,true,totalJars);
+   }else{
+    set('aiStatus',text('✦ AI 解读已生成完毕，点击上方按钮随时查看！','✦ Your AI reading is ready — click above to view!'));
+   }
   }catch(e){
-   if(active!==controller||!dialog.open)return;
-   failure(opts,current,controller.signal.aborted?'TIMEOUT':e.message);
+   if(job!==activeJob)return;
+   job=null;
+   const code=controller.signal.aborted?'TIMEOUT':e.message;
+   if(current!==state.session)return;
+   opts.renderResults();
+   if(dialog.open)failure(opts,current,code);
+   else set('aiStatus',message(code));
   }finally{
    clearTimeout(idle);clearTimeout(cap);
-   if(active===controller){active=null;$('aiRead').disabled=false}
   }
  }
  return {openSettings,interpret,render,cancel};

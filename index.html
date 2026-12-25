@@ -38,8 +38,39 @@
   </head>
   <body>
     <div id="cover" aria-hidden="true">
-      <div class="coverCards"><i></i><i></i><i></i></div>
-      <em>Arcana</em>
+      <svg class="muchaArch" viewBox="0 0 600 840" preserveAspectRatio="xMidYMid slice" fill="none">
+        <path class="inkLine slow" pathLength="100" d="M36 804V286C36 142 154 32 300 32C446 32 564 142 564 286V804H36Z" />
+        <path class="inkLine delay1" pathLength="100" d="M52 788V288C52 153 163 48 300 48C437 48 548 153 548 288V788H52Z" />
+        <path class="inkLine delay1" pathLength="100" d="M52 152C52 86 104 48 172 48M548 152C548 86 496 48 428 48M52 696C52 754 96 788 158 788M548 696C548 754 504 788 442 788" />
+        <path class="inkFill" d="M300 18L304 29L315 33L304 37L300 48L296 37L285 33L296 29Z" />
+        <path class="inkFill" d="M74 72L77 80L85 83L77 86L74 94L71 86L63 83L71 80Z" />
+        <path class="inkFill" d="M526 72L529 80L537 83L529 86L526 94L523 86L515 83L523 80Z" />
+      </svg>
+      <div class="muchaCenter">
+        <div class="muchaMedallion">
+          <svg class="muchaHalo" viewBox="-200 -200 400 400" fill="none">
+            <circle class="inkLine" pathLength="100" r="184" />
+            <circle class="inkLine delay1" pathLength="100" r="170" />
+            <circle class="haloOrbit" r="154" stroke-dasharray="2 7" />
+            <path class="inkLine slow" pathLength="100" d="M0 -142C24 -116 42 -116 71 -123C59 -91 68 -75 100 -100C75 -68 91 -59 123 -71C116 -42 116 -24 142 0C116 24 116 42 123 71C91 59 75 68 100 100C68 75 59 91 71 123C42 116 24 116 0 142C-24 116 -42 116 -71 123C-59 91 -68 75 -100 100C-75 68 -91 59 -123 71C-116 42 -116 24 -142 0C-116 -24 -116 -42 -123 -71C-91 -59 -75 -68 -100 -100C-68 -75 -59 -91 -71 -123C-42 -116 -24 -116 0 -142Z" />
+            <circle class="inkLine delay2" pathLength="100" r="118" />
+            <path class="inkLine delay1" pathLength="100" d="M0 -188V-166M0 166V188M-188 0H-166M166 0H188M-133 -133L-117 -117M117 117L133 133M133 -133L117 -117M-117 117L-133 133" />
+            <path class="inkFill" d="M0 -198L3 -188L13 -185L3 -182L0 -172L-3 -182L-13 -185L-3 -188Z" />
+            <path class="inkFill" d="M0 172L3 182L13 185L3 188L0 198L-3 188L-13 185L-3 182Z" />
+            <path class="inkFill" d="M-198 0L-188 -3L-185 -13L-182 -3L-172 0L-182 3L-185 13L-188 3Z" />
+            <path class="inkFill" d="M172 0L182 -3L185 -13L188 -3L198 0L188 3L185 13L182 3Z" />
+          </svg>
+          <div class="coverCards"><i></i><i></i><i></i></div>
+        </div>
+        <div class="coverBrand">
+          <em>Arcana</em>
+          <span class="coverMotto">ATELIER · TAROT &amp; ASTROLOGIA</span>
+        </div>
+        <div class="coverProgress">
+          <div class="coverTrack"><b id="coverFill"></b></div>
+          <small id="coverStatus">✦</small>
+        </div>
+      </div>
     </div>
     <dialog id="tour" aria-labelledby="tourTitle" aria-describedby="tourText">
       <div id="halo"></div>

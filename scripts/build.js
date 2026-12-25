@@ -65,19 +65,37 @@ const viewsCssBuild = await build({
   loader: { '.woff2': 'file' },
 });
 
-// 3) Inline ultra-small critical boot CSS so the themed Mucha cover renders on Frame 1.
+// 3) Inline ultra-small critical boot CSS so the full-screen Mucha drawn opening renders on Frame 1.
 const criticalBoot = await transform(
   `
-  :root{color-scheme:light;--bg:#f5e2dc;--panel:#fff7f0;--text:#472336;--foil:#efcaae;--back-ink:#693047;--gilt-soft:#b4854c66;--gilt-glow:#e8c78a44;--back-art:url("/art/back-rose.webp")}
-  :root[data-tone="blue"]{--bg:#dae7f1;--panel:#f4f9fc;--text:#1c3553;--foil:#c8e0f3;--back-ink:#163862;--gilt-soft:#8d7c5866;--gilt-glow:#c8ddef48;--back-art:url("/art/back-blue.webp")}
-  :root[data-tone="sand"]{--bg:#efe2ca;--panel:#fff9ec;--text:#512e1d;--foil:#ffdb9f;--back-ink:#8b401e;--gilt-soft:#a976316e;--gilt-glow:#f5ce8a52;--back-art:url("/art/back-sand.webp")}
+  :root{color-scheme:light;--bg:#f5e2dc;--panel:#fff7f0;--text:#472336;--muted:#76505c;--gold:#852e49;--foil:#efcaae;--back-ink:#693047;--gilt:#b4854c;--gilt-soft:#b4854c66;--gilt-glow:#e8c78a44;--back-art:url("/art/back-rose.webp")}
+  :root[data-tone="blue"]{--bg:#dae7f1;--panel:#f4f9fc;--text:#1c3553;--muted:#475f79;--gold:#254e79;--foil:#c8e0f3;--back-ink:#163862;--gilt:#9c8656;--gilt-soft:#8d7c5866;--gilt-glow:#c8ddef48;--back-art:url("/art/back-blue.webp")}
+  :root[data-tone="sand"]{--bg:#efe2ca;--panel:#fff9ec;--text:#512e1d;--muted:#79553b;--gold:#903f15;--foil:#ffdb9f;--back-ink:#8b401e;--gilt:#a97631;--gilt-soft:#a976316e;--gilt-glow:#f5ce8a52;--back-art:url("/art/back-sand.webp")}
   body{margin:0;background:var(--bg);color:var(--text)}
   .hidden{display:none!important}
-  #cover{position:fixed;inset:0;z-index:900;display:grid;place-content:center;justify-items:center;gap:42px;background:radial-gradient(circle 220px at 50% 45%,var(--gilt-glow),transparent 72%),radial-gradient(ellipse,var(--panel),var(--bg) 78%);pointer-events:none}
-  #cover.gone{display:none}
-  .coverCards{width:min(34vw,18svh,156px);aspect-ratio:18/31;position:relative}
-  .coverCards i{position:absolute;inset:0;border-radius:5%;background:var(--back-art) center/100% 100%;background-color:var(--back-ink);outline:1px solid var(--foil);outline-offset:-1px}
-  #cover em{font:italic clamp(40px,8vw,68px) Georgia,serif;color:var(--text)}
+  #cover{position:fixed;inset:0;z-index:900;display:grid;place-items:center;background:radial-gradient(circle 280px at 50% 44%,var(--gilt-glow),transparent 74%),radial-gradient(ellipse,var(--panel),var(--bg) 80%);transition:opacity .48s ease,transform .52s ease}
+  #cover.leaving{opacity:0;transform:scale(1.028);pointer-events:none}
+  #cover.gone{display:none!important}
+  #cover .muchaArch{position:absolute;inset:18px;width:calc(100% - 36px);height:calc(100% - 36px);max-width:720px;margin:auto;pointer-events:none;opacity:.78}
+  #cover .muchaCenter{position:relative;z-index:2;display:grid;justify-items:center;gap:22px;padding:20px}
+  #cover .muchaMedallion{position:relative;width:min(72vw,44svh,320px);aspect-ratio:1;display:grid;place-items:center}
+  #cover .muchaHalo{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  #cover .inkLine{stroke:var(--gilt);stroke-width:1.15;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;animation:muchaDraw 1.3s cubic-bezier(.32,.04,.2,1) forwards}
+  #cover .haloOrbit{stroke:var(--gilt);stroke-opacity:.45;stroke-width:.95}
+  #cover .inkFill{fill:var(--gilt);opacity:.82}
+  #cover .coverCards{width:37%;max-width:122px;aspect-ratio:18/31;position:relative}
+  #cover .coverCards i{position:absolute;inset:0;border-radius:5%;background:var(--back-art) center/100% 100%;background-color:var(--back-ink);outline:1px solid var(--foil);outline-offset:-1px}
+  #cover .coverCards i:first-child{transform:translateX(-40%) rotate(-19deg)}
+  #cover .coverCards i:nth-child(2){transform:translateX(40%) rotate(19deg)}
+  #cover .coverCards i:last-child{top:-5%;bottom:5%}
+  #cover .coverBrand{text-align:center;display:grid;gap:6px}
+  #cover em{font:italic clamp(40px,8vw,68px)/1 Georgia,serif;color:var(--text)}
+  #cover .coverMotto{font:500 11px/1.3 Georgia,serif;letter-spacing:.34em;color:var(--gilt)}
+  #cover .coverProgress{width:min(64vw,240px);display:grid;gap:8px;text-align:center}
+  #cover .coverTrack{height:2px;width:100%;background:#b4854c38;border-radius:2px;overflow:hidden}
+  #cover #coverFill{display:block;width:100%;height:100%;background:var(--gold);transform-origin:left center;transform:scaleX(.14)}
+  #cover #coverStatus{font:italic 13px/1.4 Georgia,serif;color:var(--muted)}
+  @keyframes muchaDraw{to{stroke-dashoffset:0}}
 `,
   { loader: 'css', minify: true },
 );

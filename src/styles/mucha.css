@@ -82,41 +82,152 @@ body > header::after {
   pointer-events: none;
 }
 
-/* Opening cover: Mucha celestial halo framing the unfolding cards */
+/* Opening cover: Full-screen Mucha self-drawing lithograph & gilded preloader */
 #cover {
   background:
-    radial-gradient(circle 220px at 50% 45%, color-mix(in srgb, var(--gilt-glow) 75%, transparent), transparent 72%),
-    radial-gradient(ellipse, var(--panel), var(--bg) 78%);
-  animation: coverOut 0.24s ease-in 0.34s both;
+    radial-gradient(circle 280px at 50% 44%, color-mix(in srgb, var(--gilt-glow) 85%, transparent), transparent 74%),
+    radial-gradient(ellipse, var(--panel), var(--bg) 80%);
+  animation: none;
+  pointer-events: auto;
+  transition: opacity 0.48s var(--ease-silk), transform 0.52s var(--ease-silk);
 }
-#cover::before,
-#cover::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 45%;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
+#cover.leaving {
+  opacity: 0;
+  transform: scale(1.028);
   pointer-events: none;
 }
-#cover::before {
-  width: min(74vw, 310px);
-  aspect-ratio: 1;
-  border: 1px solid var(--gilt-soft);
-  box-shadow: 0 0 0 10px color-mix(in srgb, var(--gilt) 8%, transparent);
+#cover.gone {
+  display: none !important;
 }
-#cover::after {
-  width: min(64vw, 266px);
+#cover .muchaArch {
+  position: absolute;
+  inset: clamp(10px, 2.4vmin, 26px);
+  width: calc(100% - clamp(20px, 4.8vmin, 52px));
+  height: calc(100% - clamp(20px, 4.8vmin, 52px));
+  max-width: 720px;
+  margin: auto;
+  pointer-events: none;
+  opacity: 0.78;
+}
+#cover .muchaCenter {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: clamp(16px, 2.8vh, 28px);
+  padding: 20px;
+}
+#cover .muchaMedallion {
+  position: relative;
+  width: min(72vw, 44svh, 320px);
   aspect-ratio: 1;
-  border: 1px dashed var(--gilt-soft);
-  opacity: 0.72;
+  display: grid;
+  place-items: center;
+}
+#cover .muchaHalo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+#cover .inkLine {
+  stroke: var(--gilt);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: muchaDraw 1.25s cubic-bezier(0.32, 0.04, 0.2, 1) forwards;
+}
+#cover .inkLine.slow {
+  stroke-width: 0.95;
+  animation-duration: 1.55s;
+}
+#cover .inkLine.delay1 {
+  stroke-opacity: 0.72;
+  animation-delay: 0.14s;
+}
+#cover .inkLine.delay2 {
+  stroke-opacity: 0.58;
+  animation-delay: 0.28s;
+}
+#cover .haloOrbit {
+  stroke: var(--gilt);
+  stroke-opacity: 0.46;
+  stroke-width: 0.95;
+  animation: muchaSpin 28s linear infinite;
+}
+#cover .inkFill {
+  fill: var(--gilt);
+  opacity: 0;
+  animation: muchaStarIn 0.65s ease-out 0.36s forwards;
+}
+#cover .coverCards {
+  width: 37%;
+  max-width: 122px;
+}
+#cover .coverBrand {
+  text-align: center;
+  display: grid;
+  gap: 6px;
 }
 #cover em {
   letter-spacing: 0.02em;
+  line-height: 1;
   text-shadow: 0 2px 16px color-mix(in srgb, var(--gilt) 24%, transparent);
 }
-#cover.gone {
-  display: none;
+#cover .coverMotto {
+  font: 500 11px/1.3 var(--serif);
+  letter-spacing: 0.34em;
+  color: var(--gilt);
+}
+#cover .coverProgress {
+  width: min(64vw, 240px);
+  display: grid;
+  gap: 8px;
+  text-align: center;
+}
+#cover .coverTrack {
+  height: 2px;
+  width: 100%;
+  background: color-mix(in srgb, var(--gilt) 22%, transparent);
+  border-radius: 2px;
+  overflow: hidden;
+}
+#cover #coverFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--gilt-soft), var(--gold), var(--gilt));
+  transform-origin: left center;
+  transform: scaleX(0.14);
+  transition: transform 0.16s linear;
+}
+#cover #coverStatus {
+  font: italic 13px/1.4 var(--serif);
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  min-height: 1.4em;
+}
+@keyframes muchaDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes muchaSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes muchaStarIn {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0.85;
+    transform: none;
+  }
 }
 
 /* Illuminated section hero with delicate filigree divider */

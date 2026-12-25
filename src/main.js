@@ -1,4 +1,5 @@
 import { suggestRotation } from './features/wide-draw.js';
+import { runOpeningRitual } from './features/opening.js';
 import { $, set } from './core/dom.js';
 import { lang, t, tr, toggleLanguage } from './core/i18n.js';
 import { state } from './core/state.js';
@@ -295,22 +296,7 @@ $('aiRead').onclick = async () => {
   const [, ai] = await Promise.all([ensureNotes(), loadAI()]);
   ai.interpret({ synthesis, renderDeck, renderResults, save });
 };
-const cover = $('cover');
-if (cover) {
-  cover.addEventListener('animationend', (e) => {
-    if (e.target === cover) cover.classList.add('gone');
-  });
-}
-Cosmos.init({
-  navigate,
-  renderResults,
-  cancelReading: () => {
-    aiInstance?.cancel();
-    renderDeck();
-  },
-}).catch(() => {});
-
-loadDeck()
+const deckBoot = loadDeck()
   .then(() => {
     renderLabels();
     $('pairNav').disabled = false;
@@ -330,13 +316,53 @@ loadDeck()
       'tourStart',
     ])
       $(id).disabled = false;
-
-    // Warm Waite meanings in idle time after the table is interactive.
-    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 600));
-    idle(() => {
-      ensureNotes().catch(() => {});
-    });
   })
   .catch(() => {
     set('status', 'Deck unavailable · 请刷新重试');
   });
+
+const profileInit = Cosmos.init({
+  navigate,
+  renderResults,
+  cancelReading: () => {
+    aiInstance?.cancel();
+    renderDeck();
+  },
+}).catch(() => {});
+
+runOpeningRitual([
+  {
+    zh: '正在唤醒经典韦特牌库…',
+    en: 'Awakening the Waite tarot deck…',
+    run: () => Promise.all([deckBoot, ensureNotes()]),
+  },
+  {
+    zh: '正在装帧答案之书与星象封面…',
+    en: 'Binding the Book of Answers…',
+    run: async () => {
+      unlockDeferredStyles();
+      const book = await loadBook();
+      await book.warm();
+    },
+  },
+  {
+    zh: '正在联结双人合盘画室…',
+    en: 'Attuning Paired Tarot sanctuary…',
+    run: async () => {
+      const pair = await loadPair();
+      await Promise.race([pair.warm(), new Promise((r) => setTimeout(r, 1400))]);
+    },
+  },
+  {
+    zh: '正在备齐每日、知识库与星盘…',
+    en: 'Preparing Daily, Library & Natal Chart…',
+    run: () =>
+      Promise.allSettled([
+        loadDaily(),
+        loadLibrary(),
+        loadJournal(),
+        Cosmos.ensure(),
+        profileInit,
+      ]),
+  },
+]);

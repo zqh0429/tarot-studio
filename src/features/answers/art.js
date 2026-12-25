@@ -10,6 +10,7 @@ export const books = [
   { subtitle: 'CINEMA ANSWERS', shade: '#144056', light: '#50889e', gold: '#ffd293' },
 ];
 const tau = Math.PI * 2;
+const pathCache = new Map();
 function rng(k) {
   return () => (k = (Math.imul(k, 1664525) + 1013904223) >>> 0) / 4294967296;
 }
@@ -19,7 +20,11 @@ function gradient(c, x, y, X, Y, colors) {
   return g;
 }
 function stroke(c, path, w = 1, fill = false) {
-  const p = new Path2D(path);
+  let p = pathCache.get(path);
+  if (!p) {
+    p = new Path2D(path);
+    pathCache.set(path, p);
+  }
   c.lineWidth = w;
   if (fill) c.fill(p);
   else c.stroke(p);
@@ -37,17 +42,37 @@ function star(c, x, y, r) {
   stroke(c, 'M0 -12Q1 -1 9 0Q1 1 0 12Q-1 1 -9 0Q-1 -1 0 -12', 1, true);
   c.restore();
 }
-function grit(c, amount, seed) {
-  const W = c.canvas.width,
-    H = c.canvas.height,
-    im = c.getImageData(0, 0, W, H),
-    p = im.data,
-    r = rng(seed);
-  for (let k = 0; k < p.length; k += 4) {
-    let n = (r() + r() - 1) * amount;
-    for (let m = 0; m < 3; m++) p[k + m] += n;
+let leatherTile = null;
+function getLeatherTile() {
+  if (leatherTile) return leatherTile;
+  const tile = document.createElement('canvas');
+  const size = 192;
+  tile.width = tile.height = size;
+  const tc = tile.getContext('2d');
+  const r = rng(72);
+  tc.globalAlpha = 0.22;
+  for (let j = 0; j < 2600; j++) {
+    tc.fillStyle = r() > 0.5 ? '#ffe4ba' : '#06000b';
+    tc.fillRect(r() * size, r() * size, 1 + 3.6 * r(), 0.8 + 2.2 * r());
   }
-  c.putImageData(im, 0, 0);
+  tc.globalAlpha = 1;
+  const im = tc.getImageData(0, 0, size, size);
+  const p = im.data;
+  const nr = rng(103);
+  for (let k = 0; k < p.length; k += 4) {
+    const n = (nr() + nr() - 1) * 42;
+    const v = n >= 0 ? 255 : 0;
+    const a = Math.min(255, Math.round(Math.abs(n) * 1.45));
+    if (a > p[k + 3]) {
+      p[k] = v ? 255 : 8;
+      p[k + 1] = v ? 236 : 4;
+      p[k + 2] = v ? 204 : 12;
+      p[k + 3] = a;
+    }
+  }
+  tc.putImageData(im, 0, 0);
+  leatherTile = tile;
+  return tile;
 }
 function heavens(b) {
   const c = $('bookSky').getContext('2d'),
@@ -239,13 +264,9 @@ export function cover(index, canvas = $('bookBinding'), mini = false) {
     c.fillRect(6, y + 8, 45, 2);
   }
   c.save();
-  c.globalAlpha = 0.13;
-  for (let j = 0; j < 38000; j++) {
-    c.fillStyle = r() > 0.5 ? '#ffe4ba' : '#06000b';
-    const x = r() * 768,
-      y = r() * 1024;
-    c.fillRect(x, y, 1 + 4 * r(), 2.5 * r());
-  }
+  c.globalAlpha = mini ? 0.42 : 0.62;
+  c.fillStyle = c.createPattern(getLeatherTile(), 'repeat');
+  c.fillRect(0, 0, 768, 1024);
   c.restore();
   const foil = gradient(c, 123, 71, 729, 941, [
     '#906436',
@@ -355,7 +376,6 @@ export function cover(index, canvas = $('bookBinding'), mini = false) {
   c.lineWidth = 5;
   c.strokeRect(3, 3, 761, 1016);
   c.restore();
-  grit(c, mini ? 17 : 38, 103);
   if (mini) return;
   const ink = $('bookInk').getContext('2d');
   ink.clearRect(0, 0, 520, 520);
@@ -367,12 +387,23 @@ export function cover(index, canvas = $('bookBinding'), mini = false) {
   ink.restore();
   heavens(index);
 }
+let cachedGrainUrl = '';
 export function paperTexture() {
-  const grain = document.createElement('canvas');
-  grain.width = grain.height = 180;
-  const gc = grain.getContext('2d');
-  gc.fillStyle = '#bbb';
-  gc.fillRect(0, 0, 180, 180);
-  grit(gc, 200, 9);
-  $('answersView').style.setProperty('--grain', 'url(' + grain.toDataURL() + ')');
+  if (!cachedGrainUrl) {
+    const grain = document.createElement('canvas');
+    const size = 128;
+    grain.width = grain.height = size;
+    const gc = grain.getContext('2d');
+    const im = gc.createImageData(size, size);
+    const p = im.data;
+    const r = rng(9);
+    for (let k = 0; k < p.length; k += 4) {
+      const v = Math.max(0, Math.min(255, Math.round(187 + (r() + r() - 1) * 195)));
+      p[k] = p[k + 1] = p[k + 2] = v;
+      p[k + 3] = 255;
+    }
+    gc.putImageData(im, 0, 0);
+    cachedGrainUrl = 'url(' + grain.toDataURL() + ')';
+  }
+  $('answersView').style.setProperty('--grain', cachedGrainUrl);
 }

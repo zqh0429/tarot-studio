@@ -22,6 +22,7 @@ import {
 const draw = createDraw();
 const text = () => t().answers;
 let library,
+  loadPromise = null,
   loading = false,
   feedback,
   diary,
@@ -49,28 +50,53 @@ function say(s) {
   notice = setTimeout(() => set('pageStatus', ''), 4200);
 }
 async function load() {
-  if (library || loading) return;
+  if (library) return library;
+  if (loadPromise) return loadPromise;
   loading = true;
   render();
-  try {
-    const response = await fetch('./data/answers.json');
-    if (!response.ok) throw Error('Book pages unavailable');
-    const data = await response.json();
-    if (
-      !volumes.every(
-        (v) =>
-          data[v]?.length > 1 &&
-          data[v].every((p, i) => p?.id === i + 1 && p.prompt?.en && p.prompt?.zh),
+  loadPromise = (async () => {
+    try {
+      const response = await fetch('./data/answers.json', { credentials: 'omit' });
+      if (!response.ok) throw Error('Book pages unavailable');
+      const data = await response.json();
+      if (
+        !volumes.every(
+          (v) =>
+            data[v]?.length > 1 &&
+            data[v].every((p, i) => p?.id === i + 1 && p.prompt?.en && p.prompt?.zh),
+        )
       )
-    )
-      throw Error('Invalid pages');
-    library = data;
-  } catch (error) {
-    console.warn(error);
-  } finally {
-    loading = false;
-    render();
-  }
+        throw Error('Invalid pages');
+      library = data;
+      return data;
+    } catch (error) {
+      console.warn(error);
+      return null;
+    } finally {
+      loading = false;
+      loadPromise = null;
+      render();
+    }
+  })();
+  return loadPromise;
+}
+function warm() {
+  const dataReady = load();
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => {
+      if (!painted) {
+        $('answersView').style.setProperty('--wine', books[index()].shade);
+        paperTexture();
+      }
+      requestAnimationFrame(() => {
+        if (painted !== volume + lang) {
+          cover(index());
+          painted = volume + lang;
+        }
+        dataReady.finally(resolve);
+      });
+    });
+  });
 }
 function shelf() {
   const a = text();
@@ -445,4 +471,4 @@ function init(go) {
   $('bookStories').onclick = () => collection(true);
   $('marks').querySelector('.bookBack').onclick = () => show('bookReading');
 }
-export const AnswerBook = { init, load, render, editFromJournal };
+export const AnswerBook = { init, load, warm, render, editFromJournal };

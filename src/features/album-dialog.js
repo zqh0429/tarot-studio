@@ -47,27 +47,31 @@ export function albumMarkup() {
   </button>
   <dialog id="cardAlbum" aria-labelledby="albumTitle">
     <div class="albumHead">
-      <div><div id="albumMonth"></div><h2 id="albumTitle">${tr('月度图鉴|Monthly collection')}</h2></div>
-      <button id="albumCheck"></button>
-      <button id="albumClose" aria-label="${tr('关闭图鉴|Close collection')}" autofocus>×</button>
+      <div><h2 id="albumTitle">${tr('月度图鉴|Monthly collection')}</h2><div id="albumMonth"></div></div>
+      <div class="albumHeadActions">
+        <button id="albumCheck" class="ghost"></button>
+        <button type="button" id="albumExportBtn" class="primary">✦ ${tr('导出海报|Export')}</button>
+        <button id="albumClose" aria-label="${tr('关闭图鉴|Close collection')}" autofocus>×</button>
+      </div>
     </div>
     <div class="albumModeBar">
-      <div class="albumModeGroup" role="group" aria-label="${tr('图鉴视图|Collection view')}">
-        <button type="button" data-album-view="tableau" aria-pressed="true">✦ ${tr('群像大厅|Grand Hall')}</button>
-        <button type="button" data-album-view="grid" aria-pressed="false">${tr('经典卡格|Card grid')}</button>
+      <div class="albumModeLeft">
+        <div class="albumModeGroup" role="group" aria-label="${tr('图鉴视图|Collection view')}">
+          <button type="button" data-album-view="tableau" aria-pressed="true">✦ ${tr('群像大厅|Grand Hall')}</button>
+          <button type="button" data-album-view="grid" aria-pressed="false">${tr('经典卡格|Card grid')}</button>
+        </div>
+        <div class="albumModeGroup" role="group" aria-label="${tr('统计范围|Collection scope')}">
+          <button type="button" data-album-scope="month" aria-pressed="true">${tr('本月|This month')}</button>
+          <button type="button" data-album-scope="all" aria-pressed="false">${tr('总图鉴|All time')}</button>
+        </div>
       </div>
-      <div class="albumModeGroup" role="group" aria-label="${tr('统计范围|Collection scope')}">
-        <button type="button" data-album-scope="month" aria-pressed="true">${tr('本月|This month')}</button>
-        <button type="button" data-album-scope="all" aria-pressed="false">${tr('总图鉴|All time')}</button>
+      <div class="albumTools" id="albumGridTools" hidden>
+        <div class="albumSort">
+          <button data-order="first">${tr('获得顺序|First drawn')}</button>
+          <button data-order="deck">${tr('塔罗牌顺序|Deck order')}</button>
+        </div>
+        <span id="albumLit"></span>
       </div>
-      <button type="button" id="albumExportBtn" class="primary">✦ ${tr('导出图鉴海报|Export poster')}</button>
-    </div>
-    <div class="albumTools" id="albumGridTools" hidden>
-      <div class="albumSort">
-        <button data-order="first">${tr('获得顺序|First drawn')}</button>
-        <button data-order="deck">${tr('塔罗牌顺序|Deck order')}</button>
-      </div>
-      <span id="albumLit"></span>
     </div>
     <div id="albumTableau"></div>
     <div id="albumGrid" hidden></div>
@@ -157,7 +161,8 @@ export function mountAlbum(today) {
     if (first) {
       figure.querySelector('button.portrait').onclick = (e) => {
         e.stopPropagation();
-        const unlocked = activeEntries().filter((c) => c.first);
+        const sourceList = ordered || activeEntries();
+        const unlocked = sourceList.filter((c) => c.first);
         const idx = unlocked.findIndex((c) => c.id === id);
         if (idx >= 0) {
           openAlbumCard(unlocked, idx, {
@@ -210,6 +215,8 @@ export function mountAlbum(today) {
     const list = activeEntries();
     const count = list.filter((c) => c.first).length;
     $('albumLit').textContent = '✦ ' + count + ' / 78';
+    $('albumTitle').textContent =
+      scope === 'all' ? tr('塔罗总图鉴|All-time collection') : tr('月度图鉴|Monthly collection');
     $('albumMonth').textContent =
       scope === 'all' ? tr('历史累计 · |All-time · ') + count + ' / 78' : monthLabel + ' · ' + count + ' / 78';
   }
@@ -233,8 +240,10 @@ export function mountAlbum(today) {
       ordered = albumOrder(activeEntries(), order);
       tiles.clear();
       size = 0;
+      resize.disconnect();
       resize.observe(grid);
       layoutGrid();
+      requestAnimationFrame(() => layoutGrid());
     }
   }
 

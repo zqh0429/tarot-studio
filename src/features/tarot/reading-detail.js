@@ -191,7 +191,7 @@ function openAlbumCard(entries, startIndex, { source = null, originRect = null, 
       ? `<section><h3>✦ ${tr('遇见足迹|Collection note')}</h3><p>${
           period ? esc(period) + ' · ' : ''
         }${tr('首次抽到于 |First drawn on ')}${esc(entry.first.day)}${
-          entry.count > 1 ? tr(` · 共遇见 ${entry.count} 次`, ` · drawn ${entry.count} times`) : ''
+          entry.count > 1 ? tr(` · 共遇见 ${entry.count} 次| · drawn ${entry.count} times`) : ''
         }</p></section>`
       : '';
     content.innerHTML = `

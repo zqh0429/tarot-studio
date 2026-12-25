@@ -209,22 +209,23 @@ body:has(#dailyPoster[open]){overflow:hidden}
 #openAlbum i {display:block;height:5px;border-radius:5px;background:var(--line);flex:1}
 #openAlbum #albumProgress {background:linear-gradient(90deg,var(--gold),#c7944d)}
 html:has(#cardAlbum[open]) {overflow:hidden;scrollbar-gutter:stable}
-#cardAlbum {width:min(94vw,832px);max-width:none;height:min(92vh,742px);height:min(92dvh,742px);max-height:none;overflow:hidden;margin:auto;padding:clamp(14px,3vw,28px);border:1px solid var(--line);border-radius:20px;background:radial-gradient(ellipse at top left,var(--bg),var(--panel) 65%);color:var(--text);box-shadow:0 18px 80px #230f1d55;overscroll-behavior:contain}
-#cardAlbum[open] {display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:15px}
+#cardAlbum {box-sizing:border-box;width:min(920px,calc(100vw - 24px));max-width:calc(100vw - 24px);height:min(780px,92dvh);max-height:92dvh;overflow:hidden;margin:auto;padding:clamp(12px,2vw,20px);border:1px solid var(--line);border-radius:20px;background:radial-gradient(ellipse at top left,var(--bg),var(--panel) 65%);color:var(--text);box-shadow:0 18px 80px #230f1d55;overscroll-behavior:contain}
+#cardAlbum[open] {display:flex;flex-direction:column;gap:10px}
 #cardAlbum::backdrop {background:#23121ec2;backdrop-filter:none}
-.albumHead,.albumTools,.albumPager,.albumSort {display:flex;align-items:center;gap:10px}
-.albumHead>div {margin-right:auto}
-#albumMonth {color:var(--muted);font:italic 15px var(--serif);letter-spacing:.06em}
-#albumTitle {font:normal clamp(24px,3vw,32px) var(--reading);margin:4px 0 0}
+.albumHead,.albumTools,.albumPager,.albumSort {display:flex;align-items:center;gap:10px;flex:none}
+.albumHead {flex-wrap:wrap;min-width:0}
+.albumHead>div {margin-right:auto;min-width:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px}
+#albumMonth {color:var(--muted);font:italic 14px var(--serif);letter-spacing:.05em}
+#albumTitle {font:normal clamp(20px,2.4vw,26px)/1.15 var(--reading);margin:0}
 #cardAlbum button {touch-action:manipulation}
-#cardAlbum #albumClose {width:42px;height:42px;padding:0;border:1px solid var(--line);border-radius:50%;font:26px Georgia;flex:none}
-#cardAlbum #albumCheck {padding:10px 12px;font-size:15px}
-.albumTools {justify-content:space-between;border-block:1px solid var(--line);padding:9px 0}
-.albumSort {gap:3px}
-#cardAlbum .albumSort button {padding:10px 15px;border-radius:22px}
+#cardAlbum #albumClose {width:38px;height:38px;padding:0;border:1px solid var(--line);border-radius:50%;font:24px Georgia;flex:none}
+#cardAlbum #albumCheck {padding:6px 10px;font-size:14px}
+.albumTools {justify-content:space-between;gap:8px;padding:0;border:0}
+.albumSort {gap:4px}
+#cardAlbum .albumSort button {min-height:34px;padding:4px 12px;border-radius:22px;font-size:13px}
 #cardAlbum .albumSort [aria-pressed=true] {background:var(--back-ink);color:var(--panel)}
-#albumLit {font:italic 18px Georgia;white-space:nowrap;color:var(--gold)}
-#albumGrid {display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:var(--gap);align-items:center;touch-action:pan-y pinch-zoom;user-select:none;min-height:0}
+#albumLit {font:italic 15px Georgia;white-space:nowrap;color:var(--gold)}
+#albumGrid {flex:1 1 0;width:100%;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:var(--gap);align-items:center;touch-action:pan-y pinch-zoom;user-select:none;min-height:0;overflow:hidden}
 #albumGrid figure {margin:0;text-align:center;min-width:0}
 #albumGrid figure>div,#albumGrid .portrait {display:block;width:var(--cw);margin:auto;aspect-ratio:18/31;border-radius:6%;padding:0;background:var(--wash)}
 #albumGrid img {width:100%;height:100%;object-fit:cover}
@@ -234,9 +235,9 @@ html:has(#cardAlbum[open]) {overflow:hidden;scrollbar-gutter:stable}
 #albumGrid figcaption span {display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #albumGrid time {display:block;color:var(--muted);font:12px/17px var(--serif)}
 #albumGrid .lit time {color:var(--gold)}
-.albumPager {justify-content:center;border-top:1px solid var(--line);padding-top:10px}
-#albumPage {min-width:84px;text-align:center;font:italic 18px Georgia}
-#cardAlbum .albumPager button {border-radius:24px;border:1px solid var(--line);width:62px;height:42px;padding:0;font:22px Georgia}
+.albumPager {justify-content:center;border-top:1px solid var(--line);padding-top:8px}
+#albumPage {min-width:84px;text-align:center;font:italic 17px Georgia}
+#cardAlbum .albumPager button {border-radius:24px;border:1px solid var(--line);width:56px;height:38px;padding:0;font:20px Georgia}
 #cardAlbum button:disabled {opacity:.32;cursor:default}
 @media(hover:hover){
   #dailyCalendar #openAlbum:hover,#cardAlbum .albumPager button:enabled:hover,#albumClose:hover {background:var(--wash)}
@@ -248,22 +249,22 @@ html:has(#cardAlbum[open]) {overflow:hidden;scrollbar-gutter:stable}
 }
 @media(max-width:560px){
   #dailyCalendar #openAlbum {font-size:16px;padding:10px;gap:8px}
-  #cardAlbum[open] {gap:10px;padding:14px}
-  #cardAlbum #albumCheck {padding:8px 2px;font-size:13px}
-  .albumHead,.albumTools {gap:5px}
-  #cardAlbum .albumSort button {padding:10px 8px;font-size:14px}
-  #albumLit {font-size:15px}
+  #cardAlbum[open] {gap:8px;padding:10px}
+  #cardAlbum #albumCheck {padding:6px 4px;font-size:12px}
+  .albumHead,.albumTools {gap:6px}
+  #cardAlbum .albumSort button {padding:4px 9px;font-size:12px}
+  #albumLit {font-size:13px}
   #albumGrid figcaption {font-size:12px}
-  #albumTitle {font-size:21px}
-  #albumMonth {font-size:13px}
+  #albumTitle {font-size:19px}
+  #albumMonth {font-size:12px}
 }
 @media(max-height:540px){
-  #cardAlbum[open] {gap:6px;padding:8px 14px;height:96dvh}
+  #cardAlbum[open] {gap:6px;padding:8px 12px;height:96dvh}
   #albumMonth {font-size:12px}
   #albumTitle {font-size:18px;margin:0}
-  .albumTools,.albumPager {padding:2px 0}
-  #cardAlbum .albumSort button {padding:7px 12px}
-  #cardAlbum .albumPager button {height:34px}
+  .albumPager {padding-top:4px}
+  #cardAlbum .albumSort button {padding:4px 10px}
+  #cardAlbum .albumPager button {height:32px}
 }
 
 /* Profile and reading share the same paper and type. */

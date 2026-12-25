@@ -1,95 +1,120 @@
 /* Grand Hall Tableau Collection & Export Poster UI */
 #cardAlbum.tableauMode {
-  width: min(1180px, 96vw);
-  height: min(900px, 94dvh);
-  padding: 14px 16px 12px;
+  width: min(1080px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  height: min(860px, 94dvh);
+  max-height: 94dvh;
+  padding: 12px 16px 10px;
+}
+.albumHeadActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 .albumModeBar {
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.albumModeLeft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 .albumModeGroup {
   display: inline-flex;
-  gap: 4px;
+  gap: 3px;
   padding: 3px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--panel) 84%, transparent);
+  background: color-mix(in srgb, var(--panel) 86%, transparent);
 }
 .albumModeGroup button {
-  min-height: 34px;
-  padding: 4px 12px;
+  min-height: 30px;
+  padding: 3px 11px;
   border: 0;
   border-radius: 999px;
   background: transparent;
   color: var(--muted);
   font: 500 13px/1.2 var(--serif);
+  white-space: nowrap;
 }
 .albumModeGroup button[aria-pressed='true'] {
   background: var(--back-ink);
   color: #fff7ed;
 }
 #albumExportBtn {
-  min-height: 36px;
-  padding: 6px 14px;
+  min-height: 34px;
+  padding: 5px 14px;
   border-radius: 999px;
   font: 600 13px/1.2 var(--serif);
+  white-space: nowrap;
 }
 
 #albumTableau {
-  flex: 1;
+  flex: 1 1 0;
   min-height: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 #albumTableau[hidden],
 #albumGrid[hidden],
+#albumGridTools[hidden],
 .albumPager[hidden] {
   display: none !important;
 }
-.tableauControls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 10px;
-}
 .tableauZones {
+  flex: none;
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 1px 0;
 }
-.tableauZones button,
-.tableauZoom button {
-  min-height: 30px;
+.tableauZones::-webkit-scrollbar {
+  display: none;
+}
+.tableauZones button {
+  flex: none;
+  min-height: 28px;
   padding: 3px 10px;
   border-radius: 999px;
   font: 500 12px/1.2 var(--serif);
   color: var(--muted);
   border: 1px solid var(--line);
-  background: var(--panel);
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  white-space: nowrap;
+  transition: background-color 0.16s, color 0.16s, border-color 0.16s;
 }
 .tableauZones button[aria-pressed='true'] {
   color: #fff7ed;
   background: var(--back-ink);
   border-color: var(--gold);
 }
-.tableauZoom {
-  display: inline-flex;
-  gap: 4px;
-}
 
 .tableauViewport {
   position: relative;
-  flex: 1;
-  min-height: 300px;
+  flex: 1 1 0;
+  min-height: 240px;
+  width: 100%;
   border-radius: 12px;
   overflow: hidden;
-  background: var(--bg);
+  background: radial-gradient(
+    ellipse at center,
+    #efe6d6 0%,
+    color-mix(in srgb, var(--bg) 72%, #e6dac4) 100%
+  );
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -106,6 +131,43 @@
   height: 100%;
 }
 
+/* Floating glass zoom pill inside the viewport so the hall gets maximum vertical space */
+.tableauZoomFloat {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  background: color-mix(in srgb, var(--panel) 86%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px rgba(28, 12, 22, 0.16);
+}
+.tableauZoomFloat button {
+  min-height: 28px;
+  min-width: 28px;
+  padding: 2px 9px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: 500 12px/1 var(--serif);
+}
+.tableauZoomFloat button.zoomLabel {
+  min-width: 48px;
+  color: var(--gold);
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .tableauZoomFloat button:hover {
+    background: var(--wash);
+  }
+}
+
 .tableauTooltip {
   position: absolute;
   z-index: 10;
@@ -113,7 +175,7 @@
   padding: 6px 12px;
   border-radius: 10px;
   border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
-  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  background: color-mix(in srgb, var(--panel) 95%, transparent);
   color: var(--text);
   box-shadow: 0 8px 22px rgba(24, 10, 18, 0.22);
   font: 500 13px/1.35 var(--serif);
@@ -137,11 +199,12 @@
   font-size: 12px;
 }
 .tableauHint {
+  flex: none;
   margin: 0;
   text-align: center;
   font-size: 12px;
   color: var(--muted);
-  line-height: 1.45;
+  line-height: 1.35;
 }
 
 /* Single-card album modal orientation switcher & Book T box */
@@ -268,21 +331,32 @@
   font-size: 12px;
   color: var(--muted);
 }
+
 @media (max-width: 720px) {
   #cardAlbum.tableauMode {
-    width: 98vw;
+    width: calc(100vw - 12px);
+    max-width: calc(100vw - 12px);
     height: 94dvh;
+    padding: 10px 10px 8px;
+    border-radius: 16px;
   }
-  .tableauCanvasWrap {
-    width: 100%;
+  .albumModeBar {
+    gap: 6px;
+    padding-bottom: 6px;
   }
-  .tableauZones {
-    overflow-x: auto;
-    flex-wrap: nowrap;
-    max-width: 100%;
-    padding-bottom: 2px;
+  .albumModeGroup button {
+    padding: 3px 9px;
+    font-size: 12px;
   }
-  .tableauZones button {
-    flex: none;
+  #albumExportBtn {
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+  .tableauZoomFloat {
+    right: 8px;
+    bottom: 8px;
+  }
+  .tableauHint {
+    font-size: 11px;
   }
 }

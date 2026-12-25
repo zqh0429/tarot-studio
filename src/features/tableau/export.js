@@ -51,7 +51,10 @@ export function loadTableauImage(src) {
   return p;
 }
 
-// Safari-safe monochrome stone-grey etching layer (computed once and cached forever).
+// Safari-safe monochrome parchment-stone etching layer (computed once and cached forever).
+// Preserves exact architectural luminance and warm-stone neutral balance so locked walls
+// blend seamlessly into full-color walls with zero oval halos, while chromatic robes and
+// props drop cleanly to antique monochrome line art.
 let grayHallCache = null;
 export function getGrayHall(hallImg) {
   if (grayHallCache) return grayHallCache;
@@ -63,18 +66,23 @@ export function getGrayHall(hallImg) {
   const data = ctx.getImageData(0, 0, c.width, c.height);
   const px = data.data;
   for (let i = 0; i < px.length; i += 4) {
-    const lum = px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114;
-    const g = Math.min(255, lum * 0.78 + 52);
-    px[i] = g;
-    px[i + 1] = g * 0.985;
-    px[i + 2] = g * 0.96;
+    const r = px[i];
+    const g = px[i + 1];
+    const b = px[i + 2];
+    const lum = r * 0.299 + g * 0.587 + b * 0.114;
+    const mr = Math.min(255, lum * 1.035);
+    const mg = Math.min(255, lum * 1.005);
+    const mb = Math.min(255, lum * 0.925);
+    px[i] = mr * 0.94 + r * 0.06;
+    px[i + 1] = mg * 0.94 + g * 0.06;
+    px[i + 2] = mb * 0.94 + b * 0.06;
   }
   ctx.putImageData(data, 0, 0);
   grayHallCache = c;
   return c;
 }
 
-// Pre-composite the entire Grand Hall (stone-grey locked + soft-feathered full-color unlocked)
+// Pre-composite the entire Grand Hall (parchment-stone locked + soft-feathered full-color unlocked)
 // onto a single bitmap ONCE per state change so live pan/zoom/hover runs at 60fps.
 export function buildHallComposite(layout, hallImg, unlockedIds, { bg = '#f5e2dc', showLocked = true } = {}) {
   const w = hallImg.naturalWidth || 1600;
@@ -88,7 +96,7 @@ export function buildHallComposite(layout, hallImg, unlockedIds, { bg = '#f5e2dc
   ctx.fillRect(0, 0, w, h);
 
   const gray = getGrayHall(hallImg);
-  ctx.globalAlpha = showLocked ? 0.68 : 0.16;
+  ctx.globalAlpha = showLocked ? 1 : 0.22;
   ctx.drawImage(gray, 0, 0, w, h);
   ctx.globalAlpha = 1;
 
@@ -104,14 +112,15 @@ export function buildHallComposite(layout, hallImg, unlockedIds, { bg = '#f5e2dc
       if (!unlockedIds.has(item.id)) continue;
       const cx = item.cx * sx;
       const cy = item.cy * sy;
-      const rx = item.rx * sx * 1.12;
-      const ry = item.ry * sy * 1.12;
+      const rx = item.rx * sx * 1.04;
+      const ry = item.ry * sy * 1.04;
       mctx.save();
       mctx.translate(cx, cy);
       mctx.scale(rx, ry);
-      const grad = mctx.createRadialGradient(0, 0, 0.62, 0, 0, 1);
+      const grad = mctx.createRadialGradient(0, 0, 0.35, 0, 0, 1);
       grad.addColorStop(0, 'rgba(255,255,255,1)');
-      grad.addColorStop(0.84, 'rgba(255,255,255,0.92)');
+      grad.addColorStop(0.6, 'rgba(255,255,255,0.96)');
+      grad.addColorStop(0.82, 'rgba(255,255,255,0.52)');
       grad.addColorStop(1, 'rgba(255,255,255,0)');
       mctx.fillStyle = grad;
       mctx.beginPath();

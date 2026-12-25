@@ -14,7 +14,7 @@ export function createTableauScene(host) {
   let periodLabel = '';
   let hovered = null;
 
-  // Camera state: baseScale fills the viewport completely (no outer frame in live viewer!)
+  // Camera state: zoom = 1 fits 100% of the 4:3 Grand Hall uncropped inside the viewport.
   let zoom = 1;
   let panX = 0;
   let panY = 0;
@@ -28,37 +28,38 @@ export function createTableauScene(host) {
   let vh = 520;
   let dpr = Math.min(2, window.devicePixelRatio || 1);
 
+  const activePointers = new Map();
   let pointerDown = null;
+  let pinchState = null;
   let isDragging = false;
   let suppressClick = false;
 
   host.innerHTML = `
-    <div class="tableauControls">
-      <div class="tableauZones" role="group" aria-label="${tr('区域聚焦|Focus zone')}"></div>
-      <div class="tableauZoom">
-        <button type="button" class="ghost" data-zoom="out" aria-label="${tr('缩小|Zoom out')}">−</button>
-        <button type="button" class="ghost" data-zoom="reset">${tr('全景|Fit')}</button>
-        <button type="button" class="ghost" data-zoom="in" aria-label="${tr('放大|Zoom in')}">+</button>
-      </div>
-    </div>
+    <div class="tableauZones" role="group" aria-label="${tr('区域聚焦|Focus zone')}"></div>
     <div class="tableauViewport">
       <canvas class="tableauStageCanvas"></canvas>
+      <div class="tableauZoomFloat" role="group" aria-label="${tr('缩放控制|Zoom controls')}">
+        <button type="button" data-zoom="out" aria-label="${tr('缩小|Zoom out')}">−</button>
+        <button type="button" data-zoom="reset" class="zoomLabel">${tr('全景|Fit')}</button>
+        <button type="button" data-zoom="in" aria-label="${tr('放大|Zoom in')}">+</button>
+      </div>
       <div class="tableauTooltip" hidden role="status"></div>
     </div>
-    <p class="tableauHint">${tr('✦ 彩色为已解锁、灰稿为未解锁 · 悬停已解锁人物描边发光，点击展开单张卡面与详解，滚轮可放大拖拽|✦ Color = unlocked, monochrome = locked · Hover unlocked figures to glow, click to inspect full card & meaning')}</p>
+    <p class="tableauHint">${tr('✦ 彩色已解锁 · 悬停描边发光，点击展开卡面与详解 · 滚轮/双指可放大拖拽，双击空白处快速缩放|✦ Color = unlocked · Hover to glow, click for card details · Scroll/pinch to zoom & drag')}</p>
   `;
 
   const zonesEl = host.querySelector('.tableauZones');
   const viewport = host.querySelector('.tableauViewport');
   const canvas = host.querySelector('.tableauStageCanvas');
   const tooltip = host.querySelector('.tableauTooltip');
+  const zoomLabelBtn = host.querySelector('.zoomLabel');
   const ctx = canvas.getContext('2d');
 
-  // Always fill 100% of the viewport edge-to-edge (true cover) with zero borders!
+  // Contain at zoom = 1 so ALL 78 cards from top dome to bottom Pentacles stairs are visible uncropped!
   function baseMetrics() {
     const imgW = 1000;
     const imgH = 750;
-    const base = Math.max(vw / imgW, vh / imgH);
+    const base = Math.min(vw / imgW, vh / imgH);
     return { base, imgW, imgH };
   }
 
@@ -93,6 +94,20 @@ export function createTableauScene(host) {
     };
   }
 
+  function syncZoomUI(z) {
+    const isFit = z <= 1.03;
+    viewport.classList.toggle('zoomed', !isFit);
+    if (zoomLabelBtn) {
+      zoomLabelBtn.textContent = isFit ? tr('全景|Fit') : `${Math.round(z * 100)}%`;
+    }
+    if (isFit && activeZone !== 'all') {
+      activeZone = 'all';
+      zonesEl.querySelectorAll('button').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.dataset.zone === 'all'));
+      });
+    }
+  }
+
   function draw() {
     if (!vw || !vh) return;
     ctx.save();
@@ -113,43 +128,47 @@ export function createTableauScene(host) {
     // 1) Single GPU-accelerated blit of the entire pre-composited Grand Hall (~0.3ms!)
     ctx.drawImage(composite, ox, oy, drawW, drawH);
 
-    // 2) Hover glow highlight: ONLY redraw the single hovered figure/prop locally (60fps!)
+    // 2) Refined hover glow highlight: ONLY redraw the single hovered figure/prop locally (60fps!)
     if (hovered && unlockedMap.has(hovered.id) && hallImg) {
-      // Subtle stage vignette so the hovered character pops vividly
-      ctx.fillStyle = 'rgba(26, 12, 20, 0.16)';
+      ctx.fillStyle = 'rgba(28, 16, 22, 0.12)';
       ctx.fillRect(ox, oy, drawW, drawH);
 
       const cx = ox + hovered.cx * s;
       const cy = oy + hovered.cy * s;
-      const rx = hovered.rx * s * 1.08;
-      const ry = hovered.ry * s * 1.08;
+      const rx = hovered.rx * s * 1.05;
+      const ry = hovered.ry * s * 1.05;
 
-      // Soft luminous outer golden aura + rim glow
+      // Soft warm golden radiance halo behind the figure
       ctx.save();
-      ctx.shadowColor = '#f4c055';
-      ctx.shadowBlur = 20;
-      ctx.strokeStyle = '#fff9df';
-      ctx.lineWidth = 2.6;
+      ctx.translate(cx, cy);
+      ctx.scale(rx * 1.24, ry * 1.24);
+      const aura = ctx.createRadialGradient(0, 0, 0.55, 0, 0, 1);
+      aura.addColorStop(0, 'rgba(247, 206, 108, 0.52)');
+      aura.addColorStop(0.7, 'rgba(244, 192, 85, 0.22)');
+      aura.addColorStop(1, 'rgba(244, 192, 85, 0)');
+      ctx.fillStyle = aura;
       ctx.beginPath();
-      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.arc(0, 0, 1, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
 
-      // Slight 1.06x pop-out of the crisp full-color character clipped smoothly to its contour
+      // Subtle 1.05x lift of the crisp full-color character clipped cleanly to its contour
       ctx.save();
       ctx.beginPath();
       ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
       ctx.clip();
-      const pop = 1.06;
+      const pop = 1.05;
       const pOx = cx - hovered.cx * s * pop;
       const pOy = cy - hovered.cy * s * pop;
       ctx.drawImage(hallImg, pOx, pOy, drawW * pop, drawH * pop);
       ctx.restore();
 
-      // Delicate inner gilded double rim ring
+      // Delicate luminous gilded rim
       ctx.save();
-      ctx.strokeStyle = 'rgba(255, 246, 210, 0.92)';
-      ctx.lineWidth = 1.8;
+      ctx.shadowColor = 'rgba(238, 182, 72, 0.85)';
+      ctx.shadowBlur = 14;
+      ctx.strokeStyle = 'rgba(255, 247, 218, 0.8)';
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
       ctx.stroke();
@@ -170,6 +189,7 @@ export function createTableauScene(host) {
         panX = targetPanX;
         panY = targetPanY;
         animFrame = 0;
+        syncZoomUI(zoom);
         draw();
         return;
       }
@@ -183,12 +203,12 @@ export function createTableauScene(host) {
   }
 
   function setCamera(z, px, py, smooth = false) {
-    const nextZ = Math.max(1, Math.min(2.8, z));
+    const nextZ = Math.max(1, Math.min(3.2, z));
     const clamped = clampPan(nextZ, px, py);
     targetZoom = nextZ;
     targetPanX = clamped.x;
     targetPanY = clamped.y;
-    viewport.classList.toggle('zoomed', nextZ > 1.02);
+    syncZoomUI(nextZ);
     if (smooth) {
       animateCamera();
     } else {
@@ -222,8 +242,8 @@ export function createTableauScene(host) {
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return null;
     const { hx, hy } = screenToHall(clientX - rect.left, clientY - rect.top);
+    if (hx < 0 || hx > 1000 || hy < 0 || hy > 750) return null;
     let fallbackLocked = null;
-    // Prefer unlocked items when ellipses slightly touch so clickable figures are effortless to hit
     for (const item of hitList) {
       const nx = (hx - item.cx) / (item.rx * 1.06);
       const ny = (hy - item.cy) / (item.ry * 1.06);
@@ -268,7 +288,7 @@ export function createTableauScene(host) {
     if (hadHover) draw();
   }
 
-  function openCardAt(item, clientX, clientY) {
+  function openCardAt(item) {
     if (!item || !unlockedMap.has(item.id)) return;
     const idx = unlockedEntries.findIndex((entry) => entry.id === item.id);
     if (idx < 0) return;
@@ -285,13 +305,50 @@ export function createTableauScene(host) {
     openAlbumCard(unlockedEntries, idx, { originRect, period: periodLabel });
   }
 
+  function beginPinch() {
+    const pts = [...activePointers.values()];
+    if (pts.length < 2) return;
+    const rect = canvas.getBoundingClientRect();
+    const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+    const midX = (pts[0].x + pts[1].x) / 2 - rect.left - vw / 2;
+    const midY = (pts[0].y + pts[1].y) / 2 - rect.top - vh / 2;
+    pinchState = { dist, midX, midY, zoom, panX, panY };
+    pointerDown = null;
+    isDragging = true;
+    clearHover();
+  }
+
   canvas.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
-    pointerDown = { id: e.pointerId, x: e.clientX, y: e.clientY, panX, panY };
-    isDragging = false;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointers.size === 2) {
+      beginPinch();
+      return;
+    }
+    if (activePointers.size === 1) {
+      pointerDown = { id: e.pointerId, x: e.clientX, y: e.clientY, panX, panY };
+      isDragging = false;
+    }
   });
 
   canvas.addEventListener('pointermove', (e) => {
+    if (activePointers.has(e.pointerId)) {
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+    if (pinchState && activePointers.size >= 2) {
+      const pts = [...activePointers.values()];
+      const rect = canvas.getBoundingClientRect();
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+      const midX = (pts[0].x + pts[1].x) / 2 - rect.left - vw / 2;
+      const midY = (pts[0].y + pts[1].y) / 2 - rect.top - vh / 2;
+      const nextZoom = Math.max(1, Math.min(3.2, pinchState.zoom * (dist / pinchState.dist)));
+      const ratio = nextZoom / pinchState.zoom;
+      const nextPanX = midX - (pinchState.midX - pinchState.panX) * ratio;
+      const nextPanY = midY - (pinchState.midY - pinchState.panY) * ratio;
+      setCamera(nextZoom, nextZoom <= 1.02 ? 0 : nextPanX, nextZoom <= 1.02 ? 0 : nextPanY, false);
+      return;
+    }
+
     if (pointerDown && e.pointerId === pointerDown.id) {
       const dx = e.clientX - pointerDown.x;
       const dy = e.clientY - pointerDown.y;
@@ -307,9 +364,11 @@ export function createTableauScene(host) {
         return;
       }
     }
+
+    if (e.pointerType !== 'mouse') return;
     const hit = hitTest(e.clientX, e.clientY);
     const isLit = Boolean(hit && unlockedMap.has(hit.id));
-    canvas.style.cursor = isLit ? 'pointer' : zoom > 1.02 ? 'grab' : 'default';
+    canvas.style.cursor = isLit ? 'pointer' : zoom > 1.03 ? 'grab' : 'default';
     if (hit !== hovered) {
       hovered = isLit ? hit : null;
       draw();
@@ -317,12 +376,24 @@ export function createTableauScene(host) {
     updateTooltip(hit, e.clientX, e.clientY);
   });
 
-  canvas.addEventListener('pointerup', (e) => {
-    if (!pointerDown || e.pointerId !== pointerDown.id) return;
-    suppressClick = isDragging;
-    pointerDown = null;
-    isDragging = false;
-  });
+  function endPointer(e) {
+    activePointers.delete(e.pointerId);
+    if (pinchState && activePointers.size < 2) {
+      pinchState = null;
+      suppressClick = true;
+      isDragging = false;
+      return;
+    }
+    if (pointerDown && e.pointerId === pointerDown.id) {
+      suppressClick = isDragging;
+      pointerDown = null;
+      isDragging = false;
+    }
+  }
+
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('pointerleave', clearHover);
 
   canvas.addEventListener('click', (e) => {
     if (suppressClick) {
@@ -331,15 +402,25 @@ export function createTableauScene(host) {
     }
     const hit = hitTest(e.clientX, e.clientY);
     if (hit && unlockedMap.has(hit.id)) {
-      openCardAt(hit, e.clientX, e.clientY);
+      openCardAt(hit);
     }
   });
 
-  canvas.addEventListener('pointercancel', () => {
-    pointerDown = null;
-    isDragging = false;
+  // Double-click non-card area to smoothly zoom in/out centered on pointer
+  canvas.addEventListener('dblclick', (e) => {
+    const hit = hitTest(e.clientX, e.clientY);
+    if (hit && unlockedMap.has(hit.id)) return;
+    if (zoom > 1.15) {
+      focusZone('all');
+      return;
+    }
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left - vw / 2;
+    const py = e.clientY - rect.top - vh / 2;
+    const nextZoom = 2.15;
+    const ratio = nextZoom / zoom;
+    setCamera(nextZoom, px - (px - panX) * ratio, py - (py - panY) * ratio, true);
   });
-  canvas.addEventListener('pointerleave', clearHover);
 
   canvas.addEventListener(
     'wheel',
@@ -347,7 +428,7 @@ export function createTableauScene(host) {
       if (!composite) return;
       e.preventDefault();
       const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
-      const nextZoom = Math.max(1, Math.min(2.8, zoom * factor));
+      const nextZoom = Math.max(1, Math.min(3.2, zoom * factor));
       if (nextZoom === zoom) return;
       const rect = canvas.getBoundingClientRect();
       const px = e.clientX - rect.left - vw / 2;
@@ -373,7 +454,10 @@ export function createTableauScene(host) {
     const z = layout.zones.find((item) => item.id === zoneId);
     if (!z || !vw || !vh) return;
     const { base, imgW, imgH } = baseMetrics();
-    const targetZ = Math.min(2.5, Math.max(1.45, Math.min(vw / (z.w * base * 1.08), vh / (z.h * base * 1.1))));
+    const targetZ = Math.min(
+      3.0,
+      Math.max(1.35, Math.min(vw / (z.w * base * 1.06), vh / (z.h * base * 1.08))),
+    );
     const zcx = z.x + z.w / 2;
     const zcy = z.y + z.h / 2;
     const s = base * targetZ;
@@ -384,7 +468,7 @@ export function createTableauScene(host) {
     btn.onclick = () => {
       const action = btn.dataset.zoom;
       if (action === 'reset') return focusZone('all');
-      const next = Math.max(1, Math.min(2.8, zoom * (action === 'in' ? 1.35 : 1 / 1.35)));
+      const next = Math.max(1, Math.min(3.2, zoom * (action === 'in' ? 1.35 : 1 / 1.35)));
       setCamera(next, next <= 1.02 ? 0 : panX, next <= 1.02 ? 0 : panY, true);
     };
   });
@@ -417,6 +501,7 @@ export function createTableauScene(host) {
     const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#f5e2dc';
     composite = buildHallComposite(layout, hallImg, new Set(unlockedMap.keys()), { bg, showLocked: true });
     resize();
+    syncZoomUI(zoom);
     draw();
   }
 
@@ -425,6 +510,9 @@ export function createTableauScene(host) {
     resetView: () => focusZone('all'),
     destroy() {
       cancelAnimationFrame(animFrame);
+      activePointers.clear();
+      pinchState = null;
+      pointerDown = null;
       clearHover();
     },
   };

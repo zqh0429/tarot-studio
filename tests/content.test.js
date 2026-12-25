@@ -159,4 +159,9 @@ test('tableau layout maps all 78 tarot cards uniquely and all three theme frames
   for (const tone of ['rose:', 'blue:', 'sand:']) {
     assert.ok(exporter.includes(tone), `Missing ${tone} export palette`);
   }
+  const scene = read('src/features/tableau/scene.js');
+  assert.match(scene, /Math\.min\(vw \/ imgW,\s*vh \/ imgH\)/, 'panorama fit must show the full 4:3 hall uncropped');
+  const dailyCss = read('src/styles/daily.css');
+  assert.match(dailyCss, /#cardAlbum\[open\]\s*\{[^}]*display:\s*flex;[^}]*flex-direction:\s*column/);
+  assert.match(dailyCss, /#albumGrid\s*\{[^}]*flex:\s*1\b/);
 });

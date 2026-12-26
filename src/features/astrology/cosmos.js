@@ -1483,6 +1483,15 @@ const Cosmos = (() => {
     aiContext,
     spreadAstroProfile,
     hasChart: () => Boolean(chart),
+    letterSky(day){
+      if(!chart)return [];
+      const values=pos(chart);
+      const lines=['Sun','Moon','Mercury','Venus'].filter(b=>b in values&&!chart.uncertain.includes(b))
+        .map(b=>label(b)+' · '+signName(values[b]));
+      const transit=ArcanaAstro.transit(new Date(day+'T12:00:00'));
+      if(Number.isFinite(transit.Moon))lines.push(tr('当日午间月亮|Noon Moon')+' · '+signName(transit.Moon));
+      return lines;
+    },
     attachToReading,
     ensureSources: () => (book && rules ? Promise.resolve(true) : loadSources()),
     render,

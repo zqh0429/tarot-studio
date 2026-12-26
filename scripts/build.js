@@ -15,6 +15,7 @@ for (const entry of entries) {
 const html = readFileSync('index.html', 'utf8');
 const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)" \/>/g)];
 const deferredSet = new Set([
+  './src/features/letter/letter.css',
   './src/features/astrology/cosmos.css',
   './src/features/tarot/reading-ai.css',
   './src/features/tableau/tableau.css',

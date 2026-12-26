@@ -37,6 +37,7 @@
     <link rel="stylesheet" href="./src/styles/illustrations.css" />
     <link rel="stylesheet" href="./src/styles/serif.css" />
     <link rel="stylesheet" href="./src/styles/atelier.css" />
+    <link rel="stylesheet" href="./src/features/letter/letter.css" />
   </head>
   <body>
     <div id="cover" aria-hidden="true">
@@ -341,6 +342,7 @@
 
             <button id="toTable"></button>
             <div class="notice" id="privateNote"></div>
+            <label id="skipLetterRow" hidden><input type="checkbox" id="skipLetter"><span></span></label>
           </aside>
           <div>
             <section class="panel tabletop">
@@ -449,6 +451,7 @@
       <section id="dailyView" class="hidden">
         <div id="dailyFan" hidden></div>
         <article id="dailyResult"></article>
+        <button type="button" id="openLetter" class="letterEntry"></button>
         <dialog id="dailyPoster" aria-labelledby="posterTitle">
           <header><h2 id="posterTitle"></h2><button class="ghost" id="posterClose" autofocus>×</button></header>
           <div id="posterPreview"></div>

@@ -1,3 +1,4 @@
+import { validLetter, letterMessages, parseLetter } from './server/letter.js';
 import { batchMessages, readingBatches } from './server/reading-batches.js';
 import { createScanner, readCompletion, streamEvents } from './server/reading-stream.js';
 import { parseJSON, parseReading, parseRow } from './src/features/tarot/reading-response.js';
@@ -68,16 +69,19 @@ class UpstreamError extends Error {
   }
 }
 
-async function complete(data, key, clientSignal, pair = false, emit = null) {
+async function complete(data, key, clientSignal, mode = false, emit = null) {
   const started = Date.now();
   const controller = new AbortController();
   const { signal } = controller;
   const abort = () => controller.abort();
   // Live readings stream tokens: abort only when the provider goes quiet, not
   // because a large spread legitimately needs longer to write.
-  const live = !!emit && !pair;
+  const letter = mode === 'letter';
+  const pair = mode === true;
+  const single = pair || letter;
+  const live = !!emit && !single;
   const joint = data.route === 'tarot_and_natal_chart';
-  let batches = pair ? [{ start: 0, end: data.cards.length }] : readingBatches(data.cards.length);
+  let batches = single ? [{ start: 0, end: data.cards.length }] : readingBatches(data.cards.length);
   let timer = setTimeout(abort, live ? 300000 : batches.length * 100000);
   let idle;
   let restPromise = null;
@@ -190,7 +194,7 @@ async function complete(data, key, clientSignal, pair = false, emit = null) {
         max_tokens: 8192,
         ...(useJSONMode ? { response_format: { type: 'json_object' } } : {}),
         ...(live ? { stream: true } : {}),
-        messages: pair ? pairMessages(data) : batchMessages(data, batch, undefined),
+        messages: letter ? letterMessages(data) : pair ? pairMessages(data) : batchMessages(data, batch, undefined),
       };
       stage = 'fetch';
       tick();
@@ -251,7 +255,7 @@ async function complete(data, key, clientSignal, pair = false, emit = null) {
         const choice = await readCompletion(response, scan ? delta => scan.push(delta) : null, tick);
         if (choice.finish === 'length') {
           abortRest();
-          if (pair || !retryAvailable || batches.length > 1 || data.cards.length < 2) return diagnostic('LENGTH', 502);
+          if (single || !retryAvailable || batches.length > 1 || data.cards.length < 2) return diagnostic('LENGTH', 502);
           retryAvailable = false;
           batches = readingBatches(data.cards.length, true);
           if (live) emit({ t: 'retry', from: 0 });
@@ -262,6 +266,7 @@ async function complete(data, key, clientSignal, pair = false, emit = null) {
           continue;
         }
         stage = 'validate';
+        if (letter) return reply(200, parseLetter(choice.content));
         if (pair) return reply(200, parsePair(choice.content, data));
         const cards = data.cards.slice(batch.start, batch.end);
         const { card_readings, ...overview } = parseReading(choice.content, { ...data, cards });
@@ -312,7 +317,8 @@ export default {
     const url = new URL(request.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     if (url.pathname.startsWith('/api/pair/')) return handlePair(request, env, readInput, complete);
-    if (url.pathname !== '/api/reading') return fail(404, 'NOT_FOUND');
+    const letter = url.pathname === '/api/daily-report';
+    if (!letter && url.pathname !== '/api/reading') return fail(404, 'NOT_FOUND');
     const key = env.WOCHOVY_API_KEY?.trim();
     const access = env.READING_ACCESS_CODE?.trim();
     if (request.method === 'GET') return reply(200, { configured: !!key, model, restricted: !!access });
@@ -324,6 +330,7 @@ export default {
     if (!result.success) return fail(429, 'RATE');
     if (access && request.headers.get('X-Reading-Code') !== access) return fail(403, 'ACCESS_REQUIRED');
     const data = await readInput(request).catch(() => null);
+    if (letter) return validLetter(data) ? complete(data, key, request.signal, 'letter') : fail(400, 'BAD_INPUT');
     if (!valid(data)) return fail(400, 'BAD_INPUT');
     // Clients that accept NDJSON get each section as soon as it is written.
     if (request.headers.get('Accept')?.includes('application/x-ndjson')) {

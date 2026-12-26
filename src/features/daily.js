@@ -114,6 +114,9 @@ function renderDaily(){
   const date=dateKey(), records=history(), p=records[date];
   // Keep a partially selected fan and its shuffle when switching between views.
   const key=[date,lang,p?.id,p?.rev,get('dailyOpened','')].join('/');
+  const entry=$('openLetter');
+  entry.innerHTML='<span>☾</span><span>'+tr('星月来信|Letters from the Stars')+'<small>'+tr('看看今天的心事，连成了怎样的星图|Trace the thoughts you held today')+'</small></span><span>↗</span>';
+  entry.onclick=()=>import('./letter/letter.js').then(m=>m.openLetter(date,records[date]));
   if(key===dailyKey)return;
   dailyKey=key;
   cleanup?.();

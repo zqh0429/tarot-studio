@@ -142,7 +142,13 @@ function reveal() {
   counts[day] = (Number(counts[day]) || 0) + 1;
   put('drawCounts', counts);
   state.session.drawDay = day;
-  collectCards(day,now.getTime(),getReading().picks);
+  const {id,question,plan,topic,picks}=getReading();
+  collectCards(day,now.getTime(),picks);
+  if(get('letterAuto',false) && !$('skipLetter').checked){
+    const key='letterRows.'+day;
+    put(key,[...get(key,[]),{id,question,topic,plan,picks,drawDay:day}]);
+  }
+  $('skipLetter').checked=false;
   Weave.capture();
   Reasoning.capture();
   Cosmos.capture();
@@ -169,6 +175,9 @@ function save() {
   if (index === -1) entries.unshift(r);
   else entries[index] = r;
   if (put('journal', entries)) {
+    const key='letterRows.'+r.drawDay;
+    const auto=get(key,[]);
+    if(auto.some(x=>x.id===r.id))put(key,auto.filter(x=>x.id!==r.id));
     state.saved = true;
     set('toast', t().saved);
     renderResults();

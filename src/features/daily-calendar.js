@@ -116,6 +116,11 @@ export function renderCalendar(today, records, reading) {
     $('calEntry').innerHTML=`<div class="resultHead"><time>${key}</time><strong>${tr('抽牌 |Draws ')}${total(key)}${tr(' 次 · 已保存 | · Saved ')}${saved.length}</strong></div>
       ${card?`<div class="dayCard"><div>${faceArt(card)}</div><div><h3>${esc(model.title)} · ${esc(model.orientation)}</h3><p>${esc(model.message)}</p></div></div>`:`<p>${tr('这一天没有每日一牌。|No daily card for this date.')}</p>`}
       ${saved.map(r=>`<details><summary>${esc(t().topics[r.topic])} · ${esc(r.question||tr('未填写问题|No question'))}</summary><p>${r.picks.map(result).join(' · ')}</p></details>`).join('')}`;
+    const link=document.createElement('button');
+    link.className='letterEntry';
+    link.textContent=tr('☾  星月来信  ↗|☾  Letter from the Stars  ↗');
+    link.onclick=()=>import('./letter/letter.js').then(m=>m.openLetter(key,card));
+    $('calEntry').append(link);
     root.querySelectorAll('[data-day]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.day===key)));
     $('dayScope').disabled=false;
     scope('day');
@@ -146,6 +151,7 @@ export function renderCalendar(today, records, reading) {
         el.setAttribute('aria-label',key+' · '+n+tr(' 次| draws')+(card?' · '+result(card):''));
         el.setAttribute('aria-pressed','false');
         if(n)el.insertAdjacentHTML('beforeend',`<span class="dayCount">${card?faceArt(card).replace('<img ','<img loading="lazy" decoding="async" fetchpriority="low" '):'✧'} ${n}</span>`);
+        if(get('letter.'+key,null))el.insertAdjacentHTML('beforeend','<span class="hasLetter" aria-label="'+tr('已收信|Letter saved')+'">✉</span>');
         el.onclick=()=>display(key);
       }
       days.append(el);

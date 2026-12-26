@@ -1,5 +1,6 @@
 import { suggestRotation } from './features/wide-draw.js';
 import { runOpeningRitual } from './features/opening.js';
+import { get } from './core/storage.js';
 import { $, set } from './core/dom.js';
 import { lang, t, tr, toggleLanguage } from './core/i18n.js';
 import { state } from './core/state.js';
@@ -165,6 +166,8 @@ function renderLabels() {
   };
   Object.entries(map).forEach(([id, key]) => set(id, a[key]));
   heading();
+  $('skipLetterRow').hidden=!get('letterAuto',false);
+  $('skipLetterRow').querySelector('span').textContent=tr('本次不自动记入来信|Skip automatic recording this time');
   labelTourControls();
   set('lang', lang === 'en' ? '中文' : 'EN');
   fitMenu();

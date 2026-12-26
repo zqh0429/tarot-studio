@@ -8,34 +8,40 @@ import { cards, name, keywords } from '../tarot/catalog.js';
 import { orientation, titleOf } from '../tarot/rules.js';
 import { faceArt } from '../tarot/decks.js';
 import { starWords, summarize } from './data.js';
+import { placeWords } from './constellation.js';
 import { watchArtwork } from '../illumination.js';
 
 const cardName=p=>name(cards[p.id])+orientation(p);
 const labels=()=>tr('大阿尔卡纳 权杖 圣杯 宝剑 星币|Majors Wands Cups Swords Pentacles').split(' ');
 const section=(number,title,content)=>`<section class="fold"><div class="letterNo">✧　${number}　✧</div><h3>${tr(title)}</h3>${content}</section>`;
-function cloud(words){
-  // The button stays on its star. Only the label inside drifts.
-  const coords=[[50,49],[26,29],[73,70],[74,27],[25,69],[50,13],[50,86],[15,49],[85,49]];
-  const tone=document.documentElement.dataset.tone;
-  const rings=tone==='blue'?[-20,-12,18]:tone==='sand'?[0,45,-45]:[-32,32,0];
-  const stars=Array.from({length:82},(_,i)=>`<circle cx="${24+(i*137.5)%552}" cy="${34+(i*i*173.9)%328}" r="${.65+i%5*.4}" opacity="${.24+i%6*.09}"/>`).join('');
-  const glints=[[98,76,1],[225,137,.55],[397,162,.76],[528,244,1],[355,313,.58],[90,311,.65]];
-  const jewels=glints.map(([x,y,s])=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-18Q1-1 12 0Q1 1 0 18Q-1 1-12 0Q-1-1 0-18Z"/>`).join('');
-  return `<div class="lCloud"><div class="lSpace" aria-hidden="true"><div class="lDust"></div>
-    <svg viewBox="0 0 600 400"><g fill="#b48437">${stars}${jewels}</g>
-    ${rings.map((a,i)=>`<g transform="rotate(${a} 300 200)"><ellipse cx="300" cy="200" rx="${235+i*19}" ry="${tone==='sand'?149-i*12:93+i*21}" stroke-dasharray="${i===2?'2 6':'none'}"/><circle cx="${535+i*19}" cy="200" r="${i===1?6:4}" fill="#b88c46"/></g>`).join('')}
-    <g class="lDial" transform="translate(300 196)">
-      <circle r="84" fill="#fffbee" fill-opacity=".4"/>
-      <circle r="77" fill="none" stroke-dasharray=".5 8" stroke-width="3.5"/>
-      <path d="M-102 0H-70M102 0H70M0-102V-70M0 102V70"/>
-      <path fill="var(--wine)" d="M0-92l5 8-5 8-5-8ZM0 92l5-8-5-8-5 8Z"/>
-    </g>
-    <path d="M90 196L156 116 300 52 444 108 510 196 438 280 300 344 150 276Z"/></svg></div>
-    ${words.map(({text,indices},i)=>{
-      const n=indices.length, weight=n/words[0].indices.length;
-      const drift=`--period:${7+i%5}s;--phase:-${(i*2.1+.5).toFixed(1)}s;--swing:${i%2?1.4:-1.4}px`;
-      return `<button type="button" class="lStar" data-word="${i}" style="left:${coords[i][0]}%;top:${coords[i][1]}%;--size:${(i?3.6:5.2)+weight*1.85}cqw;${drift}" aria-label="${esc(text)} · ${n}"><span>${esc(text)}</span></button>`;
-    }).join('')}</div><div class="lEcho" aria-live="polite"></div>`;
+function cloud(words, recorded = true) {
+  const tone = document.documentElement.dataset.tone;
+  const rings = tone === 'blue' ? [-23, -9, 19] : tone === 'sand' ? [-5, 31, -32] : [-27, 27, -5];
+  const stars = Array.from({length:76}, (_,i) =>
+    `<circle cx="${24+(i*137.5)%552}" cy="${34+(i*i*173.9)%328}" r="${.65+i%5*.4}" opacity="${.24+i%6*.09}"/>`
+  ).join('');
+  const glints = [[95,61,.87],[181,156,.49],[504,68,.58],[504,246,.83],[366,316,.48],[91,333,.65]];
+  const jewels = glints.map(([x,y,s]) =>
+    `<path transform="translate(${x} ${y}) scale(${s})" d="M0-18Q1-1 12 0Q1 1 0 18Q-1 1-12 0Q-1-1 0-18Z"/>`
+  ).join('');
+  const labels = placeWords(words).map(({text,count,row,start,end,size},i) => {
+    const style = `grid-row:${row};grid-column:${start}/${end};--size:${size.toFixed(2)}cqw;` +
+      `--period:${7+i%5}s;--phase:-${(i*2.1+.5).toFixed(1)}s;--swing:${i%2?2:-2}px`;
+    const attrs = `class="lStar" data-word="${i}" style="${style}"`;
+    const label = `<span>${esc(text)}</span>`;
+    return recorded
+      ? `<button type="button" ${attrs} aria-label="${esc(text)} · ${count}">${label}</button>`
+      : `<div ${attrs}>${label}</div>`;
+  }).join('');
+  return `<div class="lCloud">
+    <div class="lWindow" aria-hidden="true"><div class="lSpace"><div class="lAxis">
+      <div class="lDust"></div>
+      <svg viewBox="0 0 600 400" preserveAspectRatio="none" fill="#b48437">${stars}${jewels}</svg>
+      ${rings.map(angle => `<div class="lPath" style="--angle:${angle}deg"><i></i></div>`).join('')}
+      <div class="lPearl"></div>
+    </div></div></div>
+    <div class="lWords">${labels}</div>
+  </div>${recorded && words.length ? '<div class="lEcho" aria-live="polite"></div>' : ''}`;
 }
 function stats(rows,daily,count,s){
   const list=(values,names)=>values.map((n,i)=>n?`<div class="lBar"><span>${esc(names[i])}</span><i style="--level:${100*n/Math.max(...values)}%"></i><b>${n}</b></div>`:'').join('');
@@ -65,11 +71,11 @@ function parallax(node){
   const sky=node.querySelector('.lSpace');
   let frame;
   node.onpointermove=e=>{
-    if(frame)return;
+    if(frame||reduceMotion.matches||e.pointerType==='touch')return;
     frame=requestAnimationFrame(()=>{
       frame=0;
       const r=node.getBoundingClientRect();
-      sky.style.transform='rotateX('+((.5-(e.clientY-r.top)/r.height)*14)+'deg) rotateY('+(((e.clientX-r.left)/r.width-.5)*17)+'deg)';
+      sky.style.transform='rotateX('+((.5-(e.clientY-r.top)/r.height)*9)+'deg) rotateY('+(((e.clientX-r.left)/r.width-.5)*11)+'deg)';
     });
   };
   node.onpointerleave=()=>{cancelAnimationFrame(frame);frame=0;sky.style.transform=''};
@@ -116,7 +122,7 @@ export function openLetter(day,daily){
     <button class="lJump">${stored?readLabel:startLabel}</button>
     <button class="lGuide">${tr('看心事星图 ↓|View constellation ↓')}</button></div>
     ${section('I','心事星图|Your constellation',words.length?cloud(words):cardWords.length?
-      '<small>'+tr('还没有问题关键词，先看看牌面的象征。|No question keywords yet. These words come from the cards.')+'</small>'+cloud(cardWords.map(text=>({text,indices:[0]}))):
+      '<small>'+tr('还没有问题关键词，先看看牌面的象征。|No question keywords yet. These words come from the cards.')+'</small>'+cloud(cardWords.map(text=>({text,indices:[0]})),false):
       cloud([])+'<p>'+noText+'</p>')}
     ${section('II','一天的轨迹|Traces of the day',stats(rows,daily,(record?.total||0)+Number(!!daily),s))}
     ${section('III','牌与星辰|Cards & stars',`
@@ -158,14 +164,9 @@ export function openLetter(day,daily){
   dispose=observeFolds(d);
   parallax(q('.lCloud'));
   const echo=q('.lEcho');
-  const stars=d.querySelectorAll('.lStar');
+  const stars=d.querySelectorAll('button.lStar');
   function selectWord(el,i,expand){
     const word=words[i];
-    if(!word){
-      echo.textContent=cardWords[i];
-      stars.forEach(b=>b.setAttribute('aria-pressed',String(b===el)));
-      return;
-    }
     stars.forEach(b=>b.setAttribute('aria-pressed',String(b===el)));
     echo.innerHTML=`<details ${expand?'open':''}><summary>${esc(word.text)} · ${word.indices.length}${tr(' 个问题，点开回看| questions · view')}</summary>${word.indices.map(j=>'<p>'+esc(rows[j].question)+'</p>').join('')}</details>`;
   }

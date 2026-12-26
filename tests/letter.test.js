@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { placeWords } from '../src/features/letter/constellation.js';
 import { starWords, summarize } from '../src/features/letter/data.js';
 import { groupReadings } from '../src/features/archive-data.js';
 import worker from '../worker.js';
@@ -57,4 +58,24 @@ test('old voice preferences are optional and do not steer letters',async t=>{
   });
   assert.equal((await send({...data,tone:'clear'})).status,200);
   assert.equal(spy.mock.callCount(),1);
+});
+
+test('all letter labels keep their complete text and occupy separate grid cells',()=>{
+  const labels=['自我批判','指引','觉察','选择','平衡优先事项','成长','不切实际的期待','avoidance of responsibility','工作'];
+  for(let n=0;n<=labels.length;n++){
+    const input=labels.slice(0,n).map((text,i)=>({text,indices:i?[1]:[0,1]}));
+    const placed=placeWords(input);
+    assert.deepEqual(placed.map(w=>w.text),labels.slice(0,n));
+    const occupied=new Set();
+    for(const {row,start,end,size} of placed){
+      assert.ok(row>=1 && row<=5 && start>=1 && end<=21 && start<end);
+      assert.ok(Number.isFinite(size) && size>0);
+      for(let col=start;col<end;col++){
+        const cell=row+','+col;
+        assert.ok(!occupied.has(cell),cell);
+        occupied.add(cell);
+      }
+    }
+    if(n)assert.ok((placed[0].end-placed[0].start)*5>4*placed[0].size);
+  }
 });

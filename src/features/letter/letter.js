@@ -15,8 +15,6 @@ const cardName=p=>name(cards[p.id])+orientation(p);
 const labels=()=>tr('大阿尔卡纳 权杖 圣杯 宝剑 星币|Majors Wands Cups Swords Pentacles').split(' ');
 const section=(number,title,content)=>`<section class="fold"><div class="letterNo">✧　${number}　✧</div><h3>${tr(title)}</h3>${content}</section>`;
 function cloud(words, recorded = true) {
-  const tone = document.documentElement.dataset.tone;
-  const rings = tone === 'blue' ? [-23, -9, 19] : tone === 'sand' ? [-5, 31, -32] : [-27, 27, -5];
   const stars = Array.from({length:76}, (_,i) =>
     `<circle cx="${24+(i*137.5)%552}" cy="${34+(i*i*173.9)%328}" r="${.65+i%5*.4}" opacity="${.24+i%6*.09}"/>`
   ).join('');
@@ -36,9 +34,17 @@ function cloud(words, recorded = true) {
   return `<div class="lCloud">
     <div class="lWindow" aria-hidden="true"><div class="lSpace"><div class="lAxis">
       <div class="lDust"></div>
-      <svg viewBox="0 0 600 400" preserveAspectRatio="none" fill="#b48437">${stars}${jewels}</svg>
-      ${rings.map(angle => `<div class="lPath" style="--angle:${angle}deg"><i></i></div>`).join('')}
-      <div class="lPearl"></div>
+      <svg viewBox="0 0 600 400" preserveAspectRatio="none" fill="#b48437">
+        <g opacity=".56">${stars}</g>${jewels}
+        <g fill="none" stroke="#b98740" stroke-width="1.35">
+          <path d="M-14 118C111 7 262 18 358 61S533 87 613 24M-24 377C130 400 283 257 429 290S554 390 637 256" opacity=".53"/>
+          <path d="M-10 128C136 -9 263 25 356 68S537 93 617 30M-24 385C130 408 285 264 428 298S554 401 637 265" stroke-dasharray="2 7" opacity=".72"/>
+          <path d="M35 362Q198 268 292 263T573 101" opacity=".44" stroke-dasharray="1 7" stroke-linecap="round" stroke-width="2.4"/>
+          <path d="M185 238 Q246 227 280 235 L300 231 L320 235 Q354 227 415 238M286 237L300 243L314 237"/>
+        </g>
+        <path d="M300 230l6 6-6 6-6-6z"/>
+      </svg>
+      <i class="lBranch"></i><i class="lBranch end"></i>
     </div></div></div>
     <div class="lWords">${labels}</div>
   </div>${recorded && words.length ? '<div class="lEcho" aria-live="polite"></div>' : ''}`;

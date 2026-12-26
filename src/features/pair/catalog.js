@@ -1,6 +1,6 @@
 import { plans } from '../tarot/spreads.js';
 
-export const spreads = ['one', 'trade', 'three', 'time', 'triangle'];
+export const spreads = ['resonance','stars','destiny','one', 'trade', 'three', 'time', 'triangle'];
 export const topics = {
   love: '恋人|Partners',
   friends: '朋友|Friends',
@@ -21,7 +21,18 @@ export const questions = {
   choice: ['team', 'trade', '面对这次选择，我们各自看重什么、担心什么？|What do we each value and worry about in this decision?'],
   progress: ['team', 'time', '这个计划走到现在，下一步该如何配合？|How can we work together on the next step of this plan?'],
 };
-export const positions = plan => plans[plan].slice(3);
-export const spreadTitle = plan => plans[plan][0];
-export const spreadHint = plan => plans[plan][1];
+// Use existing fan geometry, with separate meanings for paired draws.
+const duet = {
+  stars:['双星相遇 · 1 + 1|Twin stars · 1 + 1','一人一张，看看彼此带来的气息。|One card each for your first impressions.',plans.one[2],'此刻的我|My presence'],
+  resonance:['灵魂共振 · 3 + 3|Resonance · 3 + 3','一人三张，听听彼此心里最在意的事。|Three cards each for what you need, express and hope for.',plans.three[2],'内在需求|Needs','相处表达|Expression','关系期待|Hopes'],
+  destiny:['命运交织 · 4 + 4 + 1|Interwoven · 4 + 4 + 1','各抽四张，揭晓时再翻开一张共同牌。|Four each, plus a shared card at the reveal.',plans.self[2],'吸引|Attraction','距离|Space','信任|Trust','下一步|Next step']
+};
+export const pairPlan = id => duet[id] || plans[id];
+export const positions = id => pairPlan(id).slice(3);
+export const spreadTitle = id => pairPlan(id)[0];
+export const spreadHint = id => pairPlan(id)[1];
+export const layoutFor = id => ({stars:'one',resonance:'three',destiny:'self'})[id] || id;
+export const relationships = {
+  love:'恋人|Partners',crush:'心动|Crush',friends:'朋友|Friends',team:'搭档|Team'
+};
 export { triangleDeal } from '../tarot/spreads.js';

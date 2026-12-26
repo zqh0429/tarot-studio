@@ -50,6 +50,7 @@ function synthesis(r) {
 }
 function renderResults() {
   const r = getReading();
+  $('afterReading').querySelector('[data-desk="pairNav"]').textContent=tr('✦ 邀朋友测默契 ↗|Invite a friend ↗');
   const letterLink=$('afterReading').querySelector('[data-desk="letterNav"]');
   letterLink.hidden=!state.saved;
   letterLink.textContent=tr('阅读星月来信 ↗|Open letter ↗');

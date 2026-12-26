@@ -58,7 +58,7 @@ test('preset pairs require a registered host, validate every draw and preserve t
   }
   for (const [,plan] of Object.values(questions)) assert.ok(spreads.includes(plan));
   for (const plan of spreads) {
-    const selected = plan === 'triangle' ? [6,13,20] : form.selected.slice(0,positions(plan).length);
+    const selected = plan === 'triangle' ? [6,13,20] : [...form.selected,72].slice(0,positions(plan).length);
     const {id,results} = await a('create',{...form,plan,selected});
     assert.deepEqual(results,[]);
     await a('join',{id,selected},403);
@@ -71,7 +71,7 @@ test('preset pairs require a registered host, validate every draw and preserve t
   const device = await client();
   await device('login',{code:'bad'},403);
   const session = await device('login',{code});
-  assert.equal(session.history.length,5);
+  assert.equal(session.history.length,spreads.length);
   assert.equal(session.code,undefined);
   assert.equal((await device('room',{id:session.history[0].id})).owner,true);
   await device('logout');
@@ -250,4 +250,47 @@ test('free questions use the solo filter and recommend but do not mandate a spre
   const result = await guest('join',{id,selected:[2,4,6]});
   const {pairInput} = await import('../server/pair-reading.js');
   assert.equal(pairInput({...result,...result.results[0],language:'zh'}).question,text);
+});
+
+test('duet draws keep guest and shared card private until consent and omit names from AI',async () => {
+  const {pairInput} = await import('../server/pair-reading.js');
+  const {resonance,axes} = await import('../src/features/pair/resonance.js');
+  const {client}=platform(),host=await client(),guest=await client();
+  await host('register');
+  const selected=[2,6,37,69];
+  const room=await host('create',{...form,question:{text:'我们到底有多合拍？'},relationship:'love',plan:'destiny',nickname:'小禾',selected,mode:'open'});
+  const {id}=room;
+  const invitation=await guest('room',{id});
+  assert.equal(invitation.hostName,'小禾');
+  assert.deepEqual(invitation.results,[]);
+  const result=(await guest('join',{id,selected,nickname:'一朵云'})).results[0];
+  assert.ok(result.bridge && ![...result.a,...result.b].some(p=>p.id===result.bridge.id));
+  const waiting=await host('room',{id});
+  assert.deepEqual(waiting.results,[]);
+  assert.ok(!JSON.stringify(waiting).includes('一朵云'));
+  await guest('share',{id,result:result.id});
+  const visible=(await host('room',{id})).results[0];
+  assert.equal(visible.guestName,'一朵云');
+  assert.deepEqual(visible.bridge,result.bridge);
+  const match=resonance(visible);
+  assert.deepEqual(match,resonance(result));
+  assert.deepEqual(match,resonance({a:visible.b,b:visible.a}));
+  assert.equal(match.values.length,5);
+  assert.equal(match.total,Math.round(match.values.reduce((sum,v,k)=>sum+v*axes[k][1],0)/100));
+  const input=pairInput({...room,...visible,language:'zh'});
+  assert.equal(input.relationship,'恋人');
+  assert.ok(input.shared_card.card);
+  assert.doesNotMatch(JSON.stringify(input),/一朵云|小禾/);
+  assert.notEqual((await host('poster',{id})).qr,(await guest('poster',{id,publicCard:true})).qr);
+});
+
+test('all five affinity portraits occur across the deck and scores stay in range',async () => {
+  const {resonance} = await import('../src/features/pair/resonance.js');
+  const bins=[0,0,0,0,0];
+  for(let x=0;x<78;x++)for(let y=0;y<78;y++){
+    const {peak,values}=resonance({a:[{id:x,rev:false}],b:[{id:y,rev:false}]});
+    assert.ok(values.every(v=>v>=0 && v<=100));
+    bins[peak]++;
+  }
+  assert.ok(bins.every(n=>n>300 && n<2500));
 });

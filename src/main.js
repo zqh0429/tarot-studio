@@ -195,6 +195,7 @@ function heading() {
   suggestRotation(lang === 'en');
   const readingBook = state.view === 'answers' || state.view === 'pair';
   set('pairNav', tr('双人合盘|Paired tarot'));
+  set('pairShortcut', tr('双人合盘 · 邀朋友测默契 ↗|Paired tarot · Invite a friend ↗'));
   document
     .querySelector('.hero')
     .classList.toggle('hidden', readingBook || state.view === 'daily' || state.view === 'read');
@@ -315,6 +316,7 @@ for(const id of ['letterNav','albumNav']){
     action(button, loadDaily, (daily) => id === 'albumNav' ? daily.openCollection() : daily.openTodaysLetter());
   };
 }
+$('pairShortcut').onclick=()=>$('pairNav').click();
 $('afterReading').onclick=e=>{
   const link=e.target.closest('button[data-desk]');
   if(link)$(link.dataset.desk).click();
@@ -337,7 +339,7 @@ $('aiRead').onclick = () => {
 const deckBoot = loadDeck()
   .then(() => {
     renderLabels();
-    $('pairNav').disabled = false;
+    $('pairNav').disabled = $('pairShortcut').disabled = false;
     const route = () => {
       if (/^#pair(?:\/|$)/.test(location.hash)) navigate('pair', 'link');
       else if (state.view === 'pair') navigate('read');

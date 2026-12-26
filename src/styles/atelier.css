@@ -278,3 +278,9 @@ body>header:not(.roomy) #menuToggle{flex:none}
  .roomy #deskLinks button{gap:3px}
  .roomy #deskLinks svg{width:19px}
 }
+
+#readView #pairShortcut{display:inline-flex;align-items:center;gap:9px;min-height:44px;justify-content:center;background:none;border:0;box-shadow:none;color:var(--back-ink);font:16px/1.45 var(--serif);padding:4px}
+#readView #pairShortcut:before,#readView #pairShortcut:after{content:"";width:clamp(20px,5vw,42px);height:28px;background:var(--ill-sprig) center/contain no-repeat;opacity:.8}
+#readView #pairShortcut:after{transform:scaleX(-1)}
+#readView #pairShortcut:hover{text-decoration:underline;text-underline-offset:5px}
+#readView:has(#results:not(.hidden)) #pairShortcut{display:none}

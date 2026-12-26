@@ -42,3 +42,93 @@
 .soloPair input{box-sizing:border-box;width:100%;margin-bottom:10px}
 .soloPair small{display:block;margin-top:8px}
 #pairView h3,#pairView .pairHistory{overflow-wrap:anywhere;white-space:pre-wrap}
+
+/* Duet stationery */
+#pairView {--bronze:#a37b40;--duet-rule:#b9955966;max-width:850px}
+main #pairView>.panel {
+  background:linear-gradient(104deg,#fff9ebe3,#fffdf7ed 44%,#fff6e6da),var(--ill-paper) center/cover;
+  outline:1px solid #be995f91;outline-offset:-8px;
+  border:1px solid #bf975eaa;border-radius:6px;
+  padding:clamp(18px,4vw,44px);font-family:var(--serif);
+}
+main #pairView>.panel>.eyebrow{color:var(--bronze);font:12px/1.6 Georgia;letter-spacing:.28em}
+main #pairView>.panel>.eyebrow::before{height:52px;margin-bottom:0}
+main #pairView h2{margin:3px auto 10px;font:500 clamp(25px,5vw,36px)/1.4 var(--serif);letter-spacing:.12em}
+#pairView .duetStart{max-width:590px;margin:auto}
+#pairView .duetLead{font:16px/1.75 var(--serif);color:var(--text);margin:8px auto 15px;text-wrap:balance}
+.duetSteps,.duetTabs{display:flex;align-items:center;justify-content:center;gap:clamp(4px,2vw,18px)}
+.duetSteps{color:#84622e;font:14px/1.6 var(--serif);margin:13px auto 21px}
+.duetSteps em{color:var(--bronze);font-style:normal}
+.duetTabs{border-block:1px solid var(--duet-rule)}
+#pairView .duetTabs button,#pairView .duetIdeas button{background:none;box-shadow:none;border:0;border-radius:0;color:var(--text);font:17px/1.5 var(--serif);padding:10px 4px;white-space:normal;min-height:44px}
+#pairView .duetTabs button{flex:1;padding-inline:0;position:relative}
+#pairView .duetTabs [aria-pressed=true]{color:var(--back-ink);font-weight:600;box-shadow:0 2px 0 var(--back-ink)}
+.duetIdeas{margin:14px 0 21px;text-align:start}
+#pairView .duetIdeas button{display:flex;align-items:center;text-align:left;gap:10px;width:100%;padding-left:12px;font-size:16px}
+.duetIdeas i{color:var(--bronze);font-style:normal}
+#pairView .duetIdeas button[aria-pressed=true]{color:var(--back-ink);background:linear-gradient(90deg,#e9d3a455,transparent);font-weight:600}
+.duetIdeas [aria-pressed=true] i{color:var(--back-ink)}
+#pairView .duetName{display:block;margin:14px auto 4px;max-width:590px}
+#pairView :is(.duetName input, .pairFields select,#pairQuestion){background:#fffef895;border:1px solid var(--duet-rule);color:var(--text);border-radius:5px;font:16px/1.6 var(--serif);padding:10px}
+#pairView .pairFields{margin:14px auto 8px}
+#pairView :is(label,.fine,.spreadPreview,small){font-size:14px;line-height:1.7}
+#pairView .duetStart #pairHint{position:static;padding:0;border:none;background:none;color:var(--muted)}
+#pairView .duetStart #pairQuestion[aria-invalid=true]+#pairHint{color:#972d31}
+#pairView .duetStart .primary{width:100%;min-height:50px}
+#pairView .duetHeadline{margin:18px auto 8px;border-block:1px solid var(--duet-rule);padding:10px 0}
+#pairView .duetHeadline h3{margin:5px auto;font-size:clamp(18px,3vw,22px)}
+.duetWaiting,.duetNames{color:var(--back-ink);font:18px/1.8 var(--serif);letter-spacing:.06em}
+#pairView .duetPortrait{position:relative;isolation:isolate;margin:18px auto 22px;padding:20px 0 0;color:#58452e}
+.duetPortrait:before,.duetPortrait:after{content:'';position:absolute;pointer-events:none;width:27%;top:4%;aspect-ratio:1;background:var(--ill-sprig) center/contain no-repeat;opacity:.77;z-index:-1}
+.duetPortrait:before{left:0;transform:scaleY(-1)}
+.duetPortrait:after{right:0;transform:scale(-1)}
+.duetNames{font-size:16px;margin:auto;max-width:65%}
+#pairView .duetPortrait h3{font:500 clamp(24px,5vw,36px)/1.5 var(--serif);letter-spacing:.09em;margin:9px auto 0;max-width:70%}
+.duetNumber{font:italic clamp(54px,11vw,83px)/1.2 Georgia;color:var(--back-ink)}
+#pairView .duetNumber small{font-size:.5em}
+#pairView .duetPortrait p{max-width:500px;margin:12px auto;text-wrap:balance}
+.duetGraph{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(114px,1fr);align-items:center;max-width:460px;margin:auto;gap:3%}
+.duetGraph svg{width:100%;fill:none;stroke:#b48c4e75;stroke-width:1}
+.duetGraph .shape{stroke:var(--back-ink);stroke-width:1.6;fill:color-mix(in srgb,var(--enamel) 28%,transparent)}
+.duetGraph .jewel{fill:var(--bronze);stroke:#ffefca}
+.duetGraph ol{padding:0;list-style:none;font-size:clamp(14px,2vw,17px)}
+.duetGraph li{display:flex;justify-content:space-between;align-items:center;gap:4px;border-bottom:1px solid var(--duet-rule);min-height:31px}
+.duetGraph .peak{color:var(--back-ink);font-weight:600}
+.duetGraph b{font:italic 19px Georgia;color:var(--back-ink)}
+#pairView .duetPortrait .actions{margin:8px auto}
+#pairView .duetPortrait details p{font-size:14px}
+.duetTalk{padding:18px 8px;background:linear-gradient(90deg,transparent,#f1daaa47,transparent);border-block:1px solid var(--duet-rule)}
+#pairView .duetTalk h4{margin:9px auto;font-size:19px;text-wrap:balance}
+.duetBridge{display:flex;align-items:center;justify-content:center;gap:15px;margin:20px auto}
+.duetBridge img.faceArt{width:88px;height:auto;box-shadow:0 7px 14px #4c271526}
+.duetBridge img.inverted{transform:rotate(180deg)}
+#pairView .duetBridge h3{margin:4px auto}
+.duetPrint{position:fixed;inset:0;margin:auto;max-height:92dvh;width:min(94vw,490px);max-width:none;border:1px solid #bf975e;border-radius:9px;color:var(--text);background:var(--panel);padding:14px}
+.duetPrint[open]{display:flex;flex-direction:column;gap:10px}
+.duetPrint header,.duetPrint footer{display:flex;position:static;justify-content:space-between;align-items:center;padding:0;margin:0;gap:8px;flex:none}
+.duetPrint header strong{font:21px var(--serif)}
+.duetPrint header button{width:44px;height:44px;padding:0;font-size:23px}
+.duetPrint footer button{flex:1;padding-inline:5px}
+.duetProof{min-height:0;overflow:auto;overscroll-behavior:contain}
+.duetProof img{width:100%;display:block;-webkit-touch-callout:default}
+body:has(.duetPrint[open]){overflow:hidden}
+@media(max-width:520px){
+ #pairView{margin:8px auto 34px}
+ #pairView .duetTabs button{font-size:15px}
+ #pairView .duetSteps{font-size:13px}
+ #pairView .duetIdeas button{font-size:15px}
+ #pairView .duetPortrait .actions button{font-size:15px;padding:10px;flex:1;white-space:normal}
+ #pairView .duetPortrait p{font-size:15px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .duetGraph .shape,.duetGraph .jewel{animation:duetBloom .8s ease-out both;transform-origin:100px 100px}
+ .duetNumber{animation:duetInk .75s ease-out both}
+}
+@keyframes duetBloom{from{opacity:.25;scale:.4}}
+@keyframes duetInk{from{opacity:.35;transform:translateY(6px)}}
+
+.duetPrint header button.ghost{border-radius:50%;border:1px solid #b79356;background:none;color:var(--back-ink)}
+.duetPrint footer button.ghost{border:1px solid var(--back-ink);color:var(--back-ink);background:transparent}
+.duetPrint small{font:14px/1.5 var(--serif)}
+.duetPrint footer button{min-height:44px;font:16px var(--serif)}
+.duetPrint::backdrop{background:#26162090}

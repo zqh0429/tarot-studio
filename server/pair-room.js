@@ -45,9 +45,9 @@ export class PairRoom {
     const results = [];
     for (const match of room.matches.filter(m => visible(room,m,actor))) {
       const {id,b,shared,until,ready,lockUntil} = match;
-      results.push({id,a:room.a,b,shared,until,busy:lockUntil > Date.now(),reading:ready ? await this.db.get(id) : null});
+      results.push({id,a:room.a,b,shared,until,...(match.guestName && {guestName:match.guestName}),...(match.bridge && {bridge:match.bridge}),busy:lockUntil > Date.now(),reading:ready ? await this.db.get(id) : null});
     }
-    return ok({id,question,plan,mode,expires,owner,closed:closed(room),count:owner ? room.matches.length : undefined,results});
+    return ok({id,question,plan,mode,expires,owner,...(room.hostName && {hostName:room.hostName}),closed:closed(room),count:owner ? room.matches.length : undefined,results});
   }
   async room({action,actor,data}) {
     let room = await this.db.get('room');
@@ -57,7 +57,7 @@ export class PairRoom {
       const {id,question,plan,mode,language,selected} = data;
       const a = data.picks ?? deal(plan,selected);
       if (!a) return fail('BAD_INPUT');
-      room = {id,question,plan,mode,language,owner:actor,a,expires:now+3*day,matches:[]};
+      room = {id,question,plan,mode,language,owner:actor,a,hostName:data.hostName,expires:now+3*day,matches:[]};
       await this.db.setAlarm(room.expires);
       await this.db.put('room',room);
       return this.view(room,actor);
@@ -76,7 +76,14 @@ export class PairRoom {
       if (closed(room)) return fail('CLOSED',409);
       const b = deal(room.plan,data.selected);
       if (!b) return fail('BAD_INPUT');
-      room.matches.push({guest:actor,id:token(),b,until:now+7*day,shared:room.mode === 'private'});
+      let bridge;
+      if (room.plan === 'destiny') {
+        const seen = new Set([...room.a,...b].map(p=>p.id));
+        const free = Array.from({length:78},(_,i)=>i).filter(id=>!seen.has(id));
+        const [index,orientation] = crypto.getRandomValues(new Uint32Array(2));
+        bridge = {id:free[index % free.length],rev:!!(orientation & 1)};
+      }
+      room.matches.push({guest:actor,guestName:data.guestName,id:token(),b,bridge,until:now+7*day,shared:room.mode === 'private'});
       await this.db.setAlarm(room.matches[0].until);
     } else {
       const match = room.matches.find(m => m.id === data.result && visible(room,m,actor));
@@ -88,7 +95,7 @@ export class PairRoom {
         match.lockUntil = now + 120000;
         await this.db.put('room',room);
         const {question,plan,language,a} = room;
-        return ok({lock:match.lock,input:{question,plan,language,a,b:match.b}});
+        return ok({lock:match.lock,input:{question,plan,language,a,b:match.b,bridge:match.bridge}});
       } else if (action === 'release' || action === 'finish') {
         if (!match.lock || match.lock !== data.lock) return fail('CONFLICT',409);
         delete match.lock;

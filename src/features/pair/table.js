@@ -1,9 +1,9 @@
-import { t, tr } from '../../core/i18n.js';
+import { tr } from '../../core/i18n.js';
 import { createDrawTable, showSpread } from '../tarot/draw-table.js';
-import { positions } from './catalog.js';
+import { positions, pairPlan, layoutFor } from './catalog.js';
 
 function createPairTable(root, plan, joining) {
-  const state = { plan, spread: positions(plan).length, selected: [], session: null, revealed: false };
+  const state = { plan:layoutFor(plan), duet:pairPlan(plan), spread: positions(plan).length, selected: [], session: null, revealed: false };
   root.innerHTML = `<p class="sub drawSub"></p>
     <b class="spreadName"></b>
     <div class="deck"></div>
@@ -11,7 +11,7 @@ function createPairTable(root, plan, joining) {
     <div class="status" aria-live="polite"></div>
     <div class="actions"><button class="reveal primary hidden" data-action="submit"></button></div>`;
   function createSession() {
-    state.session = { plan };
+    state.session = { plan:state.plan };
     state.selected = [];
   }
   function begin() {
@@ -35,8 +35,8 @@ function createPairTable(root, plan, joining) {
     state, destroy: table.destroy,
     mount(target) {
       if (target !== root) target.replaceWith(root);
-      root.querySelector('.shuffle').textContent = t().shuffle;
-      root.querySelector('.reset').textContent = t().reset;
+      root.querySelector('.shuffle').textContent = tr('重新洗牌|Shuffle');
+      root.querySelector('.reset').textContent = tr('放回全部|Return all');
       root.querySelector('.reveal').textContent = tr(joining ? '确认并揭晓|Confirm & reveal' : '确认并生成邀请|Confirm & invite');
       table.renderDeck();
     },
@@ -59,5 +59,5 @@ export function mountTables(root, s, plan, result) {
   s.table?.destroy();
   s.table = null;
   s.spreads = Array.from(root.querySelectorAll('[data-hand]'), el =>
-    showSpread(el, plan, result?.[el.dataset.hand], s.lastReveal !== result?.id));
+    showSpread(el, layoutFor(plan), result?.[el.dataset.hand], s.lastReveal !== result?.id, pairPlan(plan)));
   s.lastReveal = result?.id;}

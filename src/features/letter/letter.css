@@ -72,7 +72,7 @@ body:has(#starLetter[open]){overflow:hidden}
   font:500 clamp(14px,var(--size),26px)/1.32 var(--serif);letter-spacing:.01em;
   color:var(--wine);text-align:center;
   text-shadow:0 1px 1px #fff,0 0 3px #fffcf6,0 0 6px #fffcf6,0 3px 8px #6d3c252b;
-  border-radius:20px;
+  border-radius:0;
 }
 #starLetter .lStar span {
   pointer-events:none;display:block;min-width:0;max-width:100%;white-space:normal;
@@ -87,9 +87,9 @@ body:has(#starLetter[open]){overflow:hidden}
   -webkit-tap-highlight-color:#c79b5224;
 }
 #starLetter button.lStar:is([aria-pressed=true],:hover,:focus-visible) {
-  color:#613c1a;background:radial-gradient(ellipse closest-side,#fffbdfd9,transparent)
+  color:#613c1a;background:none;text-decoration:none;font-weight:650
 }
-#starLetter button.lStar[aria-pressed=true]:after {
+#starLetter button.lStar:not([data-word="0"])[aria-pressed=true]:after {
   content:'✧';position:absolute;top:calc(100% - 2px);font:13px/1 Georgia;color:#96652a;
 }
 .lWindow,.lSpace,.lAxis,.lDust,.lAxis svg {
@@ -97,53 +97,25 @@ body:has(#starLetter[open]){overflow:hidden}
 }
 .lWindow {
   overflow:hidden;perspective:clamp(510px,165cqw,1100px);
-  mask-image:radial-gradient(ellipse 56% 53% at center,#000 84%,transparent);
+  mask-image:linear-gradient(transparent,#000 6% 94%,transparent);
 }
-.lSpace,.lAxis,.lPath {transform-style:preserve-3d}
+.lSpace,.lAxis {transform-style:preserve-3d}
 .lAxis {transform:rotateX(4deg) rotateY(-5deg)}
 .lDust {
   transform:translateZ(-54px) rotate(-8deg) scale(1.1);
-  background:radial-gradient(ellipse 42% 34% at 29% 55%,var(--light),transparent),
-    radial-gradient(ellipse 37% 39% at 72% 43%,var(--halo),transparent),
-    radial-gradient(ellipse 44% 41% at center,#efce8f,transparent);
-  opacity:.59;border-radius:50%;
+  background:radial-gradient(ellipse 44% 32% at 26% 35%,var(--light),transparent),
+    radial-gradient(ellipse 42% 39% at 73% 63%,var(--halo),transparent),
+    radial-gradient(ellipse 54% 44% at center,#efce8f,transparent);
+  opacity:.31;
 }
-[data-tone=blue] .lDust{rotate:-12deg}
-[data-tone=sand] .lDust{background:radial-gradient(ellipse closest-side,#fff8da 12%,var(--halo) 36%,var(--light) 58%,transparent 95%);opacity:.45}
-.lAxis svg{transform:translateZ(-26px)}
-/* Tilt circular planes in perspective. Each bead travels in depth, behind and in front of the pearl. */
-.lPath {
-  position:absolute;left:50%;top:50%;width:84%;aspect-ratio:1;
-  transform:translate(-50%,-50%) rotateZ(var(--angle)) rotateX(65deg);
-  border-radius:50%;border:1.5px solid #bd905179;border-bottom:2.5px solid #b98849b3;
-}
-.lPath:nth-of-type(3){width:75%;border-color:#c4945166;border-bottom-color:#ba8b4d99}
-.lPath:nth-of-type(4){width:90%;border:2px dotted #ba8b4d85}
-.lPath i {position:absolute;inset:0;transform:rotateZ(35deg) translateX(50%) rotateZ(-35deg)}
-.lPath i:after {
-  content:'';position:absolute;left:50%;top:50%;width:clamp(7px,2.6cqw,12px);aspect-ratio:1;
-  border-radius:50%;
-  /* Compensate for the 65° tilt without a nested 3D transform in WebKit. */
-  transform:translate(-50%,-50%) scaleY(2.36);
-  background:radial-gradient(circle at 34% 27%,#fffdec 4%,#ecc281 31%,#95551d 74%);opacity:.88;
-  box-shadow:0 0 5px #fff9de,0 2px 4px #85603144;
-}
-.lPath:nth-of-type(3) i{transform:rotateZ(168deg) translateX(50%) rotateZ(-168deg)}
-.lPath:nth-of-type(4) i{display:none}
-.lPearl {
-  position:absolute;top:50%;left:50%;width:clamp(104px,37cqw,192px);aspect-ratio:1;
-  transform:translate(-50%,-50%) translateZ(18px);border-radius:50%;
-  background:
-    radial-gradient(ellipse 35% 21% at 32% 17%,#fffef9ed,transparent),
-    radial-gradient(circle at 38% 33%,#fffefaec 4%,#fff6e0b8 40%,transparent 72%),
-    radial-gradient(circle at 64% 80%,var(--halo),var(--light) 72%);
-  border:1px solid #ce9c53b3;
-  box-shadow:inset 3px 5px 10px #fffdf5,inset -5px -7px 13px #8b4b3433,
-    inset -2px -3px 3px #fff7cc,0 7px 10px #905a332b,0 0 16px #fff4db99;
-}
-.lPearl:before,.lPearl:after {content:'';position:absolute;border-radius:50%}
-.lPearl:before {inset:4%;border:2px dotted #b487497c}
-.lPearl:after {inset:10%;border-top:2px solid #ffffffce;transform:rotate(-35deg)}
+.lAxis svg{transform:translateZ(-24px)}
+.lBranch{position:absolute;width:24%;height:31%;top:1%;left:0;
+ background:var(--ill-sprig) center/contain no-repeat;
+ transform:translateZ(14px) scaleY(-1) rotate(-19deg);opacity:.85}
+.lBranch.end{top:auto;left:auto;right:0;bottom:1%;transform:translateZ(28px) scaleX(-1) rotate(-19deg)}
+#starLetter .lStar[data-word="0"]{color:var(--wine);letter-spacing:.08em;font-weight:600}
+#starLetter .lStar[data-word="1"],#starLetter .lStar[data-word="2"]{color:#78522f;align-self:end}
+#starLetter .lStar[data-word="3"],#starLetter .lStar[data-word="4"]{align-self:start}
 #starLetter details{margin:14px auto;background:transparent;border:0;color:#5a422e;padding:0;box-shadow:none}
 #starLetter summary{cursor:pointer;color:var(--wine);font-size:16px;padding:7px}
 .lCounts,.lTables{display:flex;gap:12px;justify-content:center;margin:18px auto}
@@ -191,11 +163,9 @@ body:has(#starLetter[open]){overflow:hidden}
  .lAxis{animation:lTilt 12s ease-in-out infinite alternate}
  .lDust{animation:lNebula 11s ease-in-out infinite alternate}
  .lAxis svg{animation:lGlimmer 4s ease-in-out infinite alternate}
- .lPath i{animation:lOrbit 24s linear -2s infinite}
- .lPath:nth-of-type(3) i{animation:lOrbit 33s linear -15s infinite reverse}
  #starLetter .lStar span{animation:lDrift var(--period) var(--phase) ease-in-out infinite}
  #starLetter button.lStar:is(:focus-visible,:active) span,
- #starLetter .lCloud[data-art-asleep] :is(.lAxis,.lDust,svg,.lPath i,.lStar span){animation-play-state:paused}
+ #starLetter .lCloud[data-art-asleep] :is(.lAxis,.lDust,svg,.lStar span){animation-play-state:paused}
 }
 @media(hover:hover){
  #starLetter button.lStar:hover span{animation-play-state:paused}
@@ -209,10 +179,6 @@ body:has(#starLetter[open]){overflow:hidden}
 @keyframes lTilt {
  from{transform:rotateX(-6deg) rotateY(-10deg) rotateZ(-2deg)}
  to{transform:rotateX(7deg) rotateY(10deg) rotateZ(2deg)}
-}
-@keyframes lOrbit{
- from{transform:rotateZ(0deg) translateX(50%) rotateZ(0deg)}
- to{transform:rotateZ(360deg) translateX(50%) rotateZ(-360deg)}
 }
 @keyframes lOpen{from{opacity:0;transform:perspective(940px) rotateX(-12deg) translateY(18px)}to{opacity:1;transform:none}}
 @keyframes lGrow{from{transform:scaleX(0)}}

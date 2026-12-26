@@ -8,6 +8,8 @@ import { faceArt } from './decks.js';
 import { orientation, pool, position } from './rules.js';
 import { maxSlots, plans, triangleDeal } from './spreads.js';
 
+const slotLabel = (state,i) => state.duet ? tr(state.duet[3+i]) : position(state.session,i);
+
 function pose(x, y, angle = 0, scale = 1) {
   return `translate(${x}px,${y}px) rotate(${angle}deg) scale(${scale})`;
 }
@@ -72,14 +74,14 @@ function layoutSpread(table, state, size, edge, legends, places = []) {
     label.textContent =
       cross >= 0 && !state.revealed && i === cross
         ? `${i + 1}/${i + 2} · ${position(state.session, i)} / ${position(state.session, i + 1)}`
-        : `${i + 1} · ${position(state.session, i)}`;
+        : `${i + 1} · ${slotLabel(state, i)}`;
   });
   return slot;
 }
 
-export function showSpread(table, plan, picks, animate = false) {
+export function showSpread(table, plan, picks, animate = false, duet = null) {
   const selected = plans[plan][2].map((_,i) => i);
-  const state = { plan, spread: selected.length, selected, session: { plan }, revealed: !!picks };
+  const state = { plan, duet, spread: selected.length, selected, session: { plan }, revealed: !!picks };
   const legends = selected.map(() => {
     const label = document.createElement('span');
     label.className = 'legend';
@@ -376,6 +378,7 @@ export function createDrawTable(root, state, { begin, createSession, reveal, ope
       state.selected.length >= state.spread;
     focusLeaf(-1);
     $('shuffle').disabled=mixing || !cards.length;
+    if (initialHint) $('reset').disabled=mixing || state.selected.length===0;
     $('reveal').classList.toggle(
       'hidden',
       !state.session || state.revealed || state.selected.length !== state.spread,
@@ -429,11 +432,11 @@ export function createDrawTable(root, state, { begin, createSession, reveal, ope
     );
     set(
       'spreadName',
-      tr(plans[state.plan][0]) +
+      tr((state.duet || plans[state.plan])[0]) +
         ' · ' +
         (state.spread > 6
           ? tr(plans[state.plan][1])
-          : plans[state.plan].slice(3).map(tr).join(' / ')),
+          : (state.duet || plans[state.plan]).slice(3).map(tr).join(' / ')),
     );
     if (state.session && !mixing && !state.revealed) {
       if (state.plan === 'triangle') set('drawSub', tr(plans.triangle[1]));
@@ -449,7 +452,7 @@ export function createDrawTable(root, state, { begin, createSession, reveal, ope
       else
         set(
           'drawSub',
-          `${state.selected.length + 1}/${state.spread} · ${position(state.session, state.selected.length)} · ` +
+          `${state.selected.length + 1}/${state.spread} · ${slotLabel(state, state.selected.length)} · ` +
             $('drawSub').textContent,
         );
     }

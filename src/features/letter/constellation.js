@@ -2,11 +2,11 @@
 // The outer pairs move towards the poles, following the rim of the star chart.
 export function placeWords(words) {
   const slots = [
-    [3, 3, 19], [2, 1, 10], [4, 12, 21], [2, 12, 21], [4, 1, 10],
-    [1, 4, 18], [5, 4, 18], [1, 11, 19], [5, 3, 11],
+    [3, 3, 19], [2, 2, 11], [4, 11, 20], [2, 11, 21], [4, 1, 11],
+    [1, 4, 18], [5, 4, 18], [1, 12, 21], [5, 1, 10],
   ];
-  if (words.length >= 8) slots[5] = [1, 3, 11];
-  if (words.length >= 9) slots[6] = [5, 11, 19];
+  if (words.length >= 8) slots[5] = [1, 5, 12];
+  if (words.length >= 9) slots[6] = [5, 10, 17];
 
   return words.map(({ text, indices }, i) => {
     const [row, start, end] = slots[i];

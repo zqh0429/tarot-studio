@@ -3,10 +3,20 @@ import { lang, tr } from '../../core/i18n.js';
 import { mountStarJar } from '../star-jar.js';
 import { recommendSpread } from './solo.js';
 import { mountTables, releaseTables } from './table.js';
-import { button, setup, updateQuestion, header, draw, reveal, home } from './views.js';
-import { poster } from './poster.js';
+import { button, idea, setup, updateQuestion, header, draw, reveal, home } from './views.js';
+import { resonance } from './resonance.js';
 
-const form = { question: {text:'',source:'pair'}, plan: 'three', mode: 'private' };
+const form = {question:{text:idea('love',0),source:'pair'},plan:'resonance',mode:'private',relationship:'love',nickname:''};
+let preset=0;
+function chooseIdea(index){
+  preset=index;
+  form.question.text=idea(form.relationship,index);
+  if(!manualPlan)form.plan=index===0?'resonance':suggestion(form.question.text);
+}
+function suggestion(text){
+  const plan=recommendSpread(text);
+  return !plan||plan==='three'?'resonance':plan==='one'?'stars':plan;
+}
 let manualPlan = false;
 let current, timer, recovery = '', cachedSession = null, warmingSession = null;
 let pairJar = null, pairJarFilled = 0;
@@ -40,12 +50,12 @@ const invitation = id => `${location.origin}/#pair/${id}`;
 const resultOf = s => s.room?.results?.find(item => item.id === s.resultId) || s.room?.results?.[0];
 function roomView(s) {
   const r = s.room, result = resultOf(s);
-  if (!r.owner && !result && !r.closed) return draw(r,true);
+  if (!r.owner && !result && !r.closed) return draw(r,true,s.nickname);
   const host = r.owner ? `<p>${tr('参与人数：|Participants: ')}${r.count} · ${r.closed ? tr('已截止|Closed') : tr('邀请截止：|Join until: ') + new Date(r.expires).toLocaleString()}</p>
     ${!r.closed ? `<input aria-label="${tr('邀请链接|Invitation URL')}" readonly value="${esc(invitation(r.id))}">
-    <div class="actions">${button('copy','复制邀请链接|Copy invitation',true)}${navigator.share ? button('send','分享|Share') : ''}${button('poster','二维码海报|QR poster')}${!r.count ? button('cancel','取消邀请|Cancel invite') : ''}</div>
-    ${s.poster ? `<img class="pairPoster" src="${s.poster}" alt="QR"><a download="arcana-pair.png" href="${s.poster}">${tr('保存海报，手机可长按|Save poster or long press')}</a>` : ''}` : ''}
-    ${!r.count && !r.closed ? `<div class="deck" data-hand="sealed"></div><p>${tr('牌面已封存，等待对方确认抽牌。|Your cards are hidden until the other person confirms.')}</p>` : ''}
+    <div class="actions">${button('copy','复制邀请链接|Copy invitation',true)}${navigator.share ? button('send','分享|Share') : ''}${button('poster','分享邀请卡 ↗|Invitation card')}${!r.count ? button('cancel','取消邀请|Cancel invite') : ''}</div>
+` : ''}
+    ${!r.count && !r.closed ? `<div class="duetWaiting">${tr("你的牌已封存 · 静候赴约|Sealed · Waiting for your guest")}</div><div class="deck" data-hand="sealed"></div><p>${tr('牌面已封存，等待对方确认抽牌。|Your cards are hidden until the other person confirms.')}</p>` : ''}
     ${r.mode === 'open' ? `<p>${tr('对方主动共享后，才会在这里展示结果。|Results appear here only when shared by a guest.')}</p>` : ''}
     ${r.results.length > 1 ? `<div class="actions">${r.results.map((item,i) => button('result:'+item.id, `配对 ${i+1}|Pair ${i+1}`,result.id === item.id)).join('')}</div>` : ''}` : '';
   return `${header(r)}${host}${result ? reveal(r,result,s.session.restricted) + `<p>${tr('结果保留至 |Available until ')}${new Date(result.until).toLocaleString()}</p>` : !r.owner ? `<p>${tr(messages.CLOSED)}</p>` : ''}
@@ -66,10 +76,11 @@ function warm() {
 function render() {
   const s = current;
   if (!s) return;
+  if (preset!==null) form.question.text=idea(form.relationship,preset);
   const fallbackSession = !s.id && !s.session ? { account: false, history: [], warming: true } : s.session;
   const body = s.failed ? button('refresh','重试|Retry') + (s.id ? home() : '') : (s.id && (!s.session || !s.room)) ? ''
     : s.room ? roomView(s) : s.drawing ? draw(form,false) : setup(form,fallbackSession,recovery);
-  const waiting = (s.busy && !s.silent) || Boolean(resultOf(s)?.busy) || Boolean(fallbackSession?.warming);
+  const waiting = (s.busy && !s.silent) || Boolean(resultOf(s)?.busy);
   if (pairJar) {
     pairJarFilled = pairJar.getFilled();
     pairJar.destroy();
@@ -78,7 +89,7 @@ function render() {
   $('pairView').innerHTML = `<div class="panel${waiting ? ' jarActive' : ''}"><div class="eyebrow">ARCANA · DUET</div><h2>${tr('双人合盘|Paired tarot')}</h2><div ${s.busy && !s.silent ? 'inert' : ''}>${body}</div><div role="status">${esc(tr(s.message || '|'))}</div></div>`;
   updateQuestion($('pairView'),form,recovery);
   const panel = $('pairView').querySelector('.panel');
-  if (waiting && panel) {
+  if (waiting && panel && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     pairJar = mountStarJar(panel, { backdrop: true, initialFilled: pairJarFilled });
   } else {
     pairJarFilled = 0;
@@ -88,14 +99,17 @@ function render() {
 function schedule(s) {
   clearTimeout(timer);
   const r = s.room;
-  if (!r || s.busy || s.failed || !(resultOf(s)?.busy || (r.owner && !r.closed && !r.results.length))) return;
+  if (!r || s.busy || s.failed || !(resultOf(s)?.busy || (r.owner && !r.closed) || (resultOf(s)?.shared && !resultOf(s)?.reading && !s.finishedPolling))) return;
   timer = setTimeout(async () => {
     if (s !== current) return;
-    if (!document.hidden) {
+    if (!document.hidden && !document.querySelector('dialog[open]') && !s.preparing) {
       try {
         const room = await api('room',{id:s.id});
         if (s !== current || s.busy) return;
-        if (JSON.stringify(s.room) !== JSON.stringify(room)) { s.room = room; render(); }
+        if (JSON.stringify(s.room) !== JSON.stringify(room)) {
+          s.room = room; s.message = ''; render();
+        }
+        if (room.closed && ++s.polls >= 24) s.finishedPolling = true;
       } catch { s.message = '未能自动更新，请手动刷新。|Auto-refresh failed. Refresh manually.'; if (s === current) render(); }
     }
     if (s === current) schedule(s);
@@ -132,7 +146,7 @@ async function run(s, action, silent = false) {
       cachedSession = info;
       s.session = info;
     } else if (action === 'submit') {
-      if (s.id) s.room = await api('join',{id:s.id,selected:s.table.state.selected});
+      if (s.id) s.room = await api('join',{id:s.id,selected:s.table.state.selected,nickname:s.nickname});
       else {
         const room = await api('create',{...form, selected:s.table.state.selected, language:lang});
         cachedSession = null;
@@ -142,7 +156,6 @@ async function run(s, action, silent = false) {
       await navigator.clipboard.writeText(action === 'copy' ? invitation(s.id) : recovery);
       s.message = '已复制|Copied';
     } else if (action === 'send') await navigator.share({url:invitation(s.id),title:tr('双人合盘|Paired tarot')});
-    else if (action === 'poster') s.poster = await poster(s.room,(await api('poster',{id:s.id})).qr);
     else if (action === 'cancel') {
       await api('cancel',{id:s.id});
       cachedSession = null;
@@ -150,13 +163,14 @@ async function run(s, action, silent = false) {
     } else if (action === 'share' || action === 'read') s.room = await api(action,payload,access);
   } catch (error) {
     if (!s.session || (s.id && !s.room)) s.failed = true;
-    if (!silent && error.name !== 'AbortError') s.message = messages[error.message] || (action.startsWith('copy') ? messages.SHARE_REQUIRED : '操作未完成，请稍后重试。|Could not complete. Please try again.');
+    if (error.message==='CLOSED' && s.id) s.room=await api('room',{id:s.id}).catch(()=>s.room);
+    if (error.name !== 'AbortError') s.message = messages[error.message] || (action.startsWith('copy') ? messages.SHARE_REQUIRED : '操作未完成，请稍后重试。|Could not complete. Please try again.');
   } finally {
     s.busy = false;
     s.silent = false;
     if (current === s) {
       render();
-      if (!s.message && ['submit','read'].includes(action)) window.scrollTo(0,0);
+      if (!s.message && ['submit','register','login'].includes(action)) window.scrollTo(0,0);
       schedule(s);
     }
   }
@@ -165,7 +179,7 @@ function open(id = '',room = null,session = null) {
   clearTimeout(timer);
   releaseTables(current);
   const initialSession = session || (!id ? cachedSession : null);
-  const s = current = {id,room,session:initialSession};
+  const s = current = {id,room,session:initialSession,polls:0};
   history.replaceState(null,'',id ? '#pair/'+encodeURIComponent(id) : '#pair');
   window.scrollTo(0,0);
   if (!room) {
@@ -182,10 +196,16 @@ function leave() {
   if (location.hash.startsWith('#pair')) history.replaceState(null,'',location.pathname+location.search);
 }
 $('pairView').oninput = event => {
+  if (event.target.id === 'pairName') {
+    (current.id ? current : form).nickname = event.target.value;
+    return;
+  }
   if (event.target.id !== 'pairQuestion') return;
+  preset=null;
+  $('pairView').querySelectorAll('.duetIdeas button').forEach(b=>b.setAttribute('aria-pressed','false'));
   form.question.text = event.target.value;
   if (!form.question.text.trim()) manualPlan = false;
-  if (!manualPlan) form.plan = recommendSpread(form.question.text) || 'three';
+  if (!manualPlan) form.plan = suggestion(form.question.text);
   updateQuestion($('pairView'),form,recovery);
 };
 $('pairView').onchange = event => {
@@ -199,12 +219,43 @@ $('pairView').onchange = event => {
 };
 $('pairView').onclick = event => {
   const s = current, el = event.target.closest('[data-action]');
-  if (!el || !s || s.busy) return;
+  if (!el || !s || (s.busy && !s.silent)) return;
   const [action,arg] = el.dataset.action.split(':');
   s.message = '';
-  if (action === 'start') s.drawing = true;
-  else if (action === 'saved') recovery = '';
-  else if (action === 'home') return open();
+  if (action==='poster' || action==='keepsake') {
+    if (s.preparing) return;
+    const result=action==='keepsake'?resultOf(s):null;
+    s.preparing=true;
+    el.setAttribute('aria-busy','true');
+    import('./poster.js').then(m=>{
+      if(current===s && el.isConnected)m.showPoster(s.room,result,()=>api('poster',{id:s.id,publicCard:!!result}));
+    }).catch(()=>{if(current===s){s.message='海报加载失败，请重试|Please retry';render()}})
+      .finally(()=>{s.preparing=false;el.removeAttribute('aria-busy')});
+    return;
+  }
+  if (action==='talk') {
+    const text=tr(resonance(resultOf(s)).theme[4]);
+    navigator.clipboard?.writeText(text).then(()=>el.textContent=tr('已复制|Copied')).catch(()=>window.prompt(tr('复制话题|Copy prompt'),text)) ?? window.prompt(tr('复制话题|Copy prompt'),text);
+    return;
+  }
+  if (action==='share' && !confirm(tr('发起人将看到你的昵称、牌面和解读，共享后无法撤回。确认共享吗？|The host will see your nickname, cards and reading permanently for this pair. Share?')))return;
+  if (action==='again') {
+    manualPlan=false;
+    form.relationship=s.room.question.relationship||'love';
+    form.nickname='';form.mode='private';chooseIdea(0);
+    return open();
+  }
+  if (action==='relation' || action==='idea') {
+    if (action==='relation')form.relationship=arg;
+    chooseIdea(action==='idea'?Number(arg):0);
+    render();
+    $('pairView').querySelector('[data-action="'+el.dataset.action+'"]')?.focus({preventScroll:true});
+    return;
+  }
+  if (action === 'start' || action==='saved') {
+    recovery='';s.drawing=true;window.scrollTo({top:0,behavior:'instant'});
+  }
+  else if (action === 'home') {if(s.id){form.nickname='';manualPlan=false;form.mode='private';chooseIdea(0)}return open()}
   else if (action === 'visit') return open(arg);
   else if (action === 'result') s.resultId = arg;
   else return run(s,action);

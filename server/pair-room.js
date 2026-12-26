@@ -1,4 +1,5 @@
-import { positions, triangleDeal } from '../src/features/pair/catalog.js';
+import { cleanPoints, synastry } from './synastry.js';
+import { positions, triangleDeal, publicQuestion } from '../src/features/pair/catalog.js';
 
 const day = 86400000;
 export const token = () => Array.from(crypto.getRandomValues(new Uint8Array(24)), n => n.toString(16).padStart(2,'0')).join('');
@@ -37,7 +38,7 @@ export class PairRoom {
     if (action === 'add') items = [entry,...items].slice(0,100);
     if (action === 'remove') items = items.filter(item => item.id !== id);
     if (!history || action === 'add' || action === 'remove' || items.length !== history.length) await this.db.put('history',items);
-    return ok({account:true,history:items});
+    return ok({account:true,history:items.map(r=>({...r,question:publicQuestion(r.question)}))});
   }
   async view(room,actor) {
     const owner = actor === room.owner;
@@ -45,9 +46,13 @@ export class PairRoom {
     const results = [];
     for (const match of room.matches.filter(m => visible(room,m,actor))) {
       const {id,b,shared,until,ready,lockUntil} = match;
-      results.push({id,a:room.a,b,shared,until,...(match.guestName && {guestName:match.guestName}),...(match.bridge && {bridge:match.bridge}),busy:lockUntil > Date.now(),reading:ready ? await this.db.get(id) : null});
+      results.push({id,a:room.a,b,shared,until,
+        ...(match.sky && {withSky:true}),
+        ...(match.hearts?.[owner?'a':'b'] && {myHeart:true}),
+        ...(match.hearts?.a && match.hearts.b && {mutual:true}),
+        ...(match.guestName && {guestName:match.guestName}),...(match.bridge && {bridge:match.bridge}),busy:lockUntil > Date.now(),reading:ready ? await this.db.get(id) : null});
     }
-    return ok({id,question,plan,mode,expires,owner,...(room.hostName && {hostName:room.hostName}),closed:closed(room),count:owner ? room.matches.length : undefined,results});
+    return ok({id,question:publicQuestion(question),plan,mode,expires,owner,...(!owner && !closed(room) && !results.length && room.chart && {skyOffer:true}),...(room.hostName && {hostName:room.hostName}),closed:closed(room),count:owner ? room.matches.length : undefined,results});
   }
   async room({action,actor,data}) {
     let room = await this.db.get('room');
@@ -57,7 +62,7 @@ export class PairRoom {
       const {id,question,plan,mode,language,selected} = data;
       const a = data.picks ?? deal(plan,selected);
       if (!a) return fail('BAD_INPUT');
-      room = {id,question,plan,mode,language,owner:actor,a,hostName:data.hostName,expires:now+3*day,matches:[]};
+      room = {id,question,plan,mode,language,owner:actor,a,chart:cleanPoints(data.chart,question),hostName:data.hostName,expires:now+3*day,matches:[]};
       await this.db.setAlarm(room.expires);
       await this.db.put('room',room);
       return this.view(room,actor);
@@ -83,19 +88,24 @@ export class PairRoom {
         const [index,orientation] = crypto.getRandomValues(new Uint32Array(2));
         bridge = {id:free[index % free.length],rev:!!(orientation & 1)};
       }
-      room.matches.push({guest:actor,guestName:data.guestName,id:token(),b,bridge,until:now+7*day,shared:room.mode === 'private'});
-      await this.db.setAlarm(room.matches[0].until);
+      const sky=synastry(room.question,room.chart,cleanPoints(data.chart,room.question));
+      room.matches.push({sky,guest:actor,guestName:data.guestName,id:token(),b,bridge,until:now+7*day,shared:room.mode === 'private'});
+      if(closed(room)) delete room.chart;
+      await this.db.setAlarm(room.chart ? room.expires : room.matches[0].until);
     } else {
       const match = room.matches.find(m => m.id === data.result && visible(room,m,actor));
       if (!match) return fail('NOT_FOUND',404);
       if (action === 'share' && !owner) match.shared = true;
-      else if (action === 'claim') {
+      else if(action==='heart' && match.shared) {
+        match.hearts ??= {};
+        match.hearts[owner?'a':'b']=true;
+      } else if (action === 'claim') {
         if (match.ready || match.lockUntil > now) return this.view(room,actor);
         match.lock = token();
         match.lockUntil = now + 120000;
         await this.db.put('room',room);
         const {question,plan,language,a} = room;
-        return ok({lock:match.lock,input:{question,plan,language,a,b:match.b,bridge:match.bridge}});
+        return ok({lock:match.lock,input:{question:publicQuestion(question),plan,language,a,b:match.b,bridge:match.bridge,sky:match.sky}});
       } else if (action === 'release' || action === 'finish') {
         if (!match.lock || match.lock !== data.lock) return fail('CONFLICT',409);
         delete match.lock;
@@ -115,6 +125,7 @@ export class PairRoom {
       const room = await this.db.get('room');
       if (!room) return;
       const now = Date.now();
+      if (closed(room)) delete room.chart;
       const expired = room.matches.filter(m => m.until <= now);
       room.matches = room.matches.filter(m => m.until > now);
       if (!room.matches.length && room.expires <= now) {
@@ -127,7 +138,7 @@ export class PairRoom {
       }
       if (expired.length) await this.db.delete(expired.map(m => m.id));
       await this.db.put('room',room);
-      await this.db.setAlarm(room.matches[0]?.until || room.expires);
+      await this.db.setAlarm(room.chart ? Math.min(room.matches[0]?.until ?? Infinity,room.expires) : room.matches[0]?.until || room.expires);
     });
   }
 }

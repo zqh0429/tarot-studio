@@ -220,7 +220,7 @@ test('good fortune works for solo questions without a partner and as a shared th
   const {id} = await host('create',{...form,question:'lucky'});
   const room = await guest('join',{id,selected:form.selected});
   const input = pairInput({...room,...room.results[0],language:'zh'});
-  assert.equal(input.relationship,'未指定');
+  assert.ok(!('relationship' in input));
   assert.equal(input.question,'我们能给彼此带来什么好运？');
 });
 
@@ -278,7 +278,7 @@ test('duet draws keep guest and shared card private until consent and omit names
   assert.equal(match.values.length,5);
   assert.equal(match.total,Math.round(match.values.reduce((sum,v,k)=>sum+v*axes[k][1],0)/100));
   const input=pairInput({...room,...visible,language:'zh'});
-  assert.equal(input.relationship,'恋人');
+  assert.ok(!('relationship' in input));
   assert.ok(input.shared_card.card);
   assert.doesNotMatch(JSON.stringify(input),/一朵云|小禾/);
   assert.notEqual((await host('poster',{id})).qr,(await guest('poster',{id,publicCard:true})).qr);
@@ -293,4 +293,88 @@ test('all five affinity portraits occur across the deck and scores stay in range
     bins[peak]++;
   }
   assert.ok(bins.every(n=>n>300 && n<2500));
+});
+
+test('exploration themes work in both languages and custom questions pick a lens', async()=>{
+  const {themes,topicFor}=await import('../src/features/pair/themes.js');
+  const {canPair}=await import('../src/features/pair/solo.js');
+  for(const [,first,second] of Object.values(themes)){
+    for(const q of [first,second].flatMap(q=>q.split('|')))assert.ok(canPair(q,'resonance'),q);
+  }
+  for(const [text,theme] of [['我们能长久吗','future'],['我们的第一印象','image'],['我和他互相吸引吗','feeling'],['我们怎么沟通','rhythm'],['我们一起合作好吗','team']])
+    assert.equal(topicFor({text}),theme);
+  const {publicQuestion}=await import('../src/features/pair/catalog.js');
+  assert.deepEqual(publicQuestion({text:'我们合拍吗',relationship:'crush'}),{text:'我们合拍吗'});
+});
+
+test('only selected sky points travel, unknown birth hour drops angles and Moon, aspects wrap',async()=>{
+  const {cleanPoints,synastry}=await import('../server/synastry.js');
+  const {project}=await import('../src/features/pair/themes.js');
+  const birth={timeKnown:false,planets:{Moon:20,Sun:2,Mercury:359,Venus:125},asc:81,uncertain:['Sun']};
+  assert.deepEqual(project(birth,'image'),{approx:true,points:{V:1250}});
+  assert.deepEqual(project(birth,'rhythm'),{approx:true,points:{C:3590}});
+  const q={theme:'rhythm'};
+  const a=cleanPoints({points:{C:3590,L:12,S:-2,V:2321,A:200},approx:true,date:'no'},q);
+  assert.deepEqual(a,{approx:true,points:{C:3590}});
+  const exact=(points)=>({approx:false,points});
+  assert.equal(synastry(q,a,exact({L:10})).notes[0],'A水星合B月亮');
+  assert.match(synastry(q,a,exact({C:440})).notes[0],/仅元素/);
+  assert.equal(synastry(q,a,null),null);
+  assert.equal(synastry({theme:'feeling'},exact({V:100}),exact({M:1300})).notes[0],'A金星拱B火星');
+  assert.equal(synastry({theme:'future'},exact({T:100}),exact({S:1900})).notes[0],'A土星冲B太阳');
+});
+
+test('shared prompt stays compact and each open guest opts into synastry separately',async t=>{
+  const {client}=platform(), host=await client(), one=await client(), two=await client();
+  await host('register');
+  const chart={points:{S:320,L:310,C:300},approx:false,date:'1999-06-18',city:'Shenzhen'};
+  const {id}=await host('create',{...form,question:{text:'我们怎么沟通？'},theme:'rhythm',relationship:'crush',wish:'secretwish',mode:'open',plan:'resonance',chart});
+  const preview=await one('room',{id});
+  assert.equal(preview.skyOffer,true);
+  assert.doesNotMatch(JSON.stringify(preview),/crush|relationship|chart|points|secretwish|1999/);
+  const first=(await one('join',{id,selected:form.selected,chart})).results[0];
+  const second=(await two('join',{id,selected:form.selected})).results[0];
+  assert.equal(first.withSky,true);
+  assert.equal(second.withSky,undefined);
+  assert.doesNotMatch(JSON.stringify(first),/notes|points|approx/);
+  const requests=[];
+  t.mock.method(globalThis,'fetch',async (_,options)=>{
+    const [prompt,msg]=JSON.parse(options.body).messages;
+    assert.ok(prompt.content.length<350);
+    assert.doesNotMatch(msg.content,/Shenzhen|1999|secretwish|relationship|crush|points|approx/);
+    const input=JSON.parse(msg.content);
+    requests.push(input);
+    const content={conclusion:'结论',overview:'总览',blind_spot:'盲点',advice:'建议',discussion:'问题',comparisons:input.cards.map(({position})=>({position,comparison:'解读'}))};
+    return Response.json({choices:[{message:{content:JSON.stringify(content)}}]});
+  });
+  await one('read',{id,result:first.id});
+  await two('read',{id,result:second.id});
+  assert.equal(requests[0].sky.anchor,'相处表达');
+  assert.equal(requests[0].sky.notes.length,2);
+  assert.equal(requests[1].sky,undefined);
+  const room=await host('create',form);
+  const reply=await one('join',{id:room.id,selected:form.selected,chart});
+  assert.equal(reply.results[0].withSky,undefined);
+});
+
+test('a heart is invisible to the other participant until mutual consent, scoped per shared match',async()=>{
+  const {client}=platform(), host=await client(), one=await client(), two=await client();
+  await host('register');
+  const {id}=await host('create',{...form,mode:'open'});
+  const join=async c=>({id,result:(await c('join',{id,selected:form.selected})).results[0].id,willing:true,consent:true});
+  const a=await join(one),b=await join(two);
+  await one('heart',a,400);
+  await one('share',a);await two('share',b);
+  const before=await one('room',{id});
+  await host('heart',{...a,consent:false},400);
+  await host('heart',{...a,willing:false},400);
+  await host('heart',a);
+  assert.deepEqual(await one('room',{id}),before);
+  await two('heart',a,404);
+  assert.equal((await two('heart',b)).results[0].mutual,undefined);
+  assert.equal((await one('heart',a)).results[0].mutual,true);
+  const {results}=await host('room',{id});
+  assert.equal(results[0].mutual,true);
+  assert.equal(results[1].myHeart,undefined);
+  assert.equal(results[1].mutual,undefined);
 });

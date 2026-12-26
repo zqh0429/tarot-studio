@@ -1,12 +1,7 @@
 import { plans } from '../tarot/spreads.js';
 
 export const spreads = ['resonance','stars','destiny','one', 'trade', 'three', 'time', 'triangle'];
-export const topics = {
-  love: '恋人|Partners',
-  friends: '朋友|Friends',
-  team: '搭档|Teammates',
-  luck: '好事与好运|Good fortune',
-};
+// Legacy question IDs remain valid for outstanding invitations.
 export const questions = {
   surprise: ['luck', 'one', '最近有什么好事值得我们一起期待？|What good thing can we look forward to together?'],
   lucky: ['luck', 'three', '我们能给彼此带来什么好运？|What good fortune could we bring each other?'],
@@ -32,7 +27,11 @@ export const positions = id => pairPlan(id).slice(3);
 export const spreadTitle = id => pairPlan(id)[0];
 export const spreadHint = id => pairPlan(id)[1];
 export const layoutFor = id => ({stars:'one',resonance:'three',destiny:'self'})[id] || id;
-export const relationships = {
-  love:'恋人|Partners',crush:'心动|Crush',friends:'朋友|Friends',team:'搭档|Team'
-};
 export { triangleDeal } from '../tarot/spreads.js';
+
+// Omit historical relationship labels even when re-opening older rooms.
+export function publicQuestion(q) {
+  if(typeof q==='string')return q;
+  const {text,source,theme}=q;
+  return {text,...(source && {source}),...(theme && {theme})};
+}

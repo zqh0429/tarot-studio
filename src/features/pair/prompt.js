@@ -3,6 +3,8 @@ import { lang, tr } from '../../core/i18n.js';
 import { mountStarJar } from '../star-jar.js';
 import { api, invitation, messages } from './pair.js';
 import { canPair, validHand } from './solo.js';
+import { ritual, chartFor, saveWish } from './ritual.js';
+import { topicFor } from './themes.js';
 import { spreadTitle } from './catalog.js';
 
 const invites = new WeakMap();
@@ -14,9 +16,14 @@ export function suggestPair(body, session, {question, plan, picks}, close) {
   panel.innerHTML = `<h3>${tr('这个问题，适合两个人一起看|Try this question together')}</h3>
     <p>${esc(question)} · ${esc(tr(spreadTitle(plan)))}</p>
     <p>${tr('把专属链接私发给对方。打开链接就能看到原问题，确认抽牌后才会一起揭晓两组牌。你的单人解读不会分享。|Send privately. The question is visible immediately, but both hands are revealed only after the first guest confirms. Your solo reading stays private.')}</p>
+    <details class="duetExtras"><summary>☽ ${tr('私人心意与星盘合读（选填）|Private wish & chart (optional)')}</summary>
+    ${ritual({},true,topicFor({text:question})).replaceAll('id="duet','data-solo="duet')}</details>
     <div class="actions"></div><small role="status"></small>`;
   body.append(panel);
-  const actions = panel.querySelector('.actions'), status = panel.querySelector('small');
+  const actions = panel.querySelector('.actions'), status = panel.querySelector('small[role=status]');
+  const extras=panel.querySelector('.duetExtras');
+  const field=key=>extras.querySelector('[data-solo="duet'+key+'"]');
+  field('Sky').onchange=()=>{field('Birth').hidden=!field('Sky').checked};
   function add(label, click) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -28,6 +35,19 @@ export function suggestPair(body, session, {question, plan, picks}, close) {
   }
   async function generate() {
     create.disabled = true;
+    extras.inert=true;
+    const wish=field('Wish').value;
+    let chart;
+    if(!invites.has(session) && field('Sky').checked){
+      try{
+        chart=await chartFor({date:field('Date')?.value,time:field('Time')?.value,city:field('City')?.value},{text:question});
+      }catch{
+        create.disabled=false;
+        extras.inert=false;
+        status.textContent=tr('请核对日期、时间与城市，或取消加入星盘。|Check birth details or opt out of chart comparison.');
+        return;
+      }
+    }
     status.textContent = tr('正在生成链接…|Creating link…');
     const jar = mountStarJar(panel, {
       compact: true,
@@ -37,10 +57,13 @@ export function suggestPair(body, session, {question, plan, picks}, close) {
       if (!invites.has(session)) {
         const language = lang;
         invites.set(session, api('session').then(() => api('create',{
-          question, plan, language, mode:'private', picks:picks.map(({id,rev}) => ({id,rev})),
+          question, plan, language, chart, mode:'private', picks:picks.map(({id,rev}) => ({id,rev})),
         })));
       }
-      const {id} = await invites.get(session);
+      const room = await invites.get(session);
+      const {id}=room;
+      saveWish(room,wish);
+      extras.remove();
       const url = invitation(id);
       const input = document.createElement('input');
       input.readOnly = true;
@@ -59,6 +82,7 @@ export function suggestPair(body, session, {question, plan, picks}, close) {
       });
       add('查看配对进度|View invitation',() => { close(); location.hash = 'pair/'+id; });
     } catch (e) {
+      extras.inert=false;
       invites.delete(session);
       create.disabled = false;
       status.textContent = tr(messages[e.message] || '生成失败，请重试。|Try again.');

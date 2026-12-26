@@ -132,3 +132,36 @@ body:has(.duetPrint[open]){overflow:hidden}
 .duetPrint small{font:14px/1.5 var(--serif)}
 .duetPrint footer button{min-height:44px;font:16px var(--serif)}
 .duetPrint::backdrop{background:#26162090}
+
+/* A folded note between the shared question and the fan. */
+#pairView .duetTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 4px;padding-block:4px}
+#pairView .duetTabs button{font-size:clamp(13px,3.9vw,17px);line-height:1.45}
+#pairView .duetTabs [aria-pressed=true]{background:linear-gradient(transparent,var(--wash))}
+#pairView .duetTabs [aria-pressed=true]:after{content:"";position:absolute;bottom:-4px;left:calc(50% - 3px);height:6px;width:6px;transform:rotate(45deg);background:var(--bronze)}
+#pairView .duetEnvelope{max-width:490px;margin:auto;padding:10px 0}
+#pairView .duetRitual,#pairView .duetLetter{max-width:510px;margin:18px auto;border-block:1px solid var(--duet-rule);padding:16px 6px;text-align:left;background:linear-gradient(90deg,transparent,#f1daaa35,transparent)}
+#pairView .duetRitual small{display:block;font-size:14px;line-height:1.6;color:var(--muted)}
+#pairView .duetRitual label small{display:inline;color:var(--back-ink);margin-left:4px}
+#pairView .duetRitual select,#pairView .duetRitual input{font-size:16px;box-sizing:border-box}
+#pairView label.duetOpt{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;margin-top:6px;color:var(--back-ink)}
+#pairView .duetOpt input{appearance:auto;accent-color:var(--back-ink);width:18px;height:18px;margin:0;flex:none;padding:0}
+#duetBirth .pairFields{margin:10px auto;gap:10px}
+#pairView #duetIssue:not(:empty){display:block;color:var(--back-ink);padding:10px}
+#pairView .duetLetter{padding:0 12px;text-align:center}
+#pairView .duetLetter summary{color:var(--back-ink);font:17px/1.5 var(--serif);margin:0;padding-block:13px}
+#pairView .duetLetter+.duetLetter{margin-top:-19px}
+#pairView .duetHiddenCard{width:min(95%,238px);box-sizing:border-box;padding:30px 22px;margin:28px auto;border:3px double #b69359;outline:1px solid #be9659;outline-offset:-9px;border-radius:70px 70px 8px 8px;background:var(--ill-duet) center 21%/82% auto no-repeat,linear-gradient(#fff9ee,#f9ebc9);box-shadow:0 6px 25px #86532929;color:var(--back-ink)}
+#pairView .duetHiddenCard h3{margin-top:76px;letter-spacing:.1em}
+#pairView .duetHiddenCard em{font:italic 18px Georgia;color:#896338}
+@media(prefers-reduced-motion:no-preference){
+ .duetHiddenCard{animation:duetBloom .7s ease-out both}
+ @keyframes duetBloom{from{opacity:0;transform:perspective(700px) rotateY(-32deg) translateY(12px)}}
+}
+@media(max-width:540px){html:lang(en) #pairView .duetTabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.soloPair .duetExtras{margin:14px 0;text-align:left}
+.soloPair .duetExtras summary{cursor:pointer;padding:10px 0;color:var(--back-ink)}
+.soloPair .duetExtras :is(input,select){width:100%;max-width:100%;display:block;margin:6px 0;padding:9px;box-sizing:border-box;font-size:16px}
+.soloPair .duetExtras .duetOpt{display:flex;align-items:center;gap:8px;margin:14px 0}
+.soloPair .duetExtras input[type=checkbox]{width:18px;height:18px;accent-color:var(--back-ink)}
+.soloPair .duetExtras .duetRitual small{display:block}

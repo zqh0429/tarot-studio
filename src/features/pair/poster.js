@@ -1,5 +1,6 @@
 import { tr } from '../../core/i18n.js';
-import { questions, spreadTitle } from './catalog.js';
+import { themes, topicFor } from './themes.js';
+import { spreadTitle } from './catalog.js';
 import { axes, polygon, resonance } from './resonance.js';
 import { bindImageShare } from '../image-share.js';
 import { saveToAlbum, songti } from '../poster-type.js';
@@ -19,7 +20,7 @@ async function poster(room,result,qr) {
   const ink=({rose:'#813d53',sand:'#874421',blue:'#24526b'})[tone]||'#813d53';
   const gilt='#a17739';
   const match=result && resonance(result);
-  const text=match?tr(match.theme[4]):room.question.text??tr(questions[room.question][2]);
+  const text=match?tr(match.theme[4]):tr(themes[topicFor(room.question)][0]);
   const lines=[];
   const size=text.length>125?36:46;
   c.font=size+'px '+songti;
@@ -74,7 +75,7 @@ async function poster(room,result,qr) {
     });
     label(tr('✧   想听你说   ✧|✧   Tell me   ✧'),897,29,gilt);
   }else{
-    label((room.hostName||tr('一位朋友|A friend'))+tr(' 已经封好自己的牌| has sealed their cards'),418,36,gilt);
+    label(tr('有人封好了一组牌，等你赴约|A sealed hand awaits you'),418,36,gilt);
     label(tr(spreadTitle(room.plan)),bottom+31,34,gilt);
   }
   lines.forEach((l,i)=>label(l,top+i*65,size));
@@ -113,6 +114,6 @@ export async function showPoster(room,result,requestQR){
     d.querySelector('.duetProof').append(img);
     save.disabled=false;save.onclick=()=>saveToAlbum(file,url);
     bindImageShare(send,file,status);
-    status.textContent=tr(result?'不含昵称、原问题、牌面或私人链接。|Names, questions, cards and private links are omitted.':'含问题和邀请二维码，请只发给想邀请的人。|Includes your question and invite link. Send only to intended guests.');
+    status.textContent=tr(result?'不含昵称、原问题、牌面或私人链接。|Names, questions, cards and private links are omitted.':'扫码可见共同问题和昵称，请只发给想邀请的人。|The link reveals the question and host nickname. Send only to intended guests.');
   }catch{status.textContent=tr('制图失败，请关闭后重试。|Could not render. Close and try again.')}
 }

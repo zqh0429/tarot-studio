@@ -1492,6 +1492,10 @@ const Cosmos = (() => {
     aiContext,
     spreadAstroProfile,
     hasChart: () => Boolean(chart),
+    async pairChart(data) {
+      await ensureEngine();
+      return data ? check(data)[1] : chart;
+    },
     letterSky(day){
       if(!chart)return [];
       const values=pos(chart);

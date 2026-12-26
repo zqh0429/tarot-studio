@@ -1,10 +1,11 @@
 import qrcode from 'qrcode-generator';
-import { questions, spreads, relationships } from '../src/features/pair/catalog.js';
+import { questions, spreads } from '../src/features/pair/catalog.js';
 import { canPair, validHand } from '../src/features/pair/solo.js';
+import { themes } from '../src/features/pair/themes.js';
 import { token } from './pair-room.js';
 import { pairInput } from './pair-reading.js';
 
-const actions = ['session','register','login','logout','create','room','join','cancel','poster','share','read'];
+const actions = ['session','register','login','logout','create','room','join','cancel','poster','share','read','heart'];
 const reply = (data,status=200) => Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
 const fail = (error,status=400) => reply({error},status);
 const nickname = value => typeof value === 'string'
@@ -86,15 +87,14 @@ export async function handlePair(request,env,body,complete) {
     if (picks !== undefined) {
       if (['stars','destiny','resonance'].includes(plan) || mode !== 'private' || data.selected !== undefined || !canPair(question,plan) || !validHand(plan,picks)) return fail('BAD_INPUT');
       question = {text:question};
-      draw = {picks:picks.map(({id,rev}) => ({id,rev}))};
+      draw = {chart:data.chart,picks:picks.map(({id,rev}) => ({id,rev}))};
     } else {
       if (typeof question !== 'string' || !Object.hasOwn(questions,question)) {
         if (!canPair(question?.text,plan)) return fail('BAD_INPUT');
         question = {text:question.text.trim(),source:'pair'};
-        if (typeof data.relationship === 'string' && Object.hasOwn(relationships,data.relationship))
-          question.relationship = data.relationship;
+        if (typeof data.theme === 'string' && Object.hasOwn(themes,data.theme)) question.theme=data.theme;
       }
-      draw = {selected:data.selected,hostName:nickname(data.nickname)};
+      draw = {chart:data.chart,selected:data.selected,hostName:nickname(data.nickname)};
     }
     const response = await room(action,{id,question,plan,mode,language,...draw});
     const view = await response.json();
@@ -108,7 +108,9 @@ export async function handlePair(request,env,body,complete) {
     return reply({qr:qr.createDataURL(6)});
   }
   if (action === 'read') return readPair(request,env,ip,room,data.result,complete);
-  const response = await room(action,{selected:data.selected,result:data.result,guestName:nickname(data.nickname)});
+  if(action==='heart' && (data.willing!==true || data.consent!==true)) return fail('BAD_INPUT');
+  const response = await room(action,{selected:data.selected,result:data.result,guestName:nickname(data.nickname),
+    ...(action==='join' && {chart:data.chart})});
   if (action === 'cancel' && response.ok) await account('remove',{id});
   return reply(await response.json(),response.status);
 }

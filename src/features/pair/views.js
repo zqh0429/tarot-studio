@@ -3,9 +3,11 @@ import { tr } from '../../core/i18n.js';
 import { name, cards, keywords } from '../tarot/catalog.js';
 import { recommendSpread } from './solo.js';
 import { diagramFor } from '../tarot/controls.js';
-import { questions, topics, relationships, layoutFor, spreads, spreadTitle, spreadHint, positions } from './catalog.js';
+import { questions, layoutFor, spreads, spreadTitle, spreadHint, positions } from './catalog.js';
 
 import { resonance, axes, polygon } from './resonance.js';
+import { themes, topicFor } from './themes.js';
+import { ritual, privateNote, heart } from './ritual.js';
 import { faceArt } from '../tarot/decks.js';
 
 export function button(action, label, primary = false, disabled = false) {
@@ -40,22 +42,16 @@ export function updateQuestion(root,form,code) {
   const start = root.querySelector('[data-action="start"],[data-action="register"]');
   if (start) start.disabled = !!code || !recommended;
 }
-const prompts = {
-  love:['我们到底有多合拍？|How compatible are we?','我们在哪些地方最有灵魂上的默契？|Where do we feel most in sync?','我们对未来的期待有多接近？|How close are our hopes for the future together?'],
-  friends:['我们最能给彼此什么支持？|How do we support our friendship?','我们最有默契的瞬间是什么？|When are we most in sync?','我们能给彼此带来什么好运？|What good fortune could we bring each other?'],
-  crush:['在彼此眼中，我们是什么样的人？|How do we see each other in this connection?','我们之间的心动来自哪里？|What makes our connection feel special?','如果再靠近一步，我们各自在意什么？|What matters if we move closer?'],
-  team:['我们合作时，最合拍的地方在哪里？|Where are we in sync as teammates?','我们怎样分工更有默契？|How can we collaborate better?','我们可以一起把握什么机会？|What opportunity could we pursue together?']
-};
-export const idea=(relation,index)=>tr(prompts[relation][index]);
+export const idea=(theme,index)=>tr(themes[theme][index+1]);
 export const nicknameField = value => `<label class="duetName">${tr('你的昵称（选填）|Your nickname (optional)')}<input id="pairName" autocomplete="off" maxlength="12" value="${esc(value||'')}" placeholder="${tr('对方可见，留空也可以|Visible to your partner')}"></label>`;
 export function setup(form, session, code) {
   if(code)return `<div class="pairNotice"><h3>${tr('把恢复码留给自己|Keep your recovery code')}</h3><p>${tr('换设备时用它找回邀请。只显示这一次，请勿发给朋友。|Shown once. Keep it private to recover invitations on another device.')}</p><input readonly value="${esc(code)}" aria-label="Recovery code">${button('copyCode','复制恢复码|Copy code')}${button('saved','已保存，去抽牌|Saved · Draw now',true)}</div>`;
-  const rel=form.relationship;
+  const theme=form.theme;
   return `<div class="duetStart">
     <p class="duetLead">${tr('各抽一组牌，看看你们在哪件事上最有默契。|Draw in secret. When both hands are ready, open them together.')}</p>
     <div class="duetSteps"><span>${tr('Ⅰ  选题抽牌|Ⅰ  Draw')}</span><em>✧</em><span>${tr('Ⅱ  送出邀请|Ⅱ  Invite')}</span><em>✧</em><span>${tr('Ⅲ  双人揭晓|Ⅲ  Reveal')}</span></div>
-    <div class="duetTabs" role="group" aria-label="${tr('你们的关系|Your relationship')}">${Object.entries(relationships).map(([id,label])=>`<button data-action="relation:${id}" aria-pressed="${id===rel}">${tr(label)}</button>`).join('')}</div>
-    <div class="duetIdeas">${prompts[rel].map((q,i)=>`<button data-action="idea:${i}" aria-pressed="${form.question.text===tr(q)}"><i>✧</i>${tr(q)}</button>`).join('')}</div>
+    <div class="duetTabs" role="group" aria-label="${tr('你们想探索什么？|What would you like to explore?')}">${Object.entries(themes).map(([id,[label]])=>`<button data-action="theme:${id}" aria-pressed="${id===theme}">${tr(label)}</button>`).join('')}</div>
+    <div class="duetIdeas">${themes[theme].slice(1).map((q,i)=>`<button data-action="idea:${i}" aria-pressed="${form.question.text===tr(q)}"><i>✧</i>${tr(q)}</button>`).join('')}</div>
     <label for="pairQuestion">${tr('共同问题 · 可自由改写|Your question · edit freely')}</label>
     <textarea id="pairQuestion" rows="2" maxlength="300" aria-describedby="pairHint">${esc(form.question.text)}</textarea>
     <div id="pairHint" role="status"></div>
@@ -63,7 +59,7 @@ export function setup(form, session, code) {
     <label>${tr('邀请方式|Invitation')}<select id="pairMode">${['private','open'].map(id => option(id, modeTitle(id), form.mode)).join('')}</select></label></div>
     <div class="spreadPreview"></div>
     ${nicknameField(form.nickname)}
-    <p class="fine">${tr('链接持有人可看到问题和发起人昵称。|The link shows the question and host nickname. ')}${privacy(form.mode)}</p>
+    <p class="fine">${tr('邀请图只展示主题和牌阵，打开链接可见共同问题和昵称。|The poster shows the theme and spread. The link shows the question and nickname. ')}${privacy(form.mode)}</p>
     ${session.warming ? `<p class="fine">${tr('正在连接合盘服务…|Connecting…')}</p>`
       : session.account ? `<div class="actions">${button('start','抽我的牌|Draw my cards',true)}</div>
       <details class="duetHistory" ${session.history.length?'open':''}><summary>${tr('我的邀请|My invitations')} · ${session.history.length}</summary>${session.history.map(r => `<button class="ghost pairHistory" data-action="visit:${r.id}">${modeTitle(r.mode)} · ${question(r.question)} ›</button>`).join('')}</details>${button('logout','退出合盘账号|Sign out')}`
@@ -72,14 +68,22 @@ export function setup(form, session, code) {
     </div>`;
 }
 export function header(room) {
-  const rel=room.relationship || room.question.relationship;
-  const topic=rel?tr(relationships[rel]):room.question.text?tr(room.question.source==='pair'?'共同问题|Shared question':'来自单人抽牌|Solo draw'):tr(topics[questions[room.question][0]]);
+  const topic=tr(themes[room.theme||topicFor(room.question)][0]);
   return `<div class="duetHeadline"><small>${modeTitle(room.mode)} · ${topic} · ${tr(spreadTitle(room.plan))}</small><h3>${question(room.question)}</h3></div>`;
 }
-export function draw(form, joining, guestName) {
+export function invitationView(room){
+  return `<div class="duetEnvelope"><p>${esc(room.hostName||tr('有人|Someone'))}${tr(' 想与你完成一次合盘| invites you to draw together')}</p>
+  ${header(room)}
+  <p>${tr('对方已封好自己的牌，等你选出|The other hand is sealed. Draw ')}${positions(room.plan).length}${tr(' 张，一起揭晓。| cards to reveal both hands.')}</p>
+  <p class="fine">${privacy(room.mode)}</p>
+  ${button('accept','接受邀请|Accept invitation',true)}
+  <div class="actions">${home()}</div></div>`;
+}
+export function draw(form, joining, s) {
   return `${joining?`<p class="duetLead">${esc(form.hostName||tr('一位朋友|A friend'))}${tr(' 已封好自己的牌，等你赴约。| has sealed their cards for you.')}</p>`:''}
     ${header(form)}
-    ${joining?nicknameField(guestName):''}
+    ${joining?nicknameField(s.nickname):''}
+    ${ritual(s,!joining || form.skyOffer,form.theme||topicFor(form.question))}
     <section class="tabletop"></section>
     <p>${joining ? tr('无需登录。确认后无法重抽，保留链接在同一浏览器回看。|No login. Your draw is final. Keep the link to return in this browser.') : tr('封好自己的牌，等对方确认才揭晓。|Cards stay hidden until your guest confirms.')}</p>
     <p class="fine">${joining&&form.mode==='open'?tr('结果和昵称默认仅你可见。你可以在揭晓后决定是否与发起人共享。|Your result and name stay private unless you choose to share with the host.'):privacy(form.mode)}</p>
@@ -112,14 +116,17 @@ function portrait(result,room){
 function cardLabel(side,p) {
   return `<div>${side} · <strong>${esc(name(cards[p.id]))}</strong> · ${tr(p.rev ? '逆位|Reversed' : '正位|Upright')}</div>`;
 }
-export function reveal(room, result, restricted) {
+export function reveal(room, result, restricted, wish, quiet) {
   const { a,b,reading,shared,busy } = result;
   const common = a.filter(p => b.some(q => q.id === p.id));
   return `${portrait(result,room)}${result.bridge?`<div class="duetBridge">${faceArt(result.bridge)}<div><small>${tr('你们的共同牌|Your shared card')}</small><h3>${esc(name(cards[result.bridge.id]))} · ${tr(result.bridge.rev?'逆位|Reversed':'正位|Upright')}</h3><p>${esc(keywords(result.bridge))}</p></div></div>`:''}
     <p>${tr(room.owner ? '你是 A · 发起人|You are A · Host' : '你是 B · 参与者|You are B · Guest')}</p>
     ${!shared ? `<p>${tr('只有你能看到这组牌与合读。授权后发起人也能查看，无法撤回。|Only you can see this pair. Sharing with the host is permanent.')}</p>${button('share','与发起人共享本组合盘|Share this pair with host')}` : `<p>${tr('本组双方可见|Visible to both of you')}</p>`}
     ${common.length ? `<p class="pairNotice">${tr('两人都抽到了：|Both drew: ')}${common.map(p => esc(name(cards[p.id]))).join(' · ')}</p>` : ''}
-    ${reading ? `<h3 class="pairNotice">${esc(reading.conclusion)}</h3><p>${esc(reading.overview)}</p>` : `<p>${tr('合读只发送共同问题、关系、牌阵和两组牌给 AI，首次生成后本组共用。|Only the shared question, relationship, spread and both draws go to AI. One reading per pair.')}</p>${restricted ? `<input id="pairAccess" type="password" placeholder="${tr('解读访问码|Reading access code')}">` : ''}${button('read',busy ? '合读生成中…|Reading in progress…' : '生成 AI 合读|Read together with AI',true,busy)}`}
+    ${privateNote(room,result,wish)}
+    ${heart(result,quiet)}
+    ${result.withSky?`<h4>☽ ${tr('塔罗与星盘合读|Tarot & synastry')}</h4><small>${tr('仅作象征参考，星盘不参与合拍度评分。|Symbolic only. Charts do not affect the score.')}</small>` : ''}
+    ${reading ? `<h3 class="pairNotice">${esc(reading.conclusion)}</h3><p>${esc(reading.overview)}</p>` : `<p>${tr(result.withSky?'AI 结合共同问题、牌面与星盘比较摘要。出生资料和私人心意不会发送。|AI receives the question, cards and chart comparisons only.':'本次只用共同问题和牌面合读。双方都选星盘时才加入比较摘要。|Tarot only. A chart comparison requires two opt-ins.')}</p>${restricted ? `<input id="pairAccess" type="password" placeholder="${tr('解读访问码|Reading access code')}">` : ''}${button('read',busy ? '合读生成中…|Reading in progress…' : result.withSky?'生成 AI 星盘合读|Read with both charts':'生成 AI 合读|Read together with AI',true,busy)}`}
     <div class="pairFaces pairSpreads">
       <div><strong>${tr('A · 发起人|A · Host')}</strong><div class="deck" data-hand="a"></div></div>
       <div><strong>${tr('B · 参与者|B · Guest')}</strong><div class="deck" data-hand="b"></div></div>

@@ -1,3 +1,4 @@
+import { fanCrown, watchArtwork } from '../illumination.js';
 import { fanLayer } from '../fan-order.js';
 import { fanAngle, fanIndex } from '../card-path.js';
 import { reduceMotion } from '../../core/dom.js';
@@ -116,6 +117,8 @@ export function showSpread(table, plan, picks, animate = false) {
 
 export function createDrawTable(root, state, { begin, createSession, reveal, openCard, onPick, onEmpty, onShuffle, initialHint, readyHint }) {
   const table = root.querySelector('.deck');
+  const crown = fanCrown();
+  const stopWatching = watchArtwork(crown);
   const $ = key => root.querySelector('.' + key);
   const set = (key, value) => { $(key).textContent = value; };
   const pile=document.createElement('button');
@@ -333,7 +336,7 @@ export function createDrawTable(root, state, { begin, createSession, reveal, ope
     const zh = lang === 'zh';
     const size = pool(state.plan).length;
     if (size !== leaves.length) {
-      table.replaceChildren();
+      table.replaceChildren(crown);
       leaves.length = places.length = legends.length = 0;
       hot = -1;
       for (let i = 0; i < maxSlots; i++) {
@@ -506,6 +509,7 @@ export function createDrawTable(root, state, { begin, createSession, reveal, ope
     table.classList.remove('mixing');
   }
   function destroy() {
+    stopWatching();
     clearMove();
     observer.disconnect();
     cancelAnimationFrame(resizeFrame);

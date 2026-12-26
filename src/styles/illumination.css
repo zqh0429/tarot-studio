@@ -1,0 +1,220 @@
+/* Printed ground behind the page, with unmoving reading surfaces. */
+:root {
+  --vellum:#fff9eaaa;
+  --enamel:#aa5463;
+  --leaf-ink:#888053;
+  --edge-light:#fff5cf;
+}
+:root[data-tone=blue] {
+  --vellum:#f8fcfff0;
+  --enamel:#48799c;
+  --leaf-ink:#54827e;
+  --edge-light:#fff8df;
+}
+:root[data-tone=sand] {
+  --vellum:#fffbe9d4;
+  --enamel:#b7622d;
+  --leaf-ink:#988344;
+  --edge-light:#fff0bc;
+}
+body{
+  background:
+    radial-gradient(ellipse 80% 480px at 58% 4%,color-mix(in srgb,var(--panel) 88%,transparent),transparent),
+    linear-gradient(90deg,var(--vellum-edge),transparent 15% 85%,var(--vellum-edge)),
+    linear-gradient(color-mix(in srgb,var(--bg) 93%,transparent),color-mix(in srgb,var(--bg) 95%,transparent)),
+    var(--ill-paper) center top/570px auto,var(--bg)
+}
+body>header{box-shadow:0 5px 24px var(--vellum-edge)}
+#deskLinks button.active,#deskLinks button:hover{
+  background:radial-gradient(ellipse,var(--wash),transparent 74%)
+}
+#deskLinks button.active:after{
+  inset:auto 15% 0;height:1px;background:linear-gradient(90deg,transparent,var(--gilt),transparent)
+}
+@media(prefers-reduced-motion:no-preference){
+  #deskLinks svg{transition:transform .4s var(--ease-silk)}
+  #deskLinks button:is(:hover,:focus-visible) svg{transform:translateY(-2px) rotate(-6deg)}
+}
+#deskLinks button.active svg{color:var(--gilt)}
+#deskLinks button:focus-visible{outline:2px solid var(--gold)}
+#readView #intentTitle,#drawTitle,.hero h1,#calTitle,#journalTitle,#lTitle{text-shadow:0 1px 0 var(--panel)}
+#readView #intent :is(#question,#spreadOpts select):focus-visible{
+  outline:1px solid var(--gilt-soft);outline-offset:3px;border-color:var(--gilt);background:var(--panel)
+}
+#readView #intent #question:placeholder-shown:not(:focus){
+  background:var(--ill-sprig) right 6px bottom 4px/auto 80% no-repeat,
+    linear-gradient(90deg,transparent,color-mix(in srgb,var(--panel) 62%,transparent));
+  padding-right:68px
+}
+@media(max-width:370px){#readView #intent #question:placeholder-shown:not(:focus){background-size:auto 54%,100%;padding-right:46px}}
+@media(min-width:851px){
+  #readView #intent::after{background:linear-gradient(transparent,var(--gilt-soft) 17%,var(--gilt-soft) 83%,transparent)}
+  #readView #step2::before{height:clamp(46px,5vw,76px);margin-bottom:6px}
+  #readView #step2{letter-spacing:.24em}
+  #readView #drawTitle{font-size:clamp(26px,2.2vw,35px);letter-spacing:.08em}
+}
+#readView .tabletop::before,#pairView .tabletop:has(.fanCrown)::before{content:none}
+#readView .tabletop::after,#pairView .tabletop:has(.fanCrown)::after{
+  opacity:1;background:radial-gradient(ellipse 70% 38% at 50% 56%,var(--vellum),transparent);
+}
+#readView .roundTools #shuffle{
+  outline:1px solid color-mix(in srgb,var(--foil) 47%,transparent);
+  outline-offset:-5px;letter-spacing:.12em;box-shadow:0 3px 9px var(--vellum-edge)
+}
+#readView .roundTools #shuffle:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#readView .choiceRow{gap:8px}
+#readView .spreadName{letter-spacing:.05em}
+#readView .spreadName:before,#readView .spreadName:after{
+  content:'';display:inline-block;vertical-align:middle;width:clamp(18px,5vw,58px);height:7px;
+  margin:0 10px;background:linear-gradient(90deg,transparent,var(--gilt)) left center/95% 1px no-repeat,
+    radial-gradient(circle at 94% 50%,var(--gilt) 2px,transparent 2.6px)
+}
+#readView .spreadName:after{transform:scaleX(-1)}
+@media(max-width:460px){
+  #readView .choiceRow:has(.touchConfirm:not([hidden])) .spreadName::before,#readView .choiceRow:has(.touchConfirm:not([hidden])) .spreadName::after{display:none}
+}
+
+/* The arch is aligned to the top of the centre card. It never receives pointer events. */
+.fanCrown{
+  pointer-events:none;user-select:none;position:absolute;z-index:-1;
+  width:min(100%,850px);aspect-ratio:8/3;top:calc(var(--h)*.41);left:50%;
+  transform:translate(-50%,-27%);color:var(--gilt);opacity:.83;
+  background:radial-gradient(ellipse 44% 60% at 50% 50%,var(--edge-light),transparent)
+}
+.fanCrown>svg{display:block;width:100%;height:100%;overflow:visible}
+.fanCrown .bells,.fanCrown .sunflower,:root:is([data-tone=blue],[data-tone=sand]) .fanCrown .iris{display:none}
+:root[data-tone=blue] .fanCrown .bells,:root[data-tone=sand] .fanCrown .sunflower{display:inline}
+.fanCrown .enamelLeaf{fill:var(--leaf-ink);fill-opacity:.39}
+.fanCrown .enamelBud{fill:var(--enamel);fill-opacity:.53}
+.fanCrown .pearl{fill:var(--edge-light)}
+#dailyFan>.fanCrown{z-index:0;transform:translate(-50%,-67%);width:min(96%,580px)}
+@media(min-width:851px),(orientation:landscape) and (min-height:541px){
+  #dailyFan>.fanCrown{width:min(49%,65svh,670px);left:69%;transform:translate(-50%,-71%)}
+}
+@media(orientation:landscape) and (max-height:540px){
+  #dailyFan>.fanCrown{width:38%;left:73%;transform:translate(-50%,-64%)}
+}
+.fanCrown>i{
+  position:absolute;top:17%;left:18%;width:2.4%;aspect-ratio:3/4;
+  background:var(--gilt);
+  clip-path:polygon(50% 0%,61% 39%,100% 50%,61% 60%,50% 100%,39% 60%,0% 50%,39% 39%)
+}
+.fanCrown>i:nth-of-type(2){top:14%;left:77%;width:1.75%}
+.fanCrown>i:nth-of-type(3){top:35%;left:94%;width:1.15%}
+.deck.done .fanCrown,.fanCrown.quiet{opacity:.45}
+@media(prefers-reduced-motion:no-preference){
+  .fanCrown{transition:opacity .35s ease}
+  .fanCrown .pendant{transform-box:fill-box;transform-origin:50% 0;animation:settle 3.2s ease-in-out both}
+  .fanCrown>i{animation:engravedLight 6.7s ease-in-out infinite alternate}
+  .fanCrown>i:nth-of-type(2){animation-delay:-4.2s;animation-duration:5.3s}
+  .fanCrown>i:nth-of-type(3){animation-delay:-7s;animation-duration:8s}
+  .fanCrown[data-art-asleep] .pendant,body:has(dialog[open]) .fanCrown .pendant,
+  .fanCrown[data-art-asleep]>i,.deck:is(.done,.mixing)> .fanCrown>i,
+  body:has(dialog[open]) .fanCrown>i{animation-play-state:paused}
+}
+@keyframes settle{
+  0%{transform:rotate(-8deg)}
+  28%{transform:rotate(5deg)}
+  59%{transform:rotate(-2.5deg)}
+  80%{transform:rotate(1deg)}
+  100%{transform:rotate(0)}
+}
+@keyframes engravedLight{
+  0%{opacity:.28;transform:translateY(3px) scale(.64)}
+  67%{opacity:.98;transform:translateY(-3px) scale(1.08)}
+  100%{opacity:.6;transform:translateY(-5px) scale(.88)}
+}
+
+/* Reuse a single paper texture on the page instead of repeating a second layer. */
+#dailyView::before,#answersView #bookTheater::before,main #journalView::before,
+#pairView>.panel::before,main #skyView::before{
+  background:radial-gradient(ellipse at center,var(--vellum),transparent 75%);mask-image:none
+}
+main .hero .starline{position:relative}
+main .hero .starline::before,main .hero .starline::after{
+  display:block;position:absolute;top:50%;right:96%;height:1px;width:min(20vw,150px);
+  background:linear-gradient(90deg,transparent,var(--gilt-soft))
+}
+main .hero .starline::after{right:auto;left:96%;transform:scaleX(-1)}
+#skyView .skyEmpty .orb{position:relative}
+#skyView .skyEmpty .orb:before,#skyView .skyEmpty .orb:after{
+  content:'';position:absolute;inset:2%;border-radius:50%;pointer-events:none
+}
+#skyView .skyEmpty .orb:before{border:1px dotted var(--gilt);opacity:.58}
+#skyView .skyEmpty .orb:after{
+  background:radial-gradient(circle at 50% 2px,var(--edge-light) 1px,var(--gilt) 2px,transparent 4px),
+    radial-gradient(circle at 50% calc(100% - 2px),var(--gilt) 2px,transparent 3px)
+}
+#journalView #entries .entry{
+  position:relative;isolation:isolate;border-color:var(--gilt-soft);border-radius:18px 4px;
+  background:linear-gradient(110deg,var(--panel) 32%,var(--vellum));
+  box-shadow:inset 0 0 0 4px var(--panel),inset 0 0 0 5px var(--vellum-edge),0 4px 12px var(--vellum-edge)
+}
+#journalView #entries .entry::after{
+  content:'';position:absolute;right:6px;bottom:7px;width:clamp(44px,13%,90px);aspect-ratio:1;
+  background:var(--ill-corner) center / contain no-repeat;transform:scaleY(-1);
+  z-index:-1;opacity:.37;pointer-events:none
+}
+#journalView #entries .entry:is(:hover,:focus-within){border-color:var(--gilt)}
+#profileView #dailyCalendar{
+  background:linear-gradient(145deg,color-mix(in srgb,var(--panel) 72%,transparent),transparent 80%);
+  border:1px solid var(--gilt-soft);box-shadow:0 6px 16px var(--vellum-edge),inset 0 0 0 4px var(--vellum-edge);
+  border-radius:26px 6px
+}
+#dailyCalendar .calHeading{gap:10px}
+#dailyCalendar .calHeading:after{
+  content:'';order:1;flex:1;height:38px;
+  background:var(--ill-bough) center/contain no-repeat;opacity:.79
+}
+#dailyCalendar #calToday{order:2}
+#dailyCalendar #calDate{display:flex;align-items:center;justify-content:center;gap:10px;flex:1}
+#dailyCalendar #calDate:before,#dailyCalendar #calDate:after{
+  content:'';max-width:88px;flex:1;height:8px;
+  background:radial-gradient(circle at calc(100% - 4px) 50%,var(--gilt) 2px,transparent 2.5px),
+    linear-gradient(90deg,transparent,var(--gilt-soft)) left center/calc(100% - 3px) 1px no-repeat
+}
+#dailyCalendar #calDate:after{transform:scaleX(-1)}
+#dailyCalendar #calDays button[aria-current=date]{
+  padding-top:9px;border-radius:50% 50% 8px 8px / 35% 35% 8px 8px;
+  outline-color:var(--gilt);box-shadow:inset 0 0 0 3px var(--panel),inset 0 0 0 4px var(--gilt-soft)
+}
+#dailyCalendar #calDays button[aria-current=date]:before{
+  content:'';position:absolute;top:-4px;left:calc(50% - 4px);
+  width:8px;height:8px;background:var(--gilt);transform:rotate(45deg);
+  border:1px solid var(--panel);box-shadow:0 0 4px var(--gilt-soft)
+}
+#dailyCalendar #calDays button:focus-visible{outline:2px solid var(--gold);outline-offset:0}
+#dailyCalendar #calDays .hasLetter{border-radius:50%;top:-3px;right:0;color:var(--back-ink);background:var(--panel)}
+#dailyCalendar #calDays .dayCount img{box-shadow:0 1px 3px var(--vellum-edge)}
+#dailyCalendar #openAlbum,#openLetter{position:relative;overflow:hidden}
+@media(max-width:850px){
+  #profileView #dailyCalendar{padding:16px clamp(10px,3vw,22px)}
+}
+@media(max-width:370px){
+  #dailyCalendar .collectionLinks{gap:4px}
+  #dailyCalendar .collectionLinks #openAlbum,#dailyCalendar #monthPoster{padding:6px;font-size:13px}
+  #dailyCalendar #calDays .dayCount{gap:2px;font-size:12px}
+  #dailyCalendar #calDays img{width:12px}
+}
+@media(max-width:440px){
+  #dailyCalendar .calHeading:after{height:26px}
+  #journalView #entries .entry::after{opacity:.2}
+  #dailyCalendar .calMonth button{padding:2px 9px}
+  #dailyCalendar #calDate{gap:6px;font-size:18px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #skyView .skyEmpty .orb:after{animation:turnPearls 33s linear infinite}
+  #dailyCalendar #calDays .dayCount{animation:dayStamp .48s var(--ease-silk) both}
+  #guideView #gallery .spreadTile .tileArt svg{transition:transform .45s var(--ease-silk)}
+  #guideView #gallery .spreadTile:is(:hover,:focus-visible) .tileArt svg{transform:translateY(-3px)}
+  :is(#dailyCalendar #openAlbum,#openLetter):is(:hover,:focus-visible)::after{
+    content:'';position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(116deg,transparent 36%,#fff2c759 49%,transparent 62%);
+    animation:passLight 1.15s var(--ease-silk) both
+  }
+}
+body:has(dialog[open]) :is(#skyView .skyEmpty .orb,.dailyArt,.dailyArt .portrait):after,
+body:has(dialog[open]) :is(.dailyFloat,.skyRings b,.skyRings span,.deck .leaf.hot){animation-play-state:paused}
+@keyframes dayStamp{from{opacity:.18;transform:translateY(3px) rotate(-4deg)}to{opacity:1;transform:none}}
+@keyframes turnPearls{to{transform:rotate(360deg)}}
+@keyframes passLight{from{transform:translateX(-80%)}to{transform:translateX(80%)}}

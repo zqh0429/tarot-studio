@@ -8,23 +8,33 @@ import { cards, name, keywords } from '../tarot/catalog.js';
 import { orientation, titleOf } from '../tarot/rules.js';
 import { faceArt } from '../tarot/decks.js';
 import { starWords, summarize } from './data.js';
+import { watchArtwork } from '../illumination.js';
 
 const cardName=p=>name(cards[p.id])+orientation(p);
 const labels=()=>tr('大阿尔卡纳 权杖 圣杯 宝剑 星币|Majors Wands Cups Swords Pentacles').split(' ');
 const section=(number,title,content)=>`<section class="fold"><div class="letterNo">✧　${number}　✧</div><h3>${tr(title)}</h3>${content}</section>`;
 function cloud(words){
-  // Stable positions keep words under the pointer while only the sky turns.
+  // The button stays on its star. Only the label inside drifts.
   const coords=[[50,49],[26,29],[73,70],[74,27],[25,69],[50,13],[50,86],[15,49],[85,49]];
   const tone=document.documentElement.dataset.tone;
   const rings=tone==='blue'?[-20,-12,18]:tone==='sand'?[0,45,-45]:[-32,32,0];
   const stars=Array.from({length:82},(_,i)=>`<circle cx="${24+(i*137.5)%552}" cy="${34+(i*i*173.9)%328}" r="${.65+i%5*.4}" opacity="${.24+i%6*.09}"/>`).join('');
-  return `<div class="lCloud"><div class="lSpace"><div class="lDust"></div>
-    <svg viewBox="0 0 600 400" aria-hidden="true"><g fill="#b48437">${stars}</g>
+  const glints=[[98,76,1],[225,137,.55],[397,162,.76],[528,244,1],[355,313,.58],[90,311,.65]];
+  const jewels=glints.map(([x,y,s])=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-18Q1-1 12 0Q1 1 0 18Q-1 1-12 0Q-1-1 0-18Z"/>`).join('');
+  return `<div class="lCloud"><div class="lSpace" aria-hidden="true"><div class="lDust"></div>
+    <svg viewBox="0 0 600 400"><g fill="#b48437">${stars}${jewels}</g>
     ${rings.map((a,i)=>`<g transform="rotate(${a} 300 200)"><ellipse cx="300" cy="200" rx="${235+i*19}" ry="${tone==='sand'?149-i*12:93+i*21}" stroke-dasharray="${i===2?'2 6':'none'}"/><circle cx="${535+i*19}" cy="200" r="${i===1?6:4}" fill="#b88c46"/></g>`).join('')}
+    <g class="lDial" transform="translate(300 196)">
+      <circle r="84" fill="#fffbee" fill-opacity=".4"/>
+      <circle r="77" fill="none" stroke-dasharray=".5 8" stroke-width="3.5"/>
+      <path d="M-102 0H-70M102 0H70M0-102V-70M0 102V70"/>
+      <path fill="var(--wine)" d="M0-92l5 8-5 8-5-8ZM0 92l5-8-5-8-5 8Z"/>
+    </g>
     <path d="M90 196L156 116 300 52 444 108 510 196 438 280 300 344 150 276Z"/></svg></div>
     ${words.map(({text,indices},i)=>{
       const n=indices.length, weight=n/words[0].indices.length;
-      return `<button type="button" class="lStar" data-word="${i}" style="left:${coords[i][0]}%;top:${coords[i][1]}%;--size:${(i?3.6:5.2)+weight*1.85}cqw" aria-label="${esc(text)} · ${n}"><span>${esc(text)}</span></button>`;
+      const drift=`--period:${7+i%5}s;--phase:-${(i*2.1+.5).toFixed(1)}s;--swing:${i%2?1.4:-1.4}px`;
+      return `<button type="button" class="lStar" data-word="${i}" style="left:${coords[i][0]}%;top:${coords[i][1]}%;--size:${(i?3.6:5.2)+weight*1.85}cqw;${drift}" aria-label="${esc(text)} · ${n}"><span>${esc(text)}</span></button>`;
     }).join('')}</div><div class="lEcho" aria-live="polite"></div>`;
 }
 function stats(rows,daily,count,s){
@@ -127,7 +137,8 @@ export function openLetter(day,daily){
       <button class="lClear">${tr('删除当日来信与自动记录|Erase this letter and automatic records')}</button></details>
     <div class="lEnd">☽　✧　☾</div></article>`;
   const q=sel=>d.querySelector(sel);
-  d.onclose=()=>{controller?.abort();dispose?.();q('.lPreview')?.release?.();d.remove()};
+  const stopSky=watchArtwork(q('.lCloud'));
+  d.onclose=()=>{controller?.abort();dispose?.();stopSky();q('.lPreview')?.release?.();d.remove()};
   q('.lClose').onclick=()=>d.close();
   const jump=target=>q(target).scrollIntoView({block:'start',behavior:reduceMotion.matches?'instant':'smooth'});
   q('.lGuide').onclick=()=>jump('.fold');

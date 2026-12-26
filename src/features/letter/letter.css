@@ -33,8 +33,7 @@ body:has(#starLetter[open]){overflow:hidden}
 .lHead{position:relative;isolation:isolate}
 .lHead:before,.lHead:after{content:'';position:absolute;pointer-events:none;width:48%;height:128%;top:-15%;left:-23%;background:var(--ill-sprig) center/contain no-repeat;transform:rotate(14deg);opacity:.73;z-index:-1;mask-image:linear-gradient(90deg,#000 34%,transparent 100%)}
 .lHead:after{left:auto;right:-23%;transform:scaleX(-1) rotate(14deg)}
-[data-tone=blue] .lHead:is(:before,:after){background-image:var(--ill-bough)}
-[data-tone=sand] .lHead:is(:before,:after){background-image:var(--ill-corner)}
+
 #starLetter h2,#starLetter h3,#starLetter h4{font-family:var(--serif);color:var(--wine);font-weight:500;line-height:1.45;letter-spacing:.09em}
 #starLetter h2{font-size:clamp(31px,5vw,46px);margin:10px auto}
 #starLetter h3{font-size:clamp(23px,4vw,30px);margin:5px auto 16px}
@@ -44,23 +43,34 @@ body:has(#starLetter[open]){overflow:hidden}
 #starLetter .lHead small{font:12px Georgia;letter-spacing:.13em}
 #starLetter button.lSeal{display:block;padding:0;border-radius:0;position:relative;margin:18px auto 26px;width:132px;height:74px;box-shadow:0 8px 10px #75442426,0 0 0 1px #c5a76f;background:linear-gradient(32deg,#f4e3c5 49%,transparent 50%),linear-gradient(-32deg,#fff5d9 49%,#e1c698 50%);perspective:480px}
 .lSeal:before{content:'';position:absolute;inset:0;background:linear-gradient(#fffdf3,#ebd3a9);clip-path:polygon(0 0,100% 0,50% 78%);transform-origin:top}
-.lSeal span{position:absolute;left:50%;top:62%;translate:-50% -50%;font:26px/40px Georgia;width:42px;height:42px;color:#ffe3a0;border:3px double #e3bc77;border-radius:50%;background:radial-gradient(circle at 30% 20%,color-mix(in srgb,var(--wine),white 22%),var(--wine) 70%);box-shadow:0 2px 6px #53300545}
+.lSeal:after{content:'';position:absolute;inset:4px;border:1px solid #b1833d66;outline:1px solid #fffcdfa8;pointer-events:none}
+.lSeal span{z-index:1;position:absolute;left:50%;top:62%;translate:-50% -50%;font:26px/40px Georgia;width:42px;height:42px;color:#ffe3a0;border:3px double #e3bc77;border-radius:50%;background:radial-gradient(circle at 30% 20%,color-mix(in srgb,var(--wine),white 22%),var(--wine) 70%);box-shadow:inset 2px 2px 3px #fff5ba52,inset -2px -3px 6px #48231860,0 2px 0 var(--wine),0 4px 6px #53300545;text-shadow:0 1px 2px #382006}
+.lSeal span:before{content:'';position:absolute;inset:2px;border:1px dotted #f9da99ab;border-radius:50%}
+.lSeal span:after{content:'✦';position:absolute;top:6px;left:56%;font:11px Georgia}
+#starLetter :is(.lJump,.lWrite,.lQuote){outline:1px solid #e5c0848a;outline-offset:-4px;box-shadow:0 3px 8px #6f482515}
+#starLetter :is(.lJump,.lWrite,.lQuote):focus-visible{outline:2px solid var(--wine);outline-offset:3px}
+
 .fold{position:relative;padding-top:26px;margin-top:24px;transform-origin:50% 0}
 .fold:before{content:'';position:absolute;top:0;width:100%;height:1px;left:0;background:linear-gradient(90deg,transparent,#c7a367,transparent)}
 .letterNo{font:15px Georgia;color:var(--metal)}
+.fold:after{content:'';position:absolute;left:50%;top:0;width:8px;height:8px;transform:translate(-50%,-50%) rotate(45deg);background:#fffbef;border:1px solid #c7a367;box-shadow:inset 0 0 0 2px #fffbef,inset 0 0 0 4px var(--wine)}
+
 .lCloud{position:relative;container-type:inline-size;width:110%;margin:0 -5%;aspect-ratio:1.52;perspective:720px;isolation:isolate}
 .lSpace,.lDust,.lSpace svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .lSpace{transform-style:preserve-3d;transition:transform .55s ease-out}
-.lDust{background:radial-gradient(ellipse 37% 24% at 32% 56%,var(--light),transparent),radial-gradient(ellipse 32% 38% at 68% 45%,var(--halo),transparent),radial-gradient(ellipse 32% 46% at center,#e9c981,transparent);opacity:.62;filter:blur(8px);border-radius:50%}
+.lDust{background:radial-gradient(ellipse 37% 24% at 32% 56%,var(--light),transparent),radial-gradient(ellipse 32% 38% at 68% 45%,var(--halo),transparent),radial-gradient(ellipse 32% 46% at center,#e9c981,transparent);opacity:.62;border-radius:50%}
 [data-tone=blue] .lDust{background:radial-gradient(ellipse 46% 29% at 44% 50%,var(--light),transparent),radial-gradient(ellipse 28% 36% at 70% 42%,var(--halo),transparent);rotate:-12deg}
 [data-tone=sand] .lDust{background:radial-gradient(ellipse closest-side,#fff8da 12%,var(--halo) 36%,var(--light) 58%,transparent 90%);opacity:.42}
 .lSpace svg{transform:translateZ(15px);overflow:visible}
-.lSpace ellipse,.lSpace path{stroke:#b98e4e;stroke-width:1.15;opacity:.65;fill:none}
-.lSpace path{stroke-dasharray:3 6;opacity:.38}
-#starLetter .lStar{position:absolute;display:grid;place-items:center;translate:-50% -50%;width:26%;padding:0;letter-spacing:0;line-height:1.35;font-size:clamp(13px,var(--size),33px);text-shadow:0 0 7px #fff,0 2px 4px #fff;transition:scale .25s}
-#starLetter .lStar span{max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-#starLetter .lStar[aria-pressed=true],#starLetter .lStar:hover{scale:1.09;color:#613c1a}
-#starLetter .lStar[aria-pressed=true]:after{content:'✧';position:absolute;top:83%;font:14px Georgia;color:#96652a}
+.lSpace ellipse,.lSpace svg>path{stroke:#b98e4e;stroke-width:1.15;opacity:.65;fill:none}
+.lSpace svg>path{stroke-dasharray:3 6;opacity:.38}
+.lSpace .lDial{stroke:#b48437;opacity:.55;stroke-linecap:round;stroke-width:1.4}
+.lDust:before{content:'';position:absolute;inset:5% 12%;background:radial-gradient(ellipse 50% 24% at 50% 46%,#fffbef99,transparent),radial-gradient(ellipse 28% 42% at 67% 67%,var(--light),transparent);rotate:-28deg;opacity:.65}
+
+#starLetter .lStar{position:absolute;display:grid;place-items:center;translate:-50% -50%;width:26%;padding:0;letter-spacing:0;line-height:1.35;font-size:clamp(13px,var(--size),33px);text-shadow:0 0 7px #fff,0 2px 4px #fff;border-radius:50%;transition:color .25s}
+#starLetter .lStar span{pointer-events:none;min-width:0;max-width:100%;padding:4px 0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#starLetter .lStar[aria-pressed=true],#starLetter .lStar:hover{color:#613c1a;background:radial-gradient(ellipse closest-side,#fffbdfbf,transparent);text-shadow:0 1px 1px white,0 0 5px #fff6cc}
+#starLetter .lStar[aria-pressed=true]:after{content:'✧';position:absolute;top:86%;font:14px Georgia;color:#96652a}
 #starLetter details{margin:14px auto;background:transparent;border:0;color:#5a422e;padding:0;box-shadow:none}
 #starLetter summary{cursor:pointer;color:var(--wine);font-size:16px;padding:7px}
 .lCounts,.lTables{display:flex;gap:12px;justify-content:center;margin:18px auto}
@@ -102,11 +112,25 @@ body:has(#starLetter[open]){overflow:hidden}
 @media(prefers-reduced-motion:no-preference){
  .lHead,.lUnfold,#starLetter .lText p,#starLetter blockquote{animation:lOpen .74s var(--wait,0s) cubic-bezier(.2,.7,.2,1) both}
  .lUnfold .lBar i:before{animation:lGrow .9s ease-out both}
+ .lSeal span{transition:rotate .45s ease}
+ #starLetter .lSeal:is(:hover,:focus-visible) span{rotate:-8deg}
  .lSeal:before{animation:lFlap 1.6s ease-in-out both}
  .lDust{animation:lNebula 10s ease-in-out infinite alternate}
  .lSpace svg g:first-child{animation:lGlimmer 4s ease-in-out infinite alternate}
  .lSpace svg g:nth-child(2),.lSpace svg g:nth-child(3){transform-box:view-box;transform-origin:center;animation:lOrbit 18s ease-in-out infinite alternate}
  .lSpace svg g:nth-child(3){animation-direction:alternate-reverse}
+ #starLetter .lStar span{animation:lDrift var(--period) var(--phase) ease-in-out infinite}
+ #starLetter .lStar:is(:focus-visible,:active) span,
+ #starLetter .lCloud[data-art-asleep] :is(.lDust,.lSpace svg g,.lStar span){animation-play-state:paused}
+}
+@media(hover:hover){
+ #starLetter .lStar:hover span{animation-play-state:paused}
+}
+@keyframes lDrift{
+ 0%,100%{transform:translate3d(0,2.6px,0)}
+ 34%{transform:translate3d(var(--swing),-.8px,0)}
+ 58%{transform:translate3d(0,-2.8px,0)}
+ 82%{transform:translate3d(calc(-1 * var(--swing)),.8px,0)}
 }
 @keyframes lOpen{from{opacity:0;transform:perspective(940px) rotateX(-12deg) translateY(18px)}to{opacity:1;transform:none}}
 @keyframes lGrow{from{transform:scaleX(0)}}

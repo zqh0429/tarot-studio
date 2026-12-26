@@ -226,6 +226,11 @@ export function createTableauScene(host) {
     if (!rect.width || !rect.height) return;
     vw = Math.round(rect.width);
     vh = Math.round(rect.height);
+    // Keep the mat outside the picture and out of the exported canvas.
+    const { base, imgH } = baseMetrics();
+    const margin = Math.max(0, (vh - imgH * base) / 2);
+    viewport.style.setProperty('--mat-height', margin + 'px');
+    viewport.classList.toggle('framed', margin >= 64);
     dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(vw * dpr);
     canvas.height = Math.round(vh * dpr);

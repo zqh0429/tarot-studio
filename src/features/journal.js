@@ -1,5 +1,5 @@
 import { $, esc } from '../core/dom.js';
-import { lang, t } from '../core/i18n.js';
+import { lang, t, tr } from '../core/i18n.js';
 import { get, put } from '../core/storage.js';
 import { entries as bookEntries } from './answers/pages.js';
 import { journalItem } from './answers/diary.js';
@@ -39,7 +39,7 @@ function renderJournal(onEditAnswer = editHandler) {
       day: 'numeric',
       year: 'numeric',
     });
-    item.innerHTML = `<div class="entryhead"><b>${esc(t().topics[r.topic])} · ${esc(when)}</b><button class="ghost delete">${t().delete}</button></div><p>${esc(titleOf(r))} · ${esc(r.question || '')}</p><p>${esc(r.picks.map((p) => name(cards[p.id]) + orientation(p)).join(' · '))}</p><button class="ghost open">${t().open}</button><div class="detail hidden"></div>`;
+    item.innerHTML = `<div class="entryhead"><b>${esc(t().topics[r.topic])} · ${esc(when)}</b><button class="ghost delete">${t().delete}</button></div><p>${esc(titleOf(r))} · ${esc(r.question || '')}</p><p>${esc(r.picks.map((p) => name(cards[p.id]) + orientation(p)).join(' · '))}</p><div class="returnLinks"><button class="ghost open">${t().open}</button><button class="shareSaved">${tr("分享牌阵 ↗|Share spread ↗")}</button><button class="letterSaved">${tr("当日来信 ↗|Day’s letter ↗")}</button></div><div class="detail hidden"></div>`;
     item.querySelector('.delete').onclick = () => {
       if (confirm(t().deleteConfirm)) {
         put(
@@ -48,6 +48,16 @@ function renderJournal(onEditAnswer = editHandler) {
         );
         renderJournal();
       }
+    };
+    item.querySelector('.shareSaved').onclick=async()=>{
+      const {showShare}=await import('./tarot/share.js');
+      showShare(r,synthesis(r));
+    };
+    item.querySelector('.letterSaved').onclick=async()=>{
+      const {history,dateKey}=await import('./daily-calendar.js');
+      const {openLetter}=await import('./letter/letter.js');
+      const day=r.drawDay||dateKey(new Date(r.date));
+      openLetter(day,history()[day]);
     };
     item.querySelector('.open').onclick = async () => {
       const d = item.querySelector('.detail');

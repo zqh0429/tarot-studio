@@ -74,7 +74,7 @@ export async function showPoster(model){
   modal.onclose=()=>{if(!modal.open)release()};close.onclick=()=>modal.close();
   modal.onclick=e=>{const b=modal.getBoundingClientRect();if(e.target===modal&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))modal.close()};
   close.setAttribute('aria-label',tr('关闭|Close'));
-  set('posterTitle',tr('分享今日塔罗|Share today’s card'));
+  set('posterTitle',tr('分享每日一牌|Share daily card'));
   set('posterStatus',tr('正在绘制分享图…|Preparing your poster…'));
   set('posterSave',tr('保存图片|Save image'));set('posterSend',tr('分享|Share'));
   save.disabled=send.disabled=true;modal.showModal();
@@ -86,7 +86,7 @@ export async function showPoster(model){
     const filename=`ARCANA-${model.date}.png`;
     const file=new File([blob],filename,{type:'image/png'});
     const native=!!navigator.share&&navigator.canShare?.({files:[file]});
-    set('posterStatus',tr('仅分享牌面和今日解读，不含个人档案。|Only the card and daily message are shared.'));
+    set('posterStatus',tr('仅分享牌面和当日解读，不含个人档案。|Only the card and daily message are shared.'));
     save.disabled=send.disabled=false;
     if(albumAvailable(file)){
       set('posterSave',tr('存到相册|Save to Photos'));

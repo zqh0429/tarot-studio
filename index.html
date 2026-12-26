@@ -90,7 +90,6 @@
         <button class="ghost" id="pairNav" disabled></button>
         <button class="ghost" id="answersNav">Book of Answers</button>
         <button class="ghost" id="guideNav" disabled>Tarot guide</button>
-        <button class="ghost" id="dailyNav"></button>
         <button class="ghost" id="skyNav" disabled>星盘</button>
         <button class="ghost" id="journalNav"></button>
         <button class="ghost" id="profileNav" disabled>My profile</button>
@@ -101,6 +100,17 @@
         </div>
         <button class="ghost" id="lang">中文</button>
       </nav>
+      <div id="deskLinks" role="group">
+        <button id="dailyNav" disabled>
+          <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="6" y="2.5" width="16" height="23" rx="2"/><circle cx="14" cy="14" r="3.5"/><path d="M14 6v2m0 12v2m-6-8h1m10 0h1M10 10l.7.7m6.6 6.6.7.7m-8 0 .7-.7m6.6-6.6.7-.7"/></svg><span></span>
+        </button>
+        <button id="letterNav" disabled aria-haspopup="dialog">
+          <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 10l11-7 11 7v13H3zm0 0 11 7 11-7M3 23l8-8m6 0 8 8"/><path d="M14 7l.7 2.3 2.3.7-2.3.7L14 13l-.7-2.3L11 10l2.3-.7Z" fill="currentColor"/></svg><span></span>
+        </button>
+        <button id="albumNav" disabled aria-haspopup="dialog">
+          <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 7Q9 3 2 5v17q7-2 12 2 5-4 12-2V5q-7-2-12 2v17M5 10q3-1 6 1m-6 3q3-1 6 1m-6 3q3-1 6 1M20 9q0 4 3 4-3 0-3 5 0-5-3-5 3 0 3-4Z"/></svg><span></span>
+        </button>
+      </div>
     </header>
     <main>
       <section class="hero">
@@ -376,6 +386,9 @@
                 <button id="save" class="ghost"></button>
               </div>
               <button id="showNotes" class="ghost" aria-haspopup="dialog"></button>
+              <div class="returnLinks" id="afterReading">
+                <button data-desk="letterNav" hidden></button><button data-desk="albumNav"></button>
+              </div>
               <div id="toast" class="toast" role="status"></div>
             </section>
           </div>
@@ -452,13 +465,13 @@
         <div id="dailyFan" hidden></div>
         <article id="dailyResult"></article>
         <button type="button" id="openLetter" class="letterEntry"></button>
-        <dialog id="dailyPoster" aria-labelledby="posterTitle">
+      </section>
+      <dialog id="dailyPoster" aria-labelledby="posterTitle">
           <header><h2 id="posterTitle"></h2><button class="ghost" id="posterClose" autofocus>×</button></header>
           <div id="posterPreview"></div>
           <p id="posterStatus" role="status"></p>
           <div class="actions"><button class="ghost" id="posterSave"></button><button class="primary" id="posterSend"></button></div>
-        </dialog>
-      </section>
+      </dialog>
       <section id="journalView" class="panel journal hidden">
         <div class="step" id="journalStep"></div>
         <h2 id="journalTitle"></h2>

@@ -80,8 +80,8 @@ function fitMenu() {
   const fits =
     innerWidth > 850 &&
     logo.offsetWidth +
-      nav.scrollWidth +
-      parseFloat(css.columnGap) +
+      nav.scrollWidth + $('deskLinks').offsetWidth +
+      2 * parseFloat(css.columnGap) +
       parseFloat(css.paddingLeft) +
       parseFloat(css.paddingRight) <=
       bar.clientWidth;
@@ -141,7 +141,7 @@ function renderLabels() {
   const a = t();
   const map = {
     readNav: 'read',
-    dailyNav: 'daily',
+
     journalNav: 'journal',
     eyebrow: 'eyebrow',
     heroTitle: 'hero',
@@ -165,6 +165,12 @@ function renderLabels() {
     footer: 'footer',
   };
   Object.entries(map).forEach(([id, key]) => set(id, a[key]));
+  $('deskLinks').setAttribute('aria-label',tr('每日与收藏|Daily & collection'));
+  for(const [id,label] of [['dailyNav','每日一牌|Daily'],['letterNav','星月来信|Letters'],['albumNav','塔罗图鉴|Collection']]){
+    const text=tr(label);
+    $(id).setAttribute('aria-label',text);
+    $(id).querySelector('span').textContent=text;
+  }
   heading();
   $('skipLetterRow').hidden=!get('letterAuto',false);
   $('skipLetterRow').querySelector('span').textContent=tr('本次不自动记入来信|Skip automatic recording this time');
@@ -259,7 +265,7 @@ function navigate(v, next = 'archive') {
     loadJournal().then((m) =>
       m.renderJournal((entry) => loadBook().then((b) => b.editFromJournal(entry))),
     );
-  if (['profile', 'sky'].includes(v)) window.scrollTo(0, 0);
+  window.scrollTo({top:0,behavior:'instant'});
 }
 function syncNavigation(v) {
   document.body.dataset.view = v;
@@ -282,6 +288,26 @@ $('reveal').onclick = () => {
 };
 $('save').onclick = save;
 views.forEach((n) => ($(n + 'Nav').onclick = () => navigate(n)));
+for(const id of ['letterNav','albumNav']){
+  const button=$(id);
+  button.onclick=async()=>{
+    menu(false);
+    unlockDeferredStyles();
+    button.setAttribute('aria-busy','true');
+    try{
+      const daily=await loadDaily();
+      if(document.querySelector('dialog[open]:not(#tour)'))return;
+      if(id==='albumNav')daily.openCollection();
+      else await daily.openTodaysLetter();
+    }catch{
+      alert(tr('加载失败，请刷新后重试。|Could not load. Please refresh and retry.'));
+    }finally{button.removeAttribute('aria-busy')}
+  };
+}
+$('afterReading').onclick=e=>{
+  const link=e.target.closest('button[data-desk]');
+  if(link)$(link.dataset.desk).click();
+};
 renderLabels();
 $('shuffle').disabled = true;
 $('dailyNav').disabled = true;
@@ -309,6 +335,8 @@ const deckBoot = loadDeck()
     for (const id of [
       'guideNav',
       'dailyNav',
+      'albumNav',
+      'letterNav',
       'journalNav',
       'skyNav',
       'profileNav',

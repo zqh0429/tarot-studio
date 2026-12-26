@@ -1,7 +1,7 @@
 import { $, esc, reduceMotion } from '../../core/dom.js';
 import { get, put } from '../../core/storage.js';
 import { lang, t, tr } from '../../core/i18n.js';
-import { groupReadings } from '../archive-data.js';
+import { dateKey, groupReadings } from '../archive-data.js';
 import { entries } from '../answers/pages.js';
 import { CosmosBridge } from '../astrology/bridge.js';
 import { cards, name, keywords } from '../tarot/catalog.js';
@@ -93,12 +93,18 @@ export function openLetter(day,daily){
   const noText=tr('今天没有留下足够的关键词。这里为你留了一片安静的星空。|There are no keywords yet. A quiet sky is yours today.');
   const saveMode=tr('以后自动记录普通抽牌的问题与牌面，仅存此浏览器|Automatically record future spreads and questions in this browser');
   const inputs=(data,kind,checked=false)=>data.map((v,i)=>`<label><input type="checkbox" data-source="${kind}" value="${i}" ${checked?'checked':''}><span>${esc(v)}</span></label>`).join('');
-  const note=tr('仅点击生成时，选中的文字会发送给外部 AI。请先检查姓名等私人信息。来信保存在当前浏览器，重新生成会替换旧信。|Only selected text goes to external AI when you generate. Review private details first. Each new letter replaces the previous one in this browser.');
+  const hasEntries=!!(daily||sources.length||diary.length);
+  const today=day===dateKey();
+  const readLabel=tr('重读来信|Read your letter');
+  const startLabel=hasEntries?tr('准备收信 ↓|Prepare my letter ↓'):today?tr('抽一张今日牌 ↗|Draw today’s card ↗'):tr('读一张小笺 ↓|Read a note ↓');
+  const note=tr('点「收信」时，勾选的内容将发给外部 AI。来信只存在此浏览器，再写一封会替换旧信。|Receive sends checked entries to external AI. Letters stay in this browser. Rewriting replaces the previous letter.');
   d.innerHTML=`<button class="lClose" aria-label="${tr('关闭|Close')}">×</button><article class="lPaper">
     <div class="lHead"><small>A R C A N A　·　${day.replaceAll('-',' . ')}</small>
     <h2 id="lTitle">${tr('星月来信|Letters from the Stars')}</h2>
-    <button class="lSeal" aria-label="${stored?tr('重读来信|Reread your letter'):tr('选择写信素材|Choose what to include')}"><span>☾</span></button>
-    <p>${tr('你向星星问过的每一个问题，<br>都藏着一点那时的你。|Each question holds a little of who you were when you asked.')}</p></div>
+    <button class="lSeal" aria-label="${stored?readLabel:startLabel}"><span>☾</span></button>
+    <p>${stored?tr('那天留给你的话，还在这里。|Your letter is here, just as you left it.'):hasEntries?tr('把这一天的心事，写成一封给你的信。|Let the day’s thoughts become a letter to you.'):today?tr('从一张牌开始，<br>给今天的自己留一封信。|Start with a card for a letter to yourself.'):tr('那天没有留下记录。|There are no entries for this day.')}</p>
+    <button class="lJump">${stored?readLabel:startLabel}</button>
+    <button class="lGuide">${tr('看心事星图 ↓|View constellation ↓')}</button></div>
     ${section('I','心事星图|Your constellation',words.length?cloud(words):cardWords.length?
       '<small>'+tr('还没有问题关键词，先看看牌面的象征。|No question keywords yet. These words come from the cards.')+'</small>'+cloud(cardWords.map(text=>({text,indices:[0]}))):
       cloud([])+'<p>'+noText+'</p>')}
@@ -106,15 +112,13 @@ export function openLetter(day,daily){
     ${section('III','牌与星辰|Cards & stars',`
     ${daily?`<div class="lCard">${faceArt(daily)}<div><small>${tr('每日一牌|Daily card')}</small><h4>${esc(cardName(daily))}</h4>${esc(keywords(daily))}</div></div>`:''}
     <div class="lSky"></div>
-    <details class="lOptions" ${stored?'':'open'}><summary>${tr('选择写信素材|Choose what to include')}</summary>
+    <details class="lOptions" ${stored?'':'open'}><summary>${stored?tr('想再收一封信？|Request another letter'):tr('想让信里写下哪些事？|What belongs in the letter?')}</summary>
     ${daily?inputs([tr('每日一牌|Daily card')+' · '+cardName(daily)],'daily',true):''}
     ${inputs(sources.map(v=>[v.q,v.cards].filter(Boolean).join(' — ')),'row',true)}
     ${diary.length?'<h4>'+tr('答案之书 · 日记摘录|Book of Answers · Notes')+'</h4>'+inputs(diary,'notes'):''}
     <div class="lSkyOpt"></div>
-    ${!sources.length&&!daily&&!diary.length?'<p>'+tr('抽一张每日塔罗，或将一次解读保存到日记，就能收到专属来信。|Draw a daily card or save a reading to receive a personal letter.')+'</p>':''}
-    <label>${tr('来信语气|Voice')}<select class="lTone">${['温柔陪伴|Gentle','清醒客观|Clear','浪漫诗意|Poetic','轻松朋友|Friendly'].map((v,i)=>`<option value="${['soft','clear','poetic','friend'][i]}">${tr(v)}</option>`).join('')}</select></label>
     <small>${note}</small><input class="lCode" type="password" hidden placeholder="${tr('访问码|Access code')}">
-    <button class="lWrite">${stored?tr('重新生成来信|Rewrite letter'):tr('让 AI 写一封信|Write my letter with AI')}</button>
+    <button class="lWrite">${stored?tr('再收一封信|Rewrite letter'):tr('收信|Receive')}</button>
     <p role="status"></p></details>`)}
     ${section('IV','写给你|Dear you','<div class="lText"></div>')}
     <details class="lSettings"><summary>${tr('记录与隐私|Records & privacy')}</summary>
@@ -123,16 +127,28 @@ export function openLetter(day,daily){
       <button class="lClear">${tr('删除当日来信与自动记录|Erase this letter and automatic records')}</button></details>
     <div class="lEnd">☽　✧　☾</div></article>`;
   const q=sel=>d.querySelector(sel);
-  d.onclose=()=>{controller?.abort();dispose?.();d.remove()};
+  d.onclose=()=>{controller?.abort();dispose?.();q('.lPreview')?.release?.();d.remove()};
   q('.lClose').onclick=()=>d.close();
-  q('.lSeal').onclick=()=>q(result?'.lText':'.lOptions').scrollIntoView({block:'start',behavior:reduceMotion.matches?'instant':'smooth'});
+  const jump=target=>q(target).scrollIntoView({block:'start',behavior:reduceMotion.matches?'instant':'smooth'});
+  q('.lGuide').onclick=()=>jump('.fold');
+  q('.lJump').onclick=q('.lSeal').onclick=()=>{
+    if(result)return jump('.lText');
+    if(!hasEntries){
+      if(!today)return jump('.lText');
+      d.close();
+      $('dailyNav').click();
+      return;
+    }
+    q('.lOptions').open=true;
+    jump('.lOptions');
+  };
   d.showModal();
   d.scrollTop=0;
   dispose=observeFolds(d);
   parallax(q('.lCloud'));
   const echo=q('.lEcho');
   const stars=d.querySelectorAll('.lStar');
-  stars.forEach((el,i)=>el.onclick=()=>{
+  function selectWord(el,i,expand){
     const word=words[i];
     if(!word){
       echo.textContent=cardWords[i];
@@ -140,15 +156,16 @@ export function openLetter(day,daily){
       return;
     }
     stars.forEach(b=>b.setAttribute('aria-pressed',String(b===el)));
-    echo.innerHTML=`<details><summary>${esc(word.text)} · ${word.indices.length}${tr(' 个问题，点开回看| questions · view')}</summary>${word.indices.map(j=>'<p>'+esc(rows[j].question)+'</p>').join('')}</details>`;
-  });
-  if(words.length)stars[0].click();
+    echo.innerHTML=`<details ${expand?'open':''}><summary>${esc(word.text)} · ${word.indices.length}${tr(' 个问题，点开回看| questions · view')}</summary>${word.indices.map(j=>'<p>'+esc(rows[j].question)+'</p>').join('')}</details>`;
+  }
+  stars.forEach((el,i)=>el.onclick=()=>selectWord(el,i,true));
+  if(words.length)selectWord(stars[0],0,false);
   if(CosmosBridge.hasChart()) CosmosBridge.ensure().then(c=>{
     if(!d.open)return;
     sky=c.letterSky(day);
     if(!sky.length)return;
     q('.lSky').textContent=sky.join('　');
-    q('.lSkyOpt').innerHTML=inputs([tr('加入以上星象，不含出生资料|Include signs above without birth details')],'sky');
+    q('.lSkyOpt').innerHTML=inputs([tr('加入星盘摘要，不含出生资料|Include signs without birth details')],'sky');
   }).catch(()=>{q('.lSky').textContent=tr('星盘暂不可用|Chart unavailable')});
   q('.lAuto').onchange=e=>{
     const on=e.target.checked;
@@ -162,41 +179,52 @@ export function openLetter(day,daily){
     put(key,null);put(autoKey,[]);mark(day,false);d.close();
   };
   function showText(){
+    q('.lPreview')?.release?.();
     const text=q('.lText');
     const excerpt=words[0]?.text;
     const local=excerpt?(lang==='zh'?'翻过这一天的提问，「'+excerpt+'」留在了纸上。写下它的那一刻，你或许还有许多话没来得及说完。':'One word stayed on the page: “'+excerpt+'”. There may have been more to say when you wrote it.'): 
       tr('有些日子，心里的话还没有变成句子。这一页也可以只留给安静。|Some days our thoughts are not yet sentences. This page can hold the quiet, too.');
     const quote=result?.closing||localQuote;
-    text.innerHTML=`<small>${result?tr('已生成 · AI 来信|AI letter'):tr('随信小笺 · 本地|A local note')}</small>
+    text.innerHTML=`<small>${result?tr('星月来信 · AI 书写|A letter written with AI'):tr('随信小笺|A little note')}</small>
       ${(result?.paragraphs||[local]).map((v,i)=>`<p style="--wait:${i*.14}s">${esc(v)}</p>`).join('')}
       <blockquote>${esc(quote)}</blockquote>
-      <button class="lQuote">${tr('预览寄语卡片|Preview keepsake')}</button>
+      <button class="lQuote">${tr('保存或分享寄语 ↗|Save or share keepsake ↗')}</button>
       <div class="lPreview"></div><small>${tr('塔罗与星象仅作象征性回顾。|Cards and astrology are symbolic reflections.')}</small>`;
+    if(result){
+      q('.lJump').textContent=readLabel;
+      q('.lSeal').setAttribute('aria-label',readLabel);
+    }
     q('.lQuote').onclick=async()=>{
       q('.lQuote').disabled=true;
-      try{const {keepsake}=await import('./keepsake.js');await keepsake(q('.lPreview'),quote,day)}
+      try{
+        const {keepsake}=await import('./keepsake.js');
+        await keepsake(q('.lPreview'),quote,day);
+        if(d.open)jump('.lPreview');
+      }
       catch{q('.lPreview').textContent=tr('暂时无法生成，请重试。|Try again later.')}
       finally{q('.lQuote').disabled=false}
     };
   }
   showText();
-  if(!daily&&!sources.length&&!diary.length){
-    q('.lWrite').hidden=true;
-    q('.lTone').parentElement.hidden=true;
-    q('.lOptions small').hidden=true;
+  if(!hasEntries){
+    q('.lOptions').hidden=true;
+    if(!CosmosBridge.hasChart()){
+      q('.lOptions').closest('.fold').hidden=true;
+      q('.lText').closest('.fold').querySelector('.letterNo').textContent='✧　III　✧';
+    }
   }
   const selected=kind=>[...d.querySelectorAll('[data-source="'+kind+'"]:checked')].map(el=>Number(el.value));
   const write=q('.lWrite'),status=q('[role=status]');
   write.onclick=async()=>{
     if(controller){controller.abort();return}
     const chosen=selected('row').map(i=>sources[i]),notes=selected('notes').map(i=>diary[i]);
-    const data={lang,tone:q('.lTone').value,questions:chosen.map((x,i)=>x.q&&'#'+(i+1)+' '+x.q).filter(Boolean),notes,
+    const data={lang,questions:chosen.map((x,i)=>x.q&&'#'+(i+1)+' '+x.q).filter(Boolean),notes,
       cards:[...(selected('daily').length?[tr('每日一牌|Daily card')+' · '+cardName(daily)]:[]),...chosen.map((x,i)=>'#'+(i+1)+' '+x.cards)],
       sky:selected('sky').length?sky:[]};
     if(!data.cards.length&&!notes.length){status.textContent=tr('请至少选一条记录。|Select at least one entry.');return}
     if(chosen.length>24||notes.length>6){status.textContent=tr('每封信最多选择 24 次抽牌、6 条日记。|Choose up to 24 draws and 6 notes.');return}
     controller=new AbortController();
-    const controls=d.querySelectorAll('.lOptions input,.lOptions select');
+    const controls=d.querySelectorAll('.lOptions input');
     controls.forEach(el=>el.disabled=true);
     write.textContent=tr('停止写信|Cancel');
     status.textContent=tr('正在把星光写进信里…|Writing your letter…');
@@ -221,7 +249,7 @@ export function openLetter(day,daily){
       status.textContent=e.name==='AbortError'?tr('已停止，可重新写信。|Stopped. You can retry.'):tr('暂时没能寄达，原有内容仍在。请稍后再试。|Could not deliver. Your previous text is safe. Try later.');
     }finally{
       clearTimeout(timer);controller=null;controls.forEach(el=>el.disabled=false);
-      write.textContent=tr('重新生成来信|Rewrite letter');
+      write.textContent=result?tr('再收一封信|Rewrite letter'):tr('收信|Receive');
     }
   };
 }

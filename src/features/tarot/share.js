@@ -1,3 +1,4 @@
+import { bindImageShare } from '../image-share.js';
 import { frame, orbits } from '../poster-frame.js';
 import { lang, t, tr } from '../../core/i18n.js';
 import { songti, footer, albumAvailable, saveToAlbum } from '../poster-type.js';
@@ -219,14 +220,7 @@ export function showShare(r,summary){
       save.onclick=()=>saveToAlbum(file,url);
       status.textContent=(include?tr('请留意 AI 内容中的私人信息。|Check AI text for private details. '):'')+
         (album?tr('在系统菜单中选择「存储图像」，也可长按保存。|Choose Save Image or hold the preview.'):tr('整张长图可直接下载或长按保存。|Download or hold to save the full image.'));
-      const files=[file];
-      if(navigator.share&&navigator.canShare?.({files})){
-        send.hidden=false;
-        send.onclick=async()=>{
-          try{await navigator.share({files,title:'Arcana'})}
-          catch(e){if(e.name!=='AbortError')status.textContent=tr('请长按图片保存。|Hold the image to save.')}
-        };
-      }
+      bindImageShare(send,file,status);
     }catch{if(current())status.textContent=tr('图片生成失败，请点击标签重试。|Tap a tab to retry.')}
   }
   tabs.forEach((b,i)=>b.onclick=()=>{mode=i;refresh()});

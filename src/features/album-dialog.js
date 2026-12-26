@@ -1,56 +1,42 @@
+import { bindImageShare } from './image-share.js';
 import { $, esc } from '../core/dom.js';
 import { tr } from '../core/i18n.js';
 import { get, put } from '../core/storage.js';
-import { monthlyAlbum, albumOrder, albumLayout } from './archive-data.js';
+import { allTimeAlbum, monthlyAlbum, albumOrder, albumLayout } from './archive-data.js';
 import { cards, name } from './tarot/catalog.js';
 import { faceArt } from './tarot/decks.js';
 import { openAlbumCard } from './tarot/reading-detail.js';
 
-function allTimeAlbum(daily, byDay) {
-  const map = new Map();
-  const mark = (id, day) => {
-    if (!Number.isInteger(id) || id < 0 || id >= 78) return;
-    const prev = map.get(id);
-    if (!prev) map.set(id, { id, first: { day: day || '', time: 0 }, count: 1 });
-    else {
-      prev.count++;
-      if (day && (!prev.first.day || day < prev.first.day)) prev.first.day = day;
+function storedMonths(){
+  const months=[];
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i);
+      if(!k?.startsWith('arcana.album.'))continue;
+      try{
+        const stored=JSON.parse(localStorage.getItem(k)||'{}');
+        months.push({month:k.slice(-7),stored});
+      }catch{} // Keep later months readable if an older entry is damaged.
     }
-  };
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (!k || !k.startsWith('arcana.album.')) continue;
-      const stored = JSON.parse(localStorage.getItem(k) || '{}');
-      for (const [idStr, info] of Object.entries(stored || {})) {
-        mark(Number(idStr), info?.day || k.slice(-7) + '-01');
-      }
-    }
-  } catch {}
-  for (const [day, rec] of Object.entries(daily || {})) {
-    if (rec) mark(rec.id, day);
-  }
-  if (byDay) {
-    for (const [day, info] of byDay.entries()) {
-      for (const reading of info.readings || []) {
-        for (const p of reading.picks || []) mark(p.id, day);
-      }
-    }
-  }
-  return Array.from({ length: 78 }, (_, id) => map.get(id) || { id, first: null, count: 0 });
+  }catch{}
+  return months;
 }
 
 export function albumMarkup() {
-  return `<button id="openAlbum" aria-haspopup="dialog" aria-controls="cardAlbum">
+  return `<div class="collectionLinks"><button id="openAlbum" aria-haspopup="dialog">
     <span>✧　${tr('月度图鉴|Monthly collection')}</span>
     <i><i id="albumProgress"></i></i><b id="albumCount"></b><span aria-hidden="true">↗</span>
   </button>
-  <dialog id="cardAlbum" aria-labelledby="albumTitle">
+  <button id="monthPoster" aria-haspopup="dialog">${tr('导出与分享 ↗|Export & share ↗')}</button></div>`;
+}
+
+function albumDialog(){
+  return `<dialog id="cardAlbum" aria-labelledby="albumTitle">
     <div class="albumHead">
       <div><h2 id="albumTitle">${tr('月度图鉴|Monthly collection')}</h2><div id="albumMonth"></div></div>
       <div class="albumHeadActions">
         <button id="albumCheck" class="ghost"></button>
-        <button type="button" id="albumExportBtn" class="primary">✦ ${tr('导出海报|Export')}</button>
+        <button type="button" id="albumExportBtn" class="primary">${tr('导出与分享 ↗|Export & share ↗')}</button>
         <button id="albumClose" aria-label="${tr('关闭图鉴|Close collection')}" autofocus>×</button>
       </div>
     </div>
@@ -61,7 +47,7 @@ export function albumMarkup() {
           <button type="button" data-album-view="grid" aria-pressed="false">${tr('经典卡格|Card grid')}</button>
         </div>
         <div class="albumModeGroup" role="group" aria-label="${tr('统计范围|Collection scope')}">
-          <button type="button" data-album-scope="month" aria-pressed="true">${tr('本月|This month')}</button>
+          <button type="button" data-album-scope="month" aria-pressed="true">${tr('月度|Monthly')}</button>
           <button type="button" data-album-scope="all" aria-pressed="false">${tr('总图鉴|All time')}</button>
         </div>
       </div>
@@ -82,8 +68,11 @@ export function albumMarkup() {
     </div>
     <section id="albumExportSheet" class="tableauExportSheet" hidden aria-label="${tr('导出图鉴海报|Export collection poster')}">
       <div class="exportTop">
-        <h3>✦ ${tr('导出全景图鉴海报|Export Grand Hall poster')}</h3>
+        <h3>✦ ${tr('图鉴海报|Collection poster')}</h3>
         <button type="button" id="exportCloseBtn" class="ghost">${tr('返回图鉴|Back')} ×</button>
+      </div>
+      <div class="albumModeGroup exportScope">
+        <button data-print-scope="month"></button><button data-print-scope="all">${tr('总图鉴|All time')}</button>
       </div>
       <div class="exportOptions">
         <div class="exportThemes" role="group" aria-label="${tr('选择外框主题|Frame theme')}">
@@ -93,21 +82,41 @@ export function albumMarkup() {
         </div>
         <label class="exportToggle">
           <input type="checkbox" id="exportShowLocked" checked />
-          <span>${tr('未解锁保留石膏灰稿|Show locked silhouettes')}</span>
+          <span>${tr('凸显未点亮的牌|Show locked silhouettes')}</span>
         </label>
       </div>
       <div class="exportPreviewBox" id="exportPreviewBox">
         <p class="fine">${tr('正在绘制高清图鉴海报…|Rendering high-res poster…')}</p>
       </div>
       <div class="exportActions">
-        <a id="exportDownload" class="primary" download="arcana-collection.png">${tr('下载高清 PNG 海报|Download HD PNG')}</a>
+        <button id="exportDownload" class="primary" disabled>${tr('保存高清图|Save PNG')}</button>
+        <button id="exportSend" class="ghost" hidden></button>
       </div>
-      <p class="exportTip">${tr('提示：手机端也可以直接长按上方海报保存到相册 · 底部已附网址与透明底二维码|Tip: On mobile you can also long-press the poster to save it.')}</p>
+      <p class="exportTip" role="status"></p>
     </section>
   </dialog>`;
 }
 
-export function mountAlbum(today) {
+function monthlyCards(dates,daily,byDay){
+  return monthlyAlbum(dates,daily,byDay,get('album.'+dates[0].slice(0,7),{}));
+}
+
+export function mountAlbum(today){
+  return (dates,daily,byDay)=>{
+    const count=monthlyCards(dates,daily,byDay).filter(c=>c.first).length;
+    $('albumCount').textContent=count+' / 78';
+    $('albumProgress').style.width=(count/78)*100+'%';
+    const data={today,dates,daily,byDay,monthLabel:$('calDate').textContent};
+    $('openAlbum').onclick=()=>showAlbum(data);
+    $('monthPoster').onclick=()=>showAlbum(data,true);
+  };
+}
+
+// Use a single transient dialog from any page, without rendering a hidden calendar.
+export function showAlbum({today,dates,daily,byDay,monthLabel},posterOnly=false) {
+  if($('cardAlbum'))return;
+  const opener=document.activeElement;
+  document.body.insertAdjacentHTML('beforeend',albumDialog());
   const dialog = $('cardAlbum'),
     grid = $('albumGrid'),
     gridTools = $('albumGridTools'),
@@ -117,7 +126,8 @@ export function mountAlbum(today) {
     exportPreviewBox = $('exportPreviewBox'),
     exportDownload = $('exportDownload'),
     exportShowLocked = $('exportShowLocked'),
-    opener = $('openAlbum');
+    exportSend = $('exportSend'),
+    tip = exportSheet.querySelector('.exportTip');
   const prev = $('albumPrev'),
     next = $('albumNext'),
     check = $('albumCheck');
@@ -127,22 +137,22 @@ export function mountAlbum(today) {
   const toneBtns = dialog.querySelectorAll('[data-export-tone]');
 
   const tiles = new Map();
-  let monthlyEntries = [],
-    allEntries = [],
+  const monthlyEntries=monthlyCards(dates,daily,byDay);
+  let allEntries,
     ordered = null,
     page = 0,
     size = 0,
     order = get('albumOrder', 'first') === 'deck' ? 'deck' : 'first',
     viewMode = get('albumView', 'tableau') === 'grid' ? 'grid' : 'tableau',
     scope = 'month',
-    monthLabel = '',
+    posterURL,
     exportTone = document.documentElement.dataset.tone || 'rose',
     scene = null,
     scenePromise = null,
     exportToken = 0;
 
   function activeEntries() {
-    return scope === 'all' ? allEntries : monthlyEntries;
+    return scope === 'all' ? (allEntries ??= allTimeAlbum(daily, byDay, storedMonths())) : monthlyEntries;
   }
   function activePeriod() {
     return scope === 'all' ? tr('历史总图鉴|All-time') : monthLabel;
@@ -207,7 +217,7 @@ export function mountAlbum(today) {
 
   async function ensureScene() {
     if (scene) return scene;
-    scenePromise ??= import('./tableau/scene.js').then((m) => (scene = m.createTableauScene(tableauBox)));
+    scenePromise ??= import('./tableau/scene.js').then((m) => (scene = dialog.open ? m.createTableauScene(tableauBox) : null));
     return scenePromise;
   }
 
@@ -234,8 +244,15 @@ export function mountAlbum(today) {
 
     if (isTableau) {
       resize.disconnect();
-      const s = await ensureScene();
-      await s.update(activeEntries(), activePeriod());
+      try{
+        const s = await ensureScene();
+        if(dialog.open && viewMode==='tableau')await s.update(activeEntries(), activePeriod());
+      }catch{
+        if(!dialog.open||viewMode!=='tableau')return;
+        scenePromise=null;
+        viewMode='grid';
+        syncView();
+      }
     } else {
       ordered = albumOrder(activeEntries(), order);
       tiles.clear();
@@ -247,49 +264,86 @@ export function mountAlbum(today) {
     }
   }
 
+  function clearPreview(){
+    ++exportToken;
+    if(posterURL)URL.revokeObjectURL(posterURL);
+    posterURL=null;
+    exportPreviewBox.replaceChildren();
+    exportDownload.onclick=exportSend.onclick=null;
+    exportDownload.disabled=true;
+    exportSend.hidden=true;
+    tip.textContent='';
+  }
+  const printScopes=exportSheet.querySelectorAll('[data-print-scope]');
+  printScopes[0].textContent=monthLabel;
+  for(const b of printScopes)b.onclick=()=>{
+    if(b.dataset.printScope===scope)return;
+    scope=b.dataset.printScope;
+    page=0;
+    refreshExportPreview();
+  };
   async function refreshExportPreview() {
-    const token = ++exportToken;
+    clearPreview();
+    for(const b of printScopes)b.setAttribute('aria-pressed',String(b.dataset.printScope===scope));
+    const token = exportToken;
     for (const b of toneBtns) {
       b.setAttribute('aria-pressed', String(b.dataset.exportTone === exportTone));
     }
     exportPreviewBox.innerHTML = `<p class="fine">${tr('正在绘制高清图鉴海报…|Rendering high-res poster…')}</p>`;
     try {
       const { renderTableauPoster } = await import('./tableau/export.js');
-      const dataUrl = await renderTableauPoster({
+      const blob = await renderTableauPoster({
         entries: activeEntries(),
         tone: exportTone,
         period: activePeriod(),
         showLocked: exportShowLocked.checked,
+        current:()=>token===exportToken && dialog.open,
         siteUrl: location.host && !location.host.startsWith('localhost') ? location.host : 'myarcana.cc.cd',
       });
       if (token !== exportToken || exportSheet.hidden) return;
       const img = document.createElement('img');
-      img.src = dataUrl;
+      posterURL=URL.createObjectURL(blob);
+      img.src=posterURL;
       img.alt = tr('塔罗众牌圣殿图鉴海报|Arcana Grand Hall collection poster');
       exportPreviewBox.replaceChildren(img);
-      exportDownload.href = dataUrl;
-      const slug = scope === 'all' ? 'all' : monthLabel.replace(/[^\dA-Za-z]+/g, '-').replace(/^-|-$/g, '') || 'month';
-      exportDownload.download = `arcana-tableau-${slug}-${exportTone}.png`;
+
+      const slug = scope === 'all' ? 'all' : dates[0].slice(0,7);
+      const file=new File([blob],`arcana-tableau-${slug}-${exportTone}.png`,{type:'image/png'});
+      exportDownload.disabled=false;
+      exportDownload.onclick=()=>{
+        const a=document.createElement('a');
+        a.href=posterURL;a.download=file.name;a.click();
+      };
+      tip.textContent=tr('可长按图片保存，海报仅包含图鉴、日期范围和网站二维码。|Hold to save. Only the collection, period and site QR are included.');
+      bindImageShare(exportSend,file,tip);
     } catch {
-      if (token !== exportToken) return;
-      exportPreviewBox.innerHTML = `<p class="fine">${tr('海报生成失败，请重试。|Could not render poster. Please try again.')}</p>`;
+      if(token!==exportToken)return;
+      exportPreviewBox.innerHTML=`<button class="ghost">${tr('绘制失败，点击重试|Try rendering again')}</button>`;
+      exportPreviewBox.firstChild.onclick=refreshExportPreview;
     }
   }
 
   const resize = new ResizeObserver(layoutGrid);
-  opener.onclick = () => {
-    exportSheet.hidden = true;
-    dialog.showModal();
-    syncView();
-  };
-
+  const panelContent=[...dialog.children].filter(el=>el!==exportSheet);
+  let originalScope;
   $('albumExportBtn').onclick = () => {
-    exportTone = document.documentElement.dataset.tone || 'rose';
-    exportSheet.hidden = false;
+    originalScope=scope;
+    for(const el of panelContent)el.inert=true;
+    exportSheet.hidden=false;
+    exportSheet.scrollTop=0;
+    $('exportCloseBtn').focus({preventScroll:true});
     refreshExportPreview();
   };
   $('exportCloseBtn').onclick = () => {
-    exportSheet.hidden = true;
+    clearPreview();
+    exportSheet.hidden=true;
+    for(const el of panelContent)el.inert=false;
+    if(posterOnly || originalScope!==scope)syncView();
+    posterOnly=false;
+    $('albumExportBtn').focus({preventScroll:true});
+  };
+  dialog.oncancel=e=>{
+    if(!exportSheet.hidden){e.preventDefault();$('exportCloseBtn').click()}
   };
   for (const b of toneBtns) {
     b.onclick = () => {
@@ -322,12 +376,14 @@ export function mountAlbum(today) {
     exportSheet.hidden = true;
     resize.disconnect();
     scene?.destroy();
-    if (opener.isConnected && !opener.closest('.hidden')) opener.focus({ preventScroll: true });
+    clearPreview();
+    dialog.remove();
+    if(opener?.isConnected)opener.focus({preventScroll:true});
   };
   $('albumClose').onclick = () => dialog.close();
   check.onclick = () => {
     dialog.close();
-    $('openDaily').click();
+    $('dailyNav').click();
   };
   dialog.onclick = (e) => {
     if (e.target !== dialog) return;
@@ -384,23 +440,9 @@ export function mountAlbum(today) {
     }
   };
 
-  return (dates, daily, byDay) => {
-    const key = 'album.' + dates[0].slice(0, 7);
-    monthlyEntries = monthlyAlbum(dates, daily, byDay, get(key, {}));
-    allEntries = allTimeAlbum(daily, byDay);
-    monthLabel = $('calDate').textContent;
-    ordered = null;
-    tiles.clear();
-    grid.replaceChildren();
-    page = size = 0;
-    const count = monthlyEntries.filter((card) => card.first).length;
-    $('albumCount').textContent = count + ' / 78';
-    $('albumLit').textContent = '✦ ' + count + ' / 78';
-    $('albumProgress').style.width = (count / 78) * 100 + '%';
-    $('albumMonth').textContent = monthLabel;
-    check.hidden = !dates.includes(today);
-    check.textContent = daily[today]
-      ? tr('✓ 今日已打卡|✓ Checked in')
-      : tr('今日打卡 ↗|Draw today ↗');
-  };
+  check.hidden=!dates.includes(today);
+  check.textContent=daily[today]?tr('查看今日牌|Today’s card'):tr('抽今日牌|Draw today');
+  dialog.showModal();
+  if(posterOnly)$('albumExportBtn').click();
+  else syncView();
 }

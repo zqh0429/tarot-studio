@@ -50,6 +50,10 @@ function synthesis(r) {
 }
 function renderResults() {
   const r = getReading();
+  const letterLink=$('afterReading').querySelector('[data-desk="letterNav"]');
+  letterLink.hidden=!state.saved;
+  letterLink.textContent=tr('阅读星月来信 ↗|Open letter ↗');
+  $('afterReading').querySelector('[data-desk="albumNav"]').textContent=tr('查看已点亮的图鉴 ↗|View collection ↗');
   set('shareSpread', tr('✦ 分享牌阵|✦ Share spread'));
   $('shareSpread').onclick = () =>
     import('./share.js').then((m) => m.showShare(r, synthesis(r)));

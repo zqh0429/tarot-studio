@@ -360,3 +360,35 @@
     font-size: 11px;
   }
 }
+.collectionLinks{display:flex;align-items:stretch;gap:8px;margin-bottom:16px}
+#dailyCalendar .collectionLinks #openAlbum{min-width:0;flex:1;margin:0;gap:8px}
+#dailyCalendar #monthPoster{flex:none;min-height:44px;padding:6px 12px;font:15px/1.3 var(--serif);border:1px solid var(--gold);border-radius:12px;color:var(--gold);background:var(--panel)}
+#cardAlbum{--reading:var(--serif)}
+#cardAlbum .albumHeadActions{align-items:center;margin:0 0 0 auto;gap:8px}
+#cardAlbum .albumHeadActions button{min-height:40px}
+#cardAlbum .exportScope{align-self:center}
+#cardAlbum .exportActions{position:sticky;bottom:0;background:var(--panel);padding:8px 0;border-top:1px solid var(--line)}
+#cardAlbum .exportActions button{padding:8px 16px;min-height:44px;font-size:15px}
+#cardAlbum .exportActions button[hidden]{display:none}
+#cardAlbum #exportCloseBtn{padding:8px 12px;min-height:42px;white-space:nowrap}
+@media(max-width:620px){
+ #dailyCalendar .collectionLinks #openAlbum{font-size:14px;gap:4px;padding:8px}
+ #dailyCalendar #monthPoster{font-size:14px;padding:6px 8px}
+ #openAlbum b{font-size:15px}
+ #cardAlbum .albumHeadActions{width:100%;justify-content:space-between;flex-wrap:nowrap}
+ #cardAlbum #albumCheck{margin-right:auto}
+ #cardAlbum #albumExportBtn{font-size:14px;margin-left:auto}
+ #cardAlbum .albumModeLeft{gap:5px;justify-content:space-between;width:100%}
+ #cardAlbum .albumModeGroup button{padding:4px 7px;min-height:34px}
+ #cardAlbum .tableauExportSheet{padding:12px;gap:6px}
+ #cardAlbum .exportThemes button{padding:5px 8px;min-height:38px}
+ #cardAlbum .exportActions button{padding:6px 10px;font-size:14px}
+}
+@media(max-height:510px){
+ #cardAlbum .albumHeadActions{width:auto}
+ #cardAlbum .albumModeLeft{width:auto}
+ #cardAlbum .tableauExportSheet{display:grid;grid-template-columns:1fr 1fr;overflow:auto;align-content:start}
+ #cardAlbum .exportPreviewBox{grid-column:2;grid-row:1/span 4}
+ #cardAlbum .exportTip{grid-column:1/-1}
+ #cardAlbum .exportActions{position:static}
+}

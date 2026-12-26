@@ -142,6 +142,7 @@ export async function renderTableauPoster({
   period = '',
   showLocked = true,
   siteUrl = 'myarcana.cc.cd',
+  current = () => true,
 }) {
   const pal = THEMES[tone] || THEMES.rose;
   const [layout, hallImg, frameImg] = await Promise.all([
@@ -150,6 +151,7 @@ export async function renderTableauPoster({
     loadTableauImage(`./art/tableau/frame-${tone}.webp`),
   ]);
 
+  if(!current())return;
   // Crisp 2x Retina poster: 4:3 framed Grand Hall + centered URL & transparent QR outside bottom of frame.
   const W = 2200;
   const H = 1880;
@@ -242,5 +244,5 @@ export async function renderTableauPoster({
   ctx.font = '400 22px "Songti SC", "STSong", Georgia, serif';
   ctx.fillText(subLine, textX, footerCenterY + 48);
 
-  return canvas.toDataURL('image/png');
+  return new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
 }

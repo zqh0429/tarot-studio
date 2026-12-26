@@ -20,7 +20,7 @@ test('daily stats deduplicate manual saves and count orientation, suits and blan
   assert.deepEqual(s.suits,[2,1,1,0,1]);
   assert.deepEqual(s.repeats,[[17,2]]);
 });
-const data={lang:'zh',tone:'soft',questions:['面试'],cards:['星星'],sky:[],notes:[]};
+const data={lang:'zh',questions:['面试'],cards:['星星'],sky:[],notes:[]};
 function send(body,env={}){
   return worker.fetch(new Request('https://example.org/api/daily-report',{
     method:'POST',headers:{Origin:'https://example.org','Content-Type':'application/json'},body:JSON.stringify(body)
@@ -46,4 +46,15 @@ test('letters keep input separate from instructions, return only the letter and 
   assert.equal(res.headers.get('cache-control'),'no-store');
   assert.deepEqual(await res.json(),letter);
   assert.deepEqual(JSON.parse(payload.messages[1].content),data);
+});
+
+test('old voice preferences are optional and do not steer letters',async t=>{
+  const spy=t.mock.method(globalThis,'fetch',async (_,opts)=>{
+    const msg=JSON.parse(opts.body).messages;
+    assert.deepEqual(JSON.parse(msg[1].content),data);
+    assert.ok(!msg[0].content.includes('Tone:'));
+    return Response.json({choices:[{finish_reason:'stop',message:{content:JSON.stringify({paragraphs:['一','二'],closing:'好梦'})}}]});
+  });
+  assert.equal((await send({...data,tone:'clear'})).status,200);
+  assert.equal(spy.mock.callCount(),1);
 });

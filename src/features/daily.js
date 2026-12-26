@@ -6,6 +6,7 @@ import { get, put } from '../core/storage.js';
 import { cards, keywords, name, citation } from './tarot/catalog.js';
 import { showPoster } from './daily-poster.js';
 
+export { openCollection } from './daily-calendar.js';
 import { dateKey, history, renderCalendar } from './daily-calendar.js';
 import { collectCards } from './card-album.js';
 import { coverMessage } from './daily-reveal.js';
@@ -109,6 +110,11 @@ export function renderArchive(){
     return;
   }
   renderCalendar(dateKey(),history(),dailyReading);
+}
+export async function openTodaysLetter(){
+  const {openLetter}=await import('./letter/letter.js');
+  const date=dateKey();
+  if(!document.querySelector('dialog[open]:not(#tour)'))openLetter(date,history()[date]);
 }
 function renderDaily(){
   const date=dateKey(), records=history(), p=records[date];

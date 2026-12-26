@@ -90,3 +90,30 @@ export function albumLayout(width,height,firstIndex=0) {
   const size=cols*rows;
   return {cols,rows,gap,cardWidth:Math.max(28,Math.floor(cardWidth)),size,page:Math.floor(firstIndex/size)};
 }
+
+export function allTimeAlbum(daily, byDay, months=[]) {
+  const map = new Map();
+  const mark = (id, day) => {
+    if (!Number.isInteger(id) || id < 0 || id >= 78) return;
+    const prev = map.get(id);
+    if (!prev) map.set(id, { id, first: { day: day || '', time: 0 }, count: 1 });
+    else {
+      prev.count++;
+      if (day && (!prev.first.day || day < prev.first.day)) prev.first.day = day;
+    }
+  };
+  for(const {month,stored} of months){
+    for(const [id,info] of Object.entries(stored || {}))mark(Number(id),info?.day || month+'-01');
+  }
+  for (const [day, rec] of Object.entries(daily || {})) {
+    if (rec) mark(rec.id, day);
+  }
+  if (byDay) {
+    for (const [day, info] of byDay.entries()) {
+      for (const reading of info.saved || []) {
+        for (const p of reading.picks || []) mark(p.id, day);
+      }
+    }
+  }
+  return Array.from({ length: 78 }, (_, id) => map.get(id) || { id, first: null, count: 0 });
+}

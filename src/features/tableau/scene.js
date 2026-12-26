@@ -509,6 +509,7 @@ export function createTableauScene(host) {
     update,
     resetView: () => focusZone('all'),
     destroy() {
+      resizeObserver.disconnect();
       cancelAnimationFrame(animFrame);
       activePointers.clear();
       pinchState = null;

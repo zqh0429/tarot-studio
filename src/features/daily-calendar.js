@@ -1,6 +1,7 @@
 import { $, esc } from '../core/dom.js';
 import { lang, tr, t } from '../core/i18n.js';
-import { albumMarkup, mountAlbum } from './album-dialog.js';
+import { showPoster } from './daily-poster.js';
+import { albumMarkup, mountAlbum, showAlbum } from './album-dialog.js';
 import { get, put } from '../core/storage.js';
 import { faceArt } from './tarot/decks.js';
 
@@ -23,6 +24,13 @@ export function history() {
     put('dailyCards',saved);
   }
   return saved;
+}
+
+export function openCollection(){
+  const now=new Date(),today=dateKey(now);
+  const {dates}=monthGrid(now.getFullYear(),now.getMonth());
+  const monthLabel=now.toLocaleDateString(lang==='zh'?'zh-CN':'en-US',{month:'long',year:'numeric'});
+  showAlbum({today,dates,monthLabel,daily:history(),byDay:groupReadings(get('journal',[]),get('drawCounts',{}))});
 }
 
 const colors=['#a0445f','#ce7882','#be864d','#648684','#73648d'];
@@ -120,7 +128,16 @@ export function renderCalendar(today, records, reading) {
     link.className='letterEntry';
     link.textContent=tr('☾  星月来信  ↗|☾  Letter from the Stars  ↗');
     link.onclick=()=>import('./letter/letter.js').then(m=>m.openLetter(key,card));
-    $('calEntry').append(link);
+    const shortcuts=document.createElement('div');
+    shortcuts.className='dayShortcuts';
+    shortcuts.append(link);
+    if(model){
+      const share=document.createElement('button');
+      share.textContent=tr('分享这张牌 ↗|Share card ↗');
+      share.onclick=()=>showPoster(model);
+      shortcuts.append(share);
+    }
+    $('calEntry').querySelector('.resultHead').after(shortcuts);
     root.querySelectorAll('[data-day]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.day===key)));
     $('dayScope').disabled=false;
     scope('day');

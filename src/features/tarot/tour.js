@@ -53,6 +53,16 @@ export const tourSteps = [
     '给今天留一张牌，揭晓寄语后还可以制作分享海报。|Draw a card for today and create a poster to share.',
   ],
   [
+    '#letterNav',
+    '星月来信|Letters from the Stars',
+    '把每日一牌和保存的问题连成星图。想收到一封信时，可以自己决定让 AI 读到哪些记录。|See your day as a constellation and choose which entries to include in an AI letter.',
+  ],
+  [
+    '#albumNav',
+    '塔罗图鉴|Card collection',
+    '每次翻牌都会点亮图鉴。点「导出与分享」，就能把本月或全部点亮的牌做成海报。|Draws light up your collection. Use Export & share to make a monthly or all-time poster.',
+  ],
+  [
     '#skyNav',
     '星盘|Birth chart',
     '查看本命星盘，点选任意行星阅读解说与相位。|Open your natal chart and select a planet to explore its meaning.',
@@ -209,7 +219,7 @@ export function initTour() {
     if (!isNav && $('readView').classList.contains('hidden')) {
       $('readNav').click();
     }
-    const showMenu = $('menuToggle').disabled || isNav;
+    const showMenu = $('menuToggle').disabled || (isNav && !!$('siteMenu').querySelector(tourSteps[n][0]));
     $('siteMenu').hidden = !showMenu;
     $('menuToggle').setAttribute('aria-expanded', String(showMenu));
     index = n;

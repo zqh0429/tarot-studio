@@ -241,3 +241,40 @@ main #answersView #bookFoot::before {flex:0 0 100%;margin:0 auto}
 @media(max-width:850px) {
   #answersView #bookTheater::after, #pairView>.panel::after,main #skyView::after,main #journalView::after {content:none}
 }
+
+/* Frequently used destinations stay visible when the full menu collapses. */
+body>header:not(.roomy)::before {display:none}
+body>header:not(.roomy) #siteMenu{order:2}
+body>header:not(.roomy) #deskLinks{margin-left:auto}
+body>header.roomy #siteMenu{gap:clamp(10px,1.35vw,22px)}
+body>header.roomy #siteMenu button.ghost{font-size:16px;letter-spacing:.025em}
+#deskLinks{display:flex;align-items:center;gap:clamp(6px,1.25vw,22px);flex:none}
+#deskLinks button{background:none;display:flex;align-items:center;justify-content:center;gap:6px;border:none;box-shadow:none;padding:4px 2px;min-height:44px;font:16px/1.25 var(--serif);letter-spacing:.03em;white-space:nowrap;color:var(--back-ink);position:relative}
+#deskLinks button:hover,#deskLinks button.active{color:var(--gold);background:var(--wash)}
+#deskLinks button.active:after{content:'';position:absolute;inset:auto 35% 0;height:2px;background:var(--gold)}
+#deskLinks button[aria-busy=true]{opacity:.55;cursor:progress}
+#deskLinks svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.roomy #deskLinks{border-left:1px solid var(--line);padding-left:1vw}
+body>header:not(.roomy) #siteMenu #lang{position:static}
+body>header:not(.roomy) #menuToggle{flex:none}
+@media(max-width:680px){
+  #deskLinks{gap:clamp(4px,2vw,18px)}
+  #deskLinks button{font-size:13px;flex-direction:column;gap:3px;letter-spacing:0;min-width:48px}
+  #deskLinks svg{width:21px;height:21px}
+}
+@media(max-width:370px){
+ body>header:not(.roomy) #menuToggle{font-size:27px;gap:6px}
+ #deskLinks{gap:2px}
+ #deskLinks button{font-size:12px}
+}
+.returnLinks{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px}
+#afterReading{justify-content:center;margin-top:8px}
+#afterReading button,#entries .returnLinks button{border:none;border-bottom:1px solid var(--line);background:none;box-shadow:none;border-radius:0;font:15px/1.5 var(--serif);min-height:42px;padding:4px 0;color:var(--gold)}
+@media(min-width:851px) and (max-width:1220px){
+ body>header.roomy{padding-inline:2%;gap:9px}
+ body>header.roomy #siteMenu{gap:11px}
+ body>header.roomy #siteMenu button.ghost,.roomy #deskLinks button{font-size:15px;letter-spacing:0}
+ .roomy #deskLinks{gap:9px}
+ .roomy #deskLinks button{gap:3px}
+ .roomy #deskLinks svg{width:19px}
+}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { groupReadings, topicStats, monthGrid, addToAlbum, monthlyAlbum, albumOrder, albumLayout } from '../src/features/archive-data.js';
+import { allTimeAlbum, groupReadings, topicStats, monthGrid, addToAlbum, monthlyAlbum, albumOrder, albumLayout } from '../src/features/archive-data.js';
 
 const date='2026-12-24';
 const row={id:'first',topic:2,date:date+'T13:00:00',picks:[{id:2,rev:false},{id:7,rev:true},{id:5,rev:false}]};
@@ -61,4 +61,11 @@ test('album pages fit a phone or desktop and retain the current card after rotat
     const pages=Array.from({length:Math.ceil(ids.length/size)},(_,i)=>ids.slice(i*size,(i+1)*size));
     assert.deepEqual(pages.flat(),ids);
   }
+});
+
+test('all-time collection includes legacy journals, daily cards and earlier monthly unlocks',()=>{
+  const days=groupReadings([row],{});
+  const album=allTimeAlbum({[date]:{id:17}},days,[{month:'2026-09',stored:{7:{day:'2026-09-02'},18:{}}}]);
+  assert.deepEqual(album.filter(c=>c.first).map(c=>c.id),[2,5,7,17,18]);
+  assert.equal(album[7].first.day,'2026-09-02');
 });

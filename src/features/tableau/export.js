@@ -33,6 +33,9 @@ export function loadTableauLayout() {
   return (layoutPromise ??= fetch('./data/tableau-layout.json', { credentials: 'omit' }).then((r) => {
     if (!r.ok) throw Error('tableau-layout');
     return r.json();
+  }).catch((error) => {
+    layoutPromise = null;
+    throw error;
   }));
 }
 
@@ -47,6 +50,7 @@ export function loadTableauImage(src) {
     img.onerror = () => reject(Error('Failed to load ' + src));
     img.src = src;
   });
+  p.catch(() => imageCache.delete(src));
   imageCache.set(src, p);
   return p;
 }
@@ -132,6 +136,7 @@ export function buildHallComposite(layout, hallImg, unlockedIds, { bg = '#f5e2dc
     mctx.globalCompositeOperation = 'source-in';
     mctx.drawImage(hallImg, 0, 0, w, h);
     ctx.drawImage(mask, 0, 0, w, h);
+    mask.width = 0;
   }
   return out;
 }
@@ -190,6 +195,7 @@ export async function renderTableauPoster({
   ctx.rect(wx, wy, ww, wh);
   ctx.clip();
   ctx.drawImage(composite, wx, wy, ww, wh);
+  composite.width = 0;
   ctx.restore();
 
   // 3) Theme Mucha decorative frame (ONLY in export poster!)
@@ -244,5 +250,9 @@ export async function renderTableauPoster({
   ctx.font = '400 22px "Songti SC", "STSong", Georgia, serif';
   ctx.fillText(subLine, textX, footerCenterY + 48);
 
-  return new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+  try {
+    return await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  } finally {
+    canvas.width = 0;
+  }
 }

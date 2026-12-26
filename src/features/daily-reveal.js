@@ -84,6 +84,8 @@ export function coverMessage(box, label, onOpen) {
   const rimCanvas = document.createElement('canvas');
   const rimCtx = rimCanvas.getContext('2d');
 
+  const mobile = matchMedia('(pointer: coarse)').matches;
+  const interval = 1000 / (mobile ? 30 : 60) - 1;
   const seed = Math.random() * 100;
   let w = 0, h = 0, dpr = 1;
   let cols = 0, rows = 0;
@@ -210,10 +212,10 @@ export function coverMessage(box, label, onOpen) {
     if (disposed || finished) return;
     const nextW = box.clientWidth, nextH = box.clientHeight;
     if (!nextW || !nextH) return;
-    if (ignited && Math.abs(nextW - w) < 2 && Math.abs(nextH - h) < 2) return;
+    if (Math.abs(nextW - w) < 2 && Math.abs(nextH - h) < 2) return;
     w = nextW;
     h = nextH;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2);
     canvas.width = Math.round((w + padL + padR) * dpr);
     canvas.height = Math.round((h + padT + padB) * dpr);
     buildPaper();
@@ -635,6 +637,14 @@ export function coverMessage(box, label, onOpen) {
 
   function tick(ts) {
     if (disposed || finished) return;
+    if (box.closest('.hidden') || elapsed > 5) {
+      finishNow();
+      return;
+    }
+    if (ts - lastTs < interval) {
+      raf = requestAnimationFrame(tick);
+      return;
+    }
     const dt = Math.min(0.05, Math.max(0.008, (ts - lastTs) / 1000));
     lastTs = ts;
     elapsed += dt;

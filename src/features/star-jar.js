@@ -283,6 +283,14 @@ export function mountStarJar(
   const hintEl = wrap.querySelector('.starJarHint');
   const countEl = wrap.querySelector('.starJarCount');
   const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    wrap.remove();
+    return { destroy() {}, setHint() {}, getFilled: () => initialFilled };
+  }
+  const mobile = matchMedia('(pointer: coarse)').matches;
+  const interval = 1000 / (mobile ? 30 : 60) - 1;
+  let visible = true;
+  let pointer = null;
 
   let width = 320;
   let ch = fullBox ? container.clientHeight || window.innerHeight : fixedHeight;
@@ -295,11 +303,12 @@ export function mountStarJar(
     const rect = fullBox ? container.getBoundingClientRect() : wrap.getBoundingClientRect();
     width = Math.max(220, Math.round(rect.width || container.clientWidth || 320));
     ch = fullBox
-      ? Math.max(200, Math.round(rect.height || container.clientHeight || window.innerHeight))
+      ? Math.max(compact ? 100 : 200, Math.round(rect.height || container.clientHeight || window.innerHeight))
       : fixedHeight;
-    dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(ch * dpr);
+    dpr = Math.min(mobile ? 1.5 : 2, window.devicePixelRatio || 1, Math.sqrt(900000 / (width * ch)));
+    const w = Math.round(width * dpr), h = Math.round(ch * dpr);
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
     if (!fullBox) canvas.style.height = ch + 'px';
   }
   resize();
@@ -362,9 +371,9 @@ export function mountStarJar(
     jar.ty = Math.max(38, Math.min(ch - 28, clientY - rect.top));
   }
 
-  const onPointerMove = (e) => moveTarget(e.clientX, e.clientY);
+  const onPointerMove = (e) => { pointer = e; };
   const onPointerDown = (e) => {
-    moveTarget(e.clientX, e.clientY);
+    pointer = e;
     if (!fullBox && canvas.setPointerCapture) {
       try {
         canvas.setPointerCapture(e.pointerId);
@@ -372,6 +381,7 @@ export function mountStarJar(
     }
   };
   const onPointerLeave = () => {
+    pointer = null;
     jar.pointerActive = false;
   };
 
@@ -465,7 +475,15 @@ export function mountStarJar(
   }
 
   function step(now) {
-    if (destroyed) return;
+    if (destroyed || !visible || document.hidden) return;
+    if (now - lastTime < interval) {
+      raf = requestAnimationFrame(step);
+      return;
+    }
+    if (pointer) {
+      moveTarget(pointer.clientX, pointer.clientY);
+      pointer = null;
+    }
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
     lastTime = now;
     elapsed += dt;
@@ -684,7 +702,19 @@ export function mountStarJar(
     raf = requestAnimationFrame(step);
   }
 
-  raf = requestAnimationFrame(step);
+  function syncAnimation() {
+    cancelAnimationFrame(raf);
+    if (destroyed || document.hidden || !visible) return;
+    lastTime = performance.now();
+    raf = requestAnimationFrame(step);
+  }
+  const viewport = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    syncAnimation();
+  });
+  viewport.observe(wrap);
+  document.addEventListener('visibilitychange', syncAnimation);
+  syncAnimation();
 
   return {
     setHint(text) {
@@ -699,6 +729,9 @@ export function mountStarJar(
       destroyed = true;
       cancelAnimationFrame(raf);
       observer.disconnect();
+      viewport.disconnect();
+      document.removeEventListener('visibilitychange', syncAnimation);
+      canvas.width = canvas.height = 0;
       listenTarget.removeEventListener('pointermove', onPointerMove);
       listenTarget.removeEventListener('pointerdown', onPointerDown);
       listenTarget.removeEventListener('pointerleave', onPointerLeave);

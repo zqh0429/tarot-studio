@@ -3,7 +3,7 @@ import { lang, t, tr } from '../../core/i18n.js';
 import { faceArt } from './decks.js';
 import { detailsFor } from './reading-slots.js';
 
-import { cards, citation, ensureNotes, keywords, name } from './catalog.js';
+import { cards, citation, ensureNotes, keywords, name, notes } from './catalog.js';
 import { hint, keyOf, orientation, position, verdict } from './rules.js';
 
 let bookTCache = null;
@@ -88,7 +88,7 @@ function openCard(reading, index, trigger) {
     ];
     const reference = local
       ? `<section><h3>${tr('牌面关键词|Keywords')}</h3><p>${esc(keywords(pick))}</p></section>
-         <section><h3>${esc(local.label)}</h3><p>${esc(local.body)}</p></section>`
+         <section class="editionNote"><h3>${esc(local.label)}</h3><p>${esc(local.body)}</p></section>`
       : `<section><h3>${tr('回答|Answer')}</h3><p>${esc(verdict(pick.id))}</p></section>`;
     const explanation = `${reference}<section><h3>${tr('牌位提示|Position prompt')}</h3><p>${esc(hint(key, i))}</p></section>`;
     content.innerHTML = `
@@ -99,6 +99,15 @@ function openCard(reading, index, trigger) {
           `<section><h3>${esc(label)}</h3><p>${esc(value)}</p></section>`).join('')}
         ${rows ? `<details class="readingLocal"><summary>${tr('查看本地牌义|Local card notes')}</summary>${explanation}</details>` : explanation}
       </article>`;
+    if (local && !notes.length) {
+      const note = content.querySelector('.editionNote');
+      ensureNotes().then(() => {
+        if (!note?.isConnected) return;
+        const resolved = citation(pick);
+        note.querySelector('h3').textContent = resolved.label;
+        note.querySelector('p').textContent = resolved.body;
+      }).catch(() => {});
+    }
     if (direction && !reduceMotion.matches) {
       for (const child of content.children) child.animate([
         {opacity:0, transform:`translateX(${direction*26}px)`}, {opacity:1, transform:'none'},

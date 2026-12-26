@@ -25,49 +25,53 @@ function unlockDeferredStyles() {
   if (link && link.media !== 'all') link.media = 'all';
 }
 
-// On-demand feature chunks keep initial homepage JS ~75% smaller.
-let pairReady, pairInstance;
-const loadPair = () =>
-  (pairReady ??= import('./features/pair/pair.js').then((m) => (pairInstance = m.Pair)));
-
-let bookReady, bookInstance;
-const loadBook = () =>
-  (bookReady ??= import('./features/answers/book.js').then((m) => {
-    bookInstance = m.AnswerBook;
-    bookInstance.init(navigate);
-    return bookInstance;
+// Share concurrent imports without permanently caching a failed network request.
+function lazy(load) {
+  let pending;
+  return () => (pending ??= load().catch((error) => {
+    pending = null;
+    throw error;
   }));
-
-let dailyReady, dailyInstance;
-const loadDaily = () =>
-  Promise.all([
-    ensureNotes(),
-    (dailyReady ??= import('./features/daily.js').then((m) => (dailyInstance = m))),
-  ]).then(([, m]) => m);
-
-let journalReady;
-const loadJournal = () =>
-  Promise.all([ensureNotes(), (journalReady ??= import('./features/journal.js'))]).then(
-    ([, m]) => m,
-  );
-
-let libraryReady, libraryInstance;
-const loadLibrary = () =>
-  Promise.all([
-    ensureNotes(),
-    (libraryReady ??= import('./features/tarot/library.js').then((m) => {
-      m.initLibrary(navigate);
-      return (libraryInstance = m);
-    })),
-  ]).then(([, m]) => m);
-
-let aiReady, aiInstance;
-const loadAI = () =>
-  (aiReady ??= import('./features/tarot/reading-ai.js').then((m) => {
-    aiInstance = m.ArcanaAI;
-    return aiInstance;
-  }));
+}
+let pairInstance, aiInstance;
+const loadPair = lazy(async () => (pairInstance = (await import('./features/pair/pair.js')).Pair));
+const loadBook = lazy(async () => {
+  const { AnswerBook } = await import('./features/answers/book.js');
+  AnswerBook.init(navigate);
+  return AnswerBook;
+});
+const loadDaily = lazy(() => import('./features/daily.js'));
+const loadJournal = lazy(() => import('./features/journal.js'));
+const loadLibrary = lazy(async () => {
+  const library = await import('./features/tarot/library.js');
+  library.initLibrary(navigate);
+  return library;
+});
+const loadAI = lazy(async () => (aiInstance = (await import('./features/tarot/reading-ai.js')).ArcanaAI));
 setAICanceller(() => aiInstance?.cancel());
+
+let viewVersion = 0;
+const loadingError = () => tr('加载失败，请检查网络后重试。|Could not load. Check your connection and retry.');
+async function action(button, load, open, status = 'viewStatus') {
+  if (button.getAttribute('aria-busy') === 'true') return;
+  const version = viewVersion, session = state.session;
+  button.setAttribute('aria-busy', 'true');
+  const current = () => version === viewVersion && (status !== 'aiStatus' || session === state.session);
+  const hint = tr('正在打开…|Opening…');
+  set(status, hint);
+  try {
+    const feature = await load();
+    if (current() && !document.querySelector('dialog[open]:not(#tour)')) {
+      if ($(status).textContent === hint) set(status, '');
+      await open(feature);
+    }
+  } catch {
+    if (current()) set(status, loadingError());
+  } finally {
+    button.removeAttribute('aria-busy');
+    if (current() && $(status).textContent === hint) set(status, '');
+  }
+}
 
 const bar = $('menuToggle').parentElement;
 function fitMenu() {
@@ -123,11 +127,11 @@ $('toIntent').onclick = () => $('intent').scrollIntoView({ block: 'start' });
 $('toTable').onclick = () => $('drawTitle').scrollIntoView({ block: 'start' });
 $('tourStart').onclick = () => {
   unlockDeferredStyles();
-  import('./features/tarot/tour.js').then((m) => m.startTour());
+  action($('tourStart'), () => import('./features/tarot/tour.js'), (m) => m.startTour());
 };
 $('browse').onclick = () => {
   unlockDeferredStyles();
-  loadLibrary().then((lib) => {
+  action($('browse'), loadLibrary, (lib) => {
     lib.browseTopic(state.topic, navigate);
     navigate('guide');
     $('guideView').scrollIntoView({ block: 'start' });
@@ -184,42 +188,26 @@ function renderLabels() {
     renderDeck();
   }
   if (state.revealed) renderResults();
-  if (state.view === 'daily') dailyInstance?.renderDaily();
-  if (state.view === 'journal')
-    loadJournal().then((m) =>
-      m.renderJournal((entry) => loadBook().then((b) => b.editFromJournal(entry))),
-    );
+  if (state.view === 'pair') pairInstance?.render();
+  else if (state.view !== 'read') activateView(state.view);
 }
-function heading(openingPair = false) {
+function heading() {
   suggestRotation(lang === 'en');
   const readingBook = state.view === 'answers' || state.view === 'pair';
   set('pairNav', tr('双人合盘|Paired tarot'));
-  if (state.view === 'pair' && !openingPair) pairInstance?.render();
   document
     .querySelector('.hero')
     .classList.toggle('hidden', readingBook || state.view === 'daily' || state.view === 'read');
   $('footer').classList.toggle('hidden', readingBook || state.view === 'daily');
   set('answersNav', t().answers.title);
-  if (state.view === 'answers') {
-    loadBook().then((book) => {
-      book.load();
-      book.render();
-    });
-  }
-
   const guide = state.view === 'guide';
   set('guideNav', t().guideNav);
   set('profileNav', t().profileNav);
   set('skyNav', tr('星盘|Birth chart'));
   set('personalLabel', tr('个人信息|Personal details'));
   if (readingBook) return;
-  if (['profile', 'sky'].includes(state.view)) {
-    Cosmos.ensure().then((c) => c.render());
-  } else if (state.view === 'read') {
-    Cosmos.render();
-  }
+  if (state.view === 'read') Cosmos.render();
   if (state.view === 'profile') {
-    loadDaily().then((d) => d.renderArchive());
     set('eyebrow', 'MY PROFILE');
     set('heroTitle', t().profileTitle);
     set('heroSub', t().profileDescription);
@@ -234,9 +222,48 @@ function heading(openingPair = false) {
   set('eyebrow', guide ? t().libraryEyebrow : t().eyebrow);
   set('heroTitle', guide ? t().libraryTitle : t().hero);
   set('heroSub', guide ? t().libraryDescription : t().heroSub);
-  if (guide) {
-    if (libraryInstance) libraryInstance.renderLibrary();
-    else loadLibrary().then((lib) => lib.renderLibrary());
+}
+
+// A slow module must not open a room, start rendering or scroll a view after the user left.
+async function activateView(view, next) {
+  const version = ++viewVersion;
+  const current = () => version === viewVersion && state.view === view;
+  set('viewStatus', '');
+  if (view === 'read') return;
+  if ($('aiStatus').textContent === tr('正在打开…|Opening…')) set('aiStatus', '');
+  const timer = setTimeout(() => {
+    if (current()) set('viewStatus', tr('正在加载…|Loading…'));
+  }, 150);
+  try {
+    if (['guide', 'journal', 'daily', 'profile'].includes(view)) ensureNotes().catch(() => {});
+    if (view === 'pair') {
+      const id = next === 'link' ? location.hash.slice(6) : '';
+      const pair = await loadPair();
+      if (current()) pair.open(id);
+    } else if (view === 'answers') {
+      const book = await loadBook();
+      if (current()) { book.load(); book.render(); }
+    } else if (view === 'daily') {
+      const daily = await loadDaily();
+      if (current()) daily.renderDaily();
+    } else if (view === 'journal') {
+      const journal = await loadJournal();
+      if (current()) journal.renderJournal((entry) => loadBook().then((b) => b.editFromJournal(entry)));
+    } else if (view === 'guide') {
+      const lib = await loadLibrary();
+      if (current()) lib.renderLibrary();
+      ensureNotes().then(() => { if (current()) lib.refreshMeaning(); }).catch(() => {});
+    } else if (view === 'sky' || view === 'profile') {
+      await Promise.all([
+        Cosmos.ensure().then((c) => { if (current()) c.render(); }),
+        view === 'profile' && loadDaily().then((daily) => { if (current()) daily.renderArchive(); }),
+      ]);
+    }
+    if (current()) set('viewStatus', '');
+  } catch {
+    if (current()) set('viewStatus', loadingError());
+  } finally {
+    clearTimeout(timer);
   }
 }
 const compactProfile = matchMedia('(max-width: 850px)');
@@ -255,16 +282,8 @@ function navigate(v, next = 'archive') {
   if (state.view === 'pair' && v !== 'pair') pairInstance?.leave();
   state.view = v;
   syncNavigation(v);
-  heading(v === 'pair');
-  if (v === 'pair') {
-    const id = next === 'link' ? location.hash.slice(6) : '';
-    loadPair().then((Pair) => Pair.open(id));
-  }
-  if (v === 'daily') loadDaily().then((d) => d.renderDaily());
-  if (v === 'journal')
-    loadJournal().then((m) =>
-      m.renderJournal((entry) => loadBook().then((b) => b.editFromJournal(entry))),
-    );
+  heading();
+  activateView(v, next);
   window.scrollTo({top:0,behavior:'instant'});
 }
 function syncNavigation(v) {
@@ -290,18 +309,10 @@ $('save').onclick = save;
 views.forEach((n) => ($(n + 'Nav').onclick = () => navigate(n)));
 for(const id of ['letterNav','albumNav']){
   const button=$(id);
-  button.onclick=async()=>{
+  button.onclick = () => {
     menu(false);
     unlockDeferredStyles();
-    button.setAttribute('aria-busy','true');
-    try{
-      const daily=await loadDaily();
-      if(document.querySelector('dialog[open]:not(#tour)'))return;
-      if(id==='albumNav')daily.openCollection();
-      else await daily.openTodaysLetter();
-    }catch{
-      alert(tr('加载失败，请刷新后重试。|Could not load. Please refresh and retry.'));
-    }finally{button.removeAttribute('aria-busy')}
+    action(button, loadDaily, (daily) => id === 'albumNav' ? daily.openCollection() : daily.openTodaysLetter());
   };
 }
 $('afterReading').onclick=e=>{
@@ -315,12 +326,13 @@ $('journalNav').disabled = true;
 $('lang').disabled = true;
 $('aiSettings').onclick = () => {
   unlockDeferredStyles();
-  loadAI().then((ai) => ai.openSettings());
+  action($('aiSettings'), loadAI, (ai) => ai.openSettings(), 'aiStatus');
 };
-$('aiRead').onclick = async () => {
+$('aiRead').onclick = () => {
   unlockDeferredStyles();
-  const [, ai] = await Promise.all([ensureNotes(), loadAI()]);
-  ai.interpret({ synthesis, renderDeck, renderResults, save });
+  action($('aiRead'), loadAI, (ai) => {
+    ai.interpret({ synthesis, renderResults, save });
+  }, 'aiStatus');
 };
 const deckBoot = loadDeck()
   .then(() => {
@@ -349,7 +361,7 @@ const deckBoot = loadDeck()
     set('status', 'Deck unavailable · 请刷新重试');
   });
 
-const profileInit = Cosmos.init({
+Cosmos.init({
   navigate,
   renderResults,
   cancelReading: () => {
@@ -362,35 +374,6 @@ runOpeningRitual([
   {
     zh: '正在唤醒经典韦特牌库…',
     en: 'Awakening the Waite tarot deck…',
-    run: () => Promise.all([deckBoot, ensureNotes()]),
-  },
-  {
-    zh: '正在装帧答案之书与星象封面…',
-    en: 'Binding the Book of Answers…',
-    run: async () => {
-      unlockDeferredStyles();
-      const book = await loadBook();
-      await book.warm();
-    },
-  },
-  {
-    zh: '正在联结双人合盘画室…',
-    en: 'Attuning Paired Tarot sanctuary…',
-    run: async () => {
-      const pair = await loadPair();
-      await Promise.race([pair.warm(), new Promise((r) => setTimeout(r, 1400))]);
-    },
-  },
-  {
-    zh: '正在备齐每日、知识库与星盘…',
-    en: 'Preparing Daily, Library & Natal Chart…',
-    run: () =>
-      Promise.allSettled([
-        loadDaily(),
-        loadLibrary(),
-        loadJournal(),
-        Cosmos.ensure(),
-        profileInit,
-      ]),
+    run: () => deckBoot,
   },
 ]);

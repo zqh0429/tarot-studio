@@ -2,15 +2,6 @@ import { $ } from '../core/dom.js';
 import { lang } from '../core/i18n.js';
 import { mountStarJar } from './star-jar.js';
 
-function prewarmImage(src) {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.decoding = 'async';
-    img.onload = img.onerror = () => resolve();
-    img.src = src;
-  });
-}
-
 function withTimeout(promise, ms) {
   return Promise.race([
     promise.catch(() => null),
@@ -48,15 +39,10 @@ export async function runOpeningRitual(stages) {
     if (fill) fill.style.transform = `scaleX(${(currentPct / 100).toFixed(4)})`;
     raf = requestAnimationFrame(animateMeter);
   }
-  raf = requestAnimationFrame(animateMeter);
+  if (!reduced) raf = requestAnimationFrame(animateMeter);
 
-  const tone = document.documentElement.dataset.tone || 'rose';
-  const themeImages = ['paper', 'banner', 'arch', 'duet', 'book', 'corner', 'bough'].map(
-    (name) => `/art/atelier/${tone}/${name}.webp`,
-  );
-
-  // Run all preload & pre-render stages concurrently while updating the Mucha progress bar.
-  const total = stages.length + 1;
+  // Only the active table blocks entry. Other views fetch their own art on demand.
+  const total = stages.length;
   let done = 0;
   const bump = (zhText, enText) => {
     done++;
@@ -72,16 +58,13 @@ export async function runOpeningRitual(stages) {
         .catch(() => null)
         .finally(() => bump(stage.zh, stage.en)),
     ),
-    Promise.allSettled(themeImages.map(prewarmImage)).finally(() =>
-      bump('正在浸染慕夏石版画卷…', 'Inking Mucha lithograph plates…'),
-    ),
   ]);
 
   // Cap waiting at 2.5s so slow networks never trap the reader; remaining tasks finish silently.
   await withTimeout(work, 2500);
   setProgress(100, zh ? '仪式已备 · 请入画室' : 'Sanctuary ready');
 
-  const minDuration = reduced ? 120 : 1120;
+  const minDuration = reduced ? 0 : 680;
   const elapsed = performance.now() - startedAt;
   if (elapsed < minDuration) {
     await new Promise((r) => setTimeout(r, minDuration - elapsed));

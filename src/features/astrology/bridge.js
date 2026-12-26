@@ -16,14 +16,18 @@ function hasSavedProfile() {
 }
 
 async function ensureCosmos() {
-  if (cosmos) return cosmos;
-  if (!loading) {
-    loading = import('./cosmos.js').then(async (m) => {
+  if (loading) return loading;
+  loading = import('./cosmos.js')
+    .then(async (m) => {
       cosmos = m.Cosmos;
       if (initArgs) await cosmos.init(initArgs);
       return cosmos;
+    })
+    .catch((error) => {
+      loading = null;
+      cosmos = null;
+      throw error;
     });
-  }
   return loading;
 }
 
@@ -31,10 +35,11 @@ function renderInvitePlaceholder() {
   const box = $('jointTools');
   if (!box || cosmos) return;
   box.innerHTML = `<button type="button" class="ghost">☽ ${tr('添加星盘，开启联读|Add your chart')} ↗</button>`;
-  box.firstChild.onclick = async () => {
-    const c = await ensureCosmos();
-    c.openFromTarot?.();
+  box.firstChild.onclick = () => {
     initArgs?.navigate('profile', 'birth');
+    ensureCosmos().then((c) => {
+      if (document.body.dataset.view === 'profile') c.openFromTarot();
+    }).catch(() => {}); // The profile view displays the loading error.
   };
 }
 

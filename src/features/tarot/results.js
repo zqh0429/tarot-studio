@@ -55,8 +55,22 @@ function renderResults() {
   letterLink.textContent=tr('阅读星月来信 ↗|Open letter ↗');
   $('afterReading').querySelector('[data-desk="albumNav"]').textContent=tr('查看已点亮的图鉴 ↗|View collection ↗');
   set('shareSpread', tr('✦ 分享牌阵|✦ Share spread'));
-  $('shareSpread').onclick = () =>
-    import('./share.js').then((m) => m.showShare(r, synthesis(r)));
+  $('shareSpread').onclick = async () => {
+    const button = $('shareSpread'), session = state.session;
+    const report = $('readingDialog').open;
+    if (button.hasAttribute('aria-busy')) return;
+    button.setAttribute('aria-busy', 'true');
+    try {
+      const { showShare } = await import('./share.js');
+      if (state.view !== 'read' || session !== state.session || report !== $('readingDialog').open) return;
+      const reading = getReading();
+      showShare(reading, synthesis(reading));
+    } catch {
+      if (session === state.session) set('toast', tr('分享加载失败，请重试。|Unable to load sharing. Please retry.'));
+    } finally {
+      button.removeAttribute('aria-busy');
+    }
+  };
   set('resultsTitle', titleOf(r) + ' · ' + t().results);
   const joint = !!r.cosmic, ai = t().ai;
   set('aiNotice', r.ai ? tr('可随时重看本次结果，不会再次请求模型。|Reopen this reading without a new request.') : joint ? ai.jointNotice : ai.notice);

@@ -3,7 +3,7 @@ import { mountFan } from './fan.js';
 import { $, esc, set } from '../core/dom.js';
 import { lang, t, tr } from '../core/i18n.js';
 import { get, put } from '../core/storage.js';
-import { cards, keywords, name, citation } from './tarot/catalog.js';
+import { cards, keywords, name, citation, notes, ensureNotes } from './tarot/catalog.js';
 import { showPoster } from './daily-poster.js';
 
 export { openCollection } from './daily-calendar.js';
@@ -171,6 +171,16 @@ function renderDaily(){
       <button id="shareToday" class="primary">${tr('分享今日塔罗|Share today’s card')} &nbsp; ↗</button>
       <button id="toCalendar">${tr('塔罗档案 ↗|Archive ↗')}</button>
     </div>`;
+  // Show the card immediately, then fill in the edition notes if they arrive later.
+  if(!notes.length){
+    const source=result.querySelector('.dailySource');
+    ensureNotes().then(()=>{
+      if(!source.isConnected)return;
+      const resolved=citation(p);
+      source.querySelector('p').textContent=resolved.body;
+      source.querySelector('small').textContent=resolved.label;
+    }).catch(()=>{});
+  }
   const art=result.querySelector('.dailyArt');
   const portrait=art.querySelector('.portrait');
   let tiltFrame;

@@ -15,10 +15,18 @@ function showGuide() {
 
   $('refPrev').setAttribute('aria-label', t().ai.previous);
   $('refNext').setAttribute('aria-label', t().ai.next);
-  $('lookup').replaceChildren(...cards.map((c, i) => new Option(name(c), i)));
+  if ($('lookup').dataset.lang !== lang || $('lookup').length !== cards.length) {
+    $('lookup').replaceChildren(...cards.map((c, i) => new Option(name(c), i)));
+    $('lookup').dataset.lang = lang;
+  }
   $('lookup').value = id;
   $('guidePortrait').innerHTML = portrait({ id });
   Cosmos.reference();
+  refreshMeaning();
+}
+export function refreshMeaning() {
+  if ($('reference').hidden) return;
+  const id = Number($('lookup').value) || 0;
   $('both').innerHTML = [false, true].map((rev) => {
     const p = { id, rev };
     return `<section class="refMeaning">

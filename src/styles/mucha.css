@@ -679,17 +679,19 @@ button.primary:hover:not(:disabled),
   color: var(--gold);
   box-shadow: 0 4px 12px var(--vellum-edge);
 }
-#readingDialog.jarActive,
 #pairView .panel.jarActive {
   position: relative;
 }
-#readingDialog.jarActive #readingBody,
+#readingDialog .readingSky,
 #pairView .panel.jarActive {
   cursor: none;
 }
-#readingDialog.jarActive :is(button, a, summary, input, select),
 #pairView .panel.jarActive :is(button, a, summary, input, select) {
   cursor: pointer;
+}
+.starJarWrap.backdrop .starJarCanvas {
+  pointer-events: none;
+  touch-action: auto;
 }
 .starJarCanvas {
   display: block;
@@ -742,3 +744,23 @@ button.primary:hover:not(:disabled),
   font: 500 0.84rem/1.4 var(--serif);
   text-align: center;
 }
+
+#viewStatus:not(:empty) {
+  position: fixed;
+  z-index: 50;
+  inset: auto 0 max(20px, env(safe-area-inset-bottom));
+  width: fit-content;
+  max-width: 88vw;
+  margin-inline: auto;
+  padding: 10px 19px;
+  border-radius: 24px;
+  background: var(--panel);
+  border: 1px solid var(--gilt-soft);
+  color: var(--text);
+  box-shadow: 0 5px 18px var(--vellum-edge);
+  pointer-events: none;
+}
+button[aria-busy="true"] { cursor: progress; opacity: .75; }
+
+/* Fill the saved birth profile before exposing editable fields. */
+#birthPanel[aria-busy="true"] > :not(summary) { display: none !important; }

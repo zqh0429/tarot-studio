@@ -389,7 +389,6 @@ const Cosmos = (() => {
     navigate = onNavigate;
     ready = true;
     $('editBirth').onclick = () => navigate('profile', 'birth');
-    cities();
     $('question').addEventListener('input', preview);
     try {
       const raw = localStorage.getItem(key);
@@ -431,9 +430,14 @@ const Cosmos = (() => {
     }
     $('birthForm').onsubmit = async (e) => {
       e.preventDefault();
-      const c = birthCities[val('birthCity')];
+      const submit = $('buildSky');
+      if (submit.disabled) return;
+      submit.disabled = true;
+      submit.setAttribute('aria-busy', 'true');
+      set('profileNotice', tr('正在绘制星盘…|Preparing your chart…'));
       try {
         await ensureEngine();
+        const c = birthCities[val('birthCity')];
         persist({
           date: val('birthDate'),
           time: $('unknownTime')?.checked ? '' : val('birthTime'),
@@ -445,6 +449,9 @@ const Cosmos = (() => {
         });
       } catch (err) {
         report(err);
+      } finally {
+        submit.disabled = false;
+        submit.removeAttribute('aria-busy');
       }
     };
     $('deleteSky').onclick = () => {
@@ -519,6 +526,8 @@ const Cosmos = (() => {
       ensureEngine().catch(()=>{});
     }, {once:true});
     render();
+    $('birthPanel').removeAttribute('aria-busy');
+    $('editBirth').disabled = false;
   }
   let sourcesStarted = false;
   function loadSources() {

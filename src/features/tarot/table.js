@@ -85,12 +85,19 @@ const drawTable = createDrawTable($('deck').closest('.tabletop'), state, {
   onPick(index) {
     const picked = state.session?.offered?.[index];
     if (picked) prewarmCard(picked.id);
+    ensureNotes().catch(() => {});
     ensureMultiSources();
   },
-  openCard: (slot, el) =>
-    Promise.all([ensureNotes(), import('./reading-detail.js')]).then(([, m]) =>
-      m.openCard(getReading(), slot, el),
-    ),
+  async openCard(slot, el) {
+    const session = state.session;
+    try {
+      const detail = await import('./reading-detail.js');
+      if (session === state.session && state.view === 'read' && !document.querySelector('dialog[open]'))
+        detail.openCard(getReading(), slot, el);
+    } catch {
+      if (session === state.session) set('status', tr('牌面加载失败，请重试。|Could not load the card. Please retry.'));
+    }
+  },
 });
 const { renderDeck } = drawTable;
 

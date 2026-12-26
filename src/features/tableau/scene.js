@@ -21,7 +21,9 @@ export function createTableauScene(host) {
   let targetZoom = 1;
   let targetPanX = 0;
   let targetPanY = 0;
-  let animFrame = 0;
+  let animFrame = 0, drawFrame = 0, hoverFrame = 0;
+  let pendingHover, tooltipItem, tooltipWidth, tooltipHeight;
+  let revision = 0, compositeKey = '';
   let activeZone = 'all';
 
   let vw = 800;
@@ -98,7 +100,8 @@ export function createTableauScene(host) {
     const isFit = z <= 1.03;
     viewport.classList.toggle('zoomed', !isFit);
     if (zoomLabelBtn) {
-      zoomLabelBtn.textContent = isFit ? tr('全景|Fit') : `${Math.round(z * 100)}%`;
+      const label = isFit ? tr('全景|Fit') : `${Math.round(z * 100)}%`;
+      if (zoomLabelBtn.textContent !== label) zoomLabelBtn.textContent = label;
     }
     if (isFit && activeZone !== 'all') {
       activeZone = 'all';
@@ -108,8 +111,17 @@ export function createTableauScene(host) {
     }
   }
 
+  // Pinch and drag can deliver multiple positions between paints.
+  function scheduleDraw() {
+    if (!drawFrame) drawFrame = requestAnimationFrame(() => {
+      drawFrame = 0;
+      draw();
+    });
+  }
+
   function draw() {
     if (!vw || !vh) return;
+    if (drawFrame) { cancelAnimationFrame(drawFrame); drawFrame = 0; }
     ctx.save();
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, vw, vh);
@@ -209,15 +221,16 @@ export function createTableauScene(host) {
     targetPanX = clamped.x;
     targetPanY = clamped.y;
     syncZoomUI(nextZ);
-    if (smooth) {
+    if (smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       animateCamera();
     } else {
       cancelAnimationFrame(animFrame);
       animFrame = 0;
+      if (zoom === targetZoom && panX === targetPanX && panY === targetPanY) return;
       zoom = targetZoom;
       panX = targetPanX;
       panY = targetPanY;
-      draw();
+      scheduleDraw();
     }
   }
 
@@ -232,12 +245,14 @@ export function createTableauScene(host) {
     viewport.style.setProperty('--mat-height', margin + 'px');
     viewport.classList.toggle('framed', margin >= 64);
     dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.round(vw * dpr);
-    canvas.height = Math.round(vh * dpr);
+    const w = Math.round(vw * dpr), h = Math.round(vh * dpr);
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
+    tooltipItem = null;
     const clamped = clampPan(zoom, panX, panY);
     panX = targetPanX = clamped.x;
     panY = targetPanY = clamped.y;
-    draw();
+    scheduleDraw();
   }
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(viewport);
@@ -266,19 +281,23 @@ export function createTableauScene(host) {
       return;
     }
     const rect = viewport.getBoundingClientRect();
-    const entry = unlockedMap.get(item.id);
-    const card = cards[item.id];
-    if (entry) {
-      const when = entry.first?.day ? entry.first.day.slice(5).replace('-', '/') : '';
-      tooltip.className = 'tableauTooltip lit';
-      tooltip.innerHTML = `<strong>${card.num ? esc(card.num) + ' · ' : ''}${esc(name(card))}</strong><small>✦ ${esc(when)} · ${tr('点击查看卡面与详解|Click for card details')}</small>`;
-    } else {
-      tooltip.className = 'tableauTooltip unlit';
-      tooltip.innerHTML = `<span class="ttLock">?? · ${tr('尚未解锁|Locked')}</span>`;
+    if (tooltipItem !== item || tooltip.hidden) {
+      tooltipItem = item;
+      const entry = unlockedMap.get(item.id);
+      const card = cards[item.id];
+      if (entry) {
+        const when = entry.first?.day ? entry.first.day.slice(5).replace('-', '/') : '';
+        tooltip.className = 'tableauTooltip lit';
+        tooltip.innerHTML = `<strong>${card.num ? esc(card.num) + ' · ' : ''}${esc(name(card))}</strong><small>✦ ${esc(when)} · ${tr('点击查看卡面与详解|Click for card details')}</small>`;
+      } else {
+        tooltip.className = 'tableauTooltip unlit';
+        tooltip.innerHTML = `<span class="ttLock">?? · ${tr('尚未解锁|Locked')}</span>`;
+      }
+      tooltip.hidden = false;
+      tooltipWidth = tooltip.offsetWidth;
+      tooltipHeight = tooltip.offsetHeight;
     }
-    tooltip.hidden = false;
-    const tw = tooltip.offsetWidth;
-    const th = tooltip.offsetHeight;
+    const tw = tooltipWidth, th = tooltipHeight;
     const x = Math.max(10, Math.min(rect.width - tw - 10, clientX - rect.left - tw / 2));
     const y = Math.max(10, clientY - rect.top - th - 16);
     tooltip.style.left = x + 'px';
@@ -286,11 +305,14 @@ export function createTableauScene(host) {
   }
 
   function clearHover() {
+    cancelAnimationFrame(hoverFrame);
+    hoverFrame = 0;
+    tooltipItem = pendingHover = null;
     const hadHover = Boolean(hovered);
     hovered = null;
     tooltip.hidden = true;
     canvas.style.cursor = '';
-    if (hadHover) draw();
+    if (hadHover) scheduleDraw();
   }
 
   function openCardAt(item) {
@@ -371,14 +393,19 @@ export function createTableauScene(host) {
     }
 
     if (e.pointerType !== 'mouse') return;
-    const hit = hitTest(e.clientX, e.clientY);
-    const isLit = Boolean(hit && unlockedMap.has(hit.id));
-    canvas.style.cursor = isLit ? 'pointer' : zoom > 1.03 ? 'grab' : 'default';
-    if (hit !== hovered) {
-      hovered = isLit ? hit : null;
-      draw();
-    }
-    updateTooltip(hit, e.clientX, e.clientY);
+    pendingHover = e;
+    if (!hoverFrame) hoverFrame = requestAnimationFrame(() => {
+      hoverFrame = 0;
+      const { clientX, clientY } = pendingHover;
+      const hit = hitTest(clientX, clientY);
+      const lit = hit && unlockedMap.has(hit.id) ? hit : null;
+      canvas.style.cursor = lit ? 'pointer' : zoom > 1.03 ? 'grab' : 'default';
+      if (lit !== hovered) {
+        hovered = lit;
+        draw();
+      }
+      updateTooltip(hit, clientX, clientY);
+    });
   });
 
   function endPointer(e) {
@@ -479,6 +506,7 @@ export function createTableauScene(host) {
   });
 
   async function update(entries, period) {
+    const current = ++revision;
     periodLabel = period || '';
     unlockedEntries = entries.filter((e) => e.first);
     unlockedMap = new Map(unlockedEntries.map((e) => [e.id, e]));
@@ -486,10 +514,12 @@ export function createTableauScene(host) {
     tooltip.hidden = true;
 
     if (!layout || !hallImg) {
-      [layout, hallImg] = await Promise.all([
+      const resources = await Promise.all([
         loadTableauLayout(),
         loadTableauImage('./art/tableau/hall-master.webp'),
       ]);
+      if (current !== revision) return;
+      [layout, hallImg] = resources;
       // Sort descending by z so front props hit first
       hitList = [...layout.cards].sort((a, b) => (b.z || 0) - (a.z || 0));
       zonesEl.innerHTML = layout.zones
@@ -504,22 +534,30 @@ export function createTableauScene(host) {
     }
 
     const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#f5e2dc';
-    composite = buildHallComposite(layout, hallImg, new Set(unlockedMap.keys()), { bg, showLocked: true });
+    const key = bg + ':' + [...unlockedMap.keys()].sort().join(',');
+    if (key !== compositeKey) {
+      if (composite) composite.width = 0;
+      composite = buildHallComposite(layout, hallImg, new Set(unlockedMap.keys()), { bg, showLocked: true });
+      compositeKey = key;
+    }
     resize();
     syncZoomUI(zoom);
-    draw();
   }
 
   return {
     update,
     resetView: () => focusZone('all'),
     destroy() {
+      revision++;
       resizeObserver.disconnect();
       cancelAnimationFrame(animFrame);
       activePointers.clear();
       pinchState = null;
       pointerDown = null;
       clearHover();
+      cancelAnimationFrame(drawFrame);
+      if (composite) composite.width = 0;
+      canvas.width = 0;
     },
   };
 }

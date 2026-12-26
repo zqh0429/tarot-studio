@@ -30,6 +30,7 @@ function layout(r){
 async function poster(r,images,summary,mode,ai,question){
   const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
   const spread=layout(r),ops=[],zh=lang==='zh';
+  const metrics=new Map();
   let y=216;
   function label(text,x,baseline,size,color,align='center',limit=850){
     c.textAlign=align;c.fillStyle=color;c.font=font(size);
@@ -82,8 +83,11 @@ async function poster(r,images,summary,mode,ai,question){
         const strong=/^(\*\*|__)/.test(part),italic=!strong&&/^[*_]/.test(part);
         const type=(strong||head?'bold ':italic?'italic ':'')+face;
         c.font=type;
+        if(!metrics.has(type))metrics.set(type,new Map());
+        const widths=metrics.get(type);
         for(const token of part.replace(/^[*_]+|[*_]+$/g,'').match(/[a-zA-Z0-9’'-]{1,22}|./gu)||[]){
-          const len=c.measureText(token).width;
+          if(!widths.has(token))widths.set(token,c.measureText(token).width);
+          const len=widths.get(token);
           if(used+len>width-indent&&!/^[，。！？；：、」）》,.!?]/.test(token))flush();
           if(!used&&!token.trim())continue;
           const last=line.at(-1);
@@ -177,6 +181,7 @@ async function poster(r,images,summary,mode,ai,question){
 }
 
 export function showShare(r,summary){
+  if(document.getElementById('shareFolder'))return;
   const d=document.createElement('dialog');
   d.id='shareFolder';d.setAttribute('aria-labelledby','folderTitle');
   d.innerHTML=`<div class="folderHead"><strong id="folderTitle">${tr('分享牌阵|Share spread')}</strong>
@@ -193,11 +198,12 @@ export function showShare(r,summary){
   const [save,send]=d.querySelectorAll('.folderFoot button');
   const status=d.querySelector('small'),proof=d.querySelector('.proof');
   let mode=0,version=0,url;
-  const images=Promise.all(r.picks.map(async p=>{
+  let images, drawing=Promise.resolve();
+  const loadImages=()=>images??=Promise.all(r.picks.map(async p=>{
     const img=new Image();
     img.src='art/'+(r.picks.length>3?'thumb/':'')+(deckStyle.offset+p.id)+'.webp';
     await img.decode();return img;
-  }));
+  })).catch(error=>{images=null;throw error});
   async function refresh(){
     const id=++version,current=()=>d.open&&id===version;
     tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode)));
@@ -207,9 +213,16 @@ export function showShare(r,summary){
     save.disabled=true;send.hidden=true;
     status.textContent=tr('正在绘制…|Preparing…');
     try{
-      const art=await images;
+      const art=await loadImages();
       if(!current())return;
-      const file=await poster(r,art,summary,mode,include,question.checked);
+      // Avoid overlapping tall PNG canvases when the reader switches tabs quickly.
+      const task=drawing.then(async()=>{
+        if(!current())return;
+        await new Promise(resolve=>requestAnimationFrame(resolve));
+        if(current())return poster(r,art,summary,mode,include,question.checked);
+      });
+      drawing=task.catch(()=>{});
+      const file=await task;
       if(!current())return;
       URL.revokeObjectURL(url);url=URL.createObjectURL(file);
       const img=new Image();img.src=url;img.alt=titleOf(r);
@@ -223,7 +236,7 @@ export function showShare(r,summary){
       bindImageShare(send,file,status);
     }catch{if(current())status.textContent=tr('图片生成失败，请点击标签重试。|Tap a tab to retry.')}
   }
-  tabs.forEach((b,i)=>b.onclick=()=>{mode=i;refresh()});
+  tabs.forEach((b,i)=>b.onclick=()=>{if(mode===i&&!save.disabled)return;mode=i;refresh()});
   d.onchange=refresh;
   d.querySelector('.folderHead button').onclick=()=>d.close();
   d.onclose=()=>{URL.revokeObjectURL(url);d.remove()};

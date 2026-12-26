@@ -22,7 +22,6 @@
         document.head.append(link);
       })();
     </script>
-    <link rel="preload" href="./data/cards.json" as="fetch" crossorigin />
     <title>ARCANA — Personal Tarot &amp; Astrology Studio</title>
     <link rel="stylesheet" href="./src/styles/main.css" />
     <link rel="stylesheet" href="./src/features/astrology/cosmos.css" />
@@ -114,6 +113,7 @@
       </div>
     </header>
     <main>
+      <div id="viewStatus" role="status"></div>
       <section class="hero">
         <div class="eyebrow" id="eyebrow"></div>
         <div class="starline" aria-hidden="true">· ✧ ·</div>
@@ -126,7 +126,7 @@
           <h2 id="readingTitle"></h2>
           <button type="button" id="readingClose" class="ghost" autofocus>×</button>
         </div>
-        <div id="readingBody" tabindex="0" aria-live="polite"></div>
+        <div id="readingBody" tabindex="0"></div>
         <div class="lunarBar" id="readingActions"></div>
       </dialog>
       <dialog id="spreadNotes" aria-labelledby="spreadNotesTitle">
@@ -398,7 +398,7 @@
         <div id="styleNote"></div>
       </section>
       <section id="profileView" class="hidden">
-        <details class="panel skyForm" id="birthPanel" open>
+        <details class="panel skyForm" id="birthPanel" aria-busy="true" open>
           <summary><span id="personalLabel"></span><span aria-hidden="true">⌄</span></summary>
           <h2 data-sky="details"></h2>
             <form id="birthForm" autocomplete="off">
@@ -460,7 +460,7 @@
       </section>
       <section id="skyView" class="hidden panel skyStage" aria-labelledby="skyNav">
         <div id="chartResult"></div>
-        <button class="ghost" id="editBirth"></button>
+        <button class="ghost" id="editBirth" disabled></button>
       </section>
       <section id="dailyView" class="hidden">
         <div id="dailyFan" hidden></div>

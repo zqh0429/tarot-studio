@@ -100,6 +100,10 @@ body:has(#aiCardDialog[open]) { overflow: hidden; }
 
 /* Keep long readings inside the dialog, with persistent close and save controls. */
 #spreadNotes, #readingDialog {
+  /* Native modal geometry must stay viewport-relative even during the waiting game. */
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
   width: min(680px, 94vw);
   max-width: none;
   max-height: 88vh;
@@ -121,14 +125,33 @@ body:has(#spreadNotes[open], #readingDialog[open]) { overflow: hidden; }
   padding: 12px clamp(16px,4vw,26px); gap: 10px; border-bottom: 1px solid #e4bd8726;
 }
 #spreadNotesTitle, #readingTitle { font: 500 1.05rem/1.45 var(--serif); color: var(--gold); margin: 0; }
-#closeNotes, #readingClose { height: 42px; width: 42px; padding: 0; font-size: 1.5rem; flex: none; }
-#spreadNotesBody, #readingBody { overflow-y: auto; overscroll-behavior: contain; padding: 0 clamp(16px,4vw,28px); overflow-wrap: anywhere; }
+#closeNotes, #readingClose { height: 44px; width: 44px; padding: 0; font-size: 1.5rem; flex: none; }
+#spreadNotesBody, #readingBody { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 clamp(16px,4vw,28px); overflow-wrap: anywhere; }
+#readingDialog:has(.streamStatus, .readingPreparing) { height: min(770px, 93dvh); }
+.readingPreparing { display: grid; align-content: center; height: 100%; }
+.readingSky {
+  position: relative;
+  height: clamp(112px, 18dvh, 156px);
+  margin: 10px 0;
+  border-radius: 16px;
+  touch-action: pan-y pinch-zoom;
+  background: radial-gradient(ellipse at 50% 110%, var(--gilt-glow), transparent 72%), var(--panel);
+  box-shadow: inset 0 0 0 1px var(--gilt-soft);
+}
+.readingSky small { position: absolute; left: 14px; bottom: 12px; font-size: .78rem; color: var(--muted); }
 #readingBody .aiReport { background: none; border: none; padding: 0; }
 #readingBody .notice { margin: 18px 0; text-align: center; }
 #readingBody .readingLabel { text-align: center; }
 #readingBody .readingConclusion .readingLabel { text-align: left; }
-#readingActions { justify-content: center; border-bottom: none; border-top: 1px solid #e4bd8726; flex-wrap: wrap; }
-#readingActions button { min-height: 42px; font-size: .9rem; }
+#readingActions { justify-content: center; border-bottom: none; border-top: 1px solid #e4bd8726; flex-wrap: wrap; max-height: 35dvh; overflow-y: auto; overscroll-behavior: contain; }
+#readingActions button { min-height: 44px; font-size: .9rem; }
+@media (pointer: coarse), (max-width: 850px) {
+  #spreadNotes::backdrop, #readingDialog::backdrop { backdrop-filter: none; }
+}
+@media (max-height: 480px) {
+  #readingDialog .lunarBar { padding-block: 4px; }
+  #readingDialog .streamStatus { position: static; }
+}
 .lunarLoading { text-align: center; padding: clamp(22px,5vh,44px) 0; }
 .lunarLoading svg { display: block; width: min(240px,65vw); margin: 0 auto 18px; background: radial-gradient(ellipse closest-side,#dbad6c2e,transparent); }
 #moonPhase { filter: drop-shadow(0 0 9px #e9c48c55); }

@@ -59,7 +59,16 @@ test('astrology reflection avoids blunt no-direct-match copy and intent controls
   }
   assert.match(starJar, /JAR_CAPACITY\s*=\s*10\b/, 'Star jar should fill in ~10s (10 stars)');
   const readingAI = read('src/features/tarot/reading-ai.js');
-  assert.match(readingAI, /mountStarJar\(dialog,\s*\{backdrop:true/);
+  assert.match(readingAI, /mountStarJar\(sky,\s*\{compact:true,backdrop:true/);
   const closeHandler = readingAI.match(/dialog\.addEventListener\('close',[\s\S]*?\}\);/);
   assert.ok(closeHandler && !closeHandler[0].includes('cancel()'), 'Closing dialog must keep AI generation running in background');
+});
+
+test('waiting for an AI reading keeps its controls anchored to the viewport', () => {
+  const css = read('src/features/tarot/reading-ai.css');
+  const theme = read('src/styles/mucha.css');
+  assert.match(css, /#readingDialog\s*\{[^}]*position:\s*fixed;[^}]*inset:\s*0;/);
+  assert.doesNotMatch(theme, /#readingDialog[^{]*\{[^}]*position:\s*(relative|absolute)/);
+  assert.match(css, /#readingBody\s*\{[^}]*min-height:\s*0;[^}]*overflow-y:\s*auto/);
+  assert.match(theme, /\.starJarWrap\.backdrop\s*\{[^}]*pointer-events:\s*none/);
 });
